@@ -2,3 +2,8 @@ previous submissions/
 B05_Konnect_D4.docx
 *.docx
 *.pdf
+
+# D6: member names/IDs and built Word files stay local
+d6/build/members.local.json
+d6/out/
+__pycache__/

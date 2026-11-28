@@ -1,10 +1,16 @@
-# Konnect: First-wash camera guide (D4 prototype)
+# Konnect: First-wash camera guide (D6 prototype)
 
 CS3014 Applied HCI, Team 05. A phone-camera guide for setting up and starting a heavy load on a **Panasonic NA-F135A1** top-load washing machine, one step at a time.
 
+> **Working on D6?** Start with [d6/README.md](d6/README.md) and [d6/WHATS_LEFT.md](d6/WHATS_LEFT.md).
+>
 > Read [CONTEXT.md](CONTEXT.md) first if you want to build on this. See [CHANGELOG.md](CHANGELOG.md) for every change.
 
-## Status: what's done and what's left
+## D6 status
+
+D6 revision done (see CHANGELOG, 2026-11-29): the five D5B recommendations plus smaller D5A fixes. Not yet done: a real-phone test of the D6 build over HTTPS, a native Urdu check of the new strings, and any re-test with users.
+
+## D4 status (historical): what's done and what's left
 
 **Done**
 - [x] Part B app: 6-step first-wash flow, live camera with tap-to-place, drawing fallback
@@ -75,20 +81,21 @@ Phones refuse the camera on plain `http://` addresses, so the laptop address won
 ## How to use the app
 
 1. Tap **First wash**.
-2. On each step, **tap the real part on the camera view** to place the ring on it (tray, drum, display, control panel). Keyboard: arrow keys to move, Enter to place. Or press **Place ring at the marked spot**.
-3. Follow the step. The Next button stays greyed out until the step is done.
-4. **Is this normal?** (top right) explains the display number, the lid click and the countdown at any time.
-5. **اردو / English** switches the language.
+2. On each step, **tap the real part on the camera picture** to mark it (tray, drum, Power button, control panel, Start button). The instruction and a **Tap here** label sit above and on the camera view. Keyboard: arrow keys to move, Enter to place. Or press **Mark the spot shown**.
+3. Follow the step. The Next button stays greyed out until the step's own check is done; pressing it says what is missing. Back keeps your answers.
+4. Already part-way? Use **Go to a step** on Home.
+5. **Is this normal?** (top right) explains the display number, the lid click and the countdown at any time.
+6. **اردو / English** switches the language.
 
 ## Facilitator panel (Wizard-of-Oz)
 
-The **Facilitator controls** button at the bottom opens the simulated controls:
+Since D6 the panel is **hidden from participants**. Open `konnect-prototype.html?facilitator=1` (or `site/?facilitator=1`) to show the **Facilitator controls** button at the bottom:
 
 | Control | Does |
 |---|---|
 | Recognised / Not recognised | Forces the part-recognition result |
 | Make next check fail | The next ring placement fails, showing the "part not recognised" error |
-| Lid click heard | Confirms the lid click on step 6 |
+| Lid click heard | Confirms the lid click on step 6 (normally the user answers "Did you hear a click?" themselves) |
 | Force drawing mode | Switches to the drawing without a camera |
 | Reset to home | Clears placements and returns home |
 | Download session log | Saves the event log as JSON |
@@ -96,7 +103,7 @@ The **Facilitator controls** button at the bottom opens the simulated controls:
 ## What is real and what is simulated
 
 - **Real:** the camera feed, the overlay, ring placement, all choice and validation logic, the error messages, the "Is this normal?" dialog, English/Urdu, all component states, the event log.
-- **Simulated (Wizard-of-Oz):** recognising the part. The app does not detect anything. You tell it where the part is by tapping, and a mock check "confirms" it after 0.7 s. The lid click is confirmed by a timer or by the facilitator.
+- **Simulated (Wizard-of-Oz):** recognising the part. The app does not detect anything. You tell it where the part is by tapping, and a mock check "confirms" it after 0.7 s. Since D6 the lid click is confirmed by the user's own answer ("Yes, I heard a click" / "Not yet"), not by a timer.
 - **Not tested:** recognition accuracy (out of scope at this fidelity), the Urdu text with a native reader, long-term use.
 
 ## After editing the app

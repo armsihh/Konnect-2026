@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Konnect – First wash (D4 prototype)</title>
+<title>Konnect – First wash (D6 prototype)</title>
+<meta name="description" content="Konnect: a step-by-step camera guide for the first wash on a Panasonic NA-F135A1 top-load washing machine (CS3014 prototype).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%225%22 y=%223%22 width=%2222%22 height=%2226%22 rx=%224%22 fill=%22%233F3D8A%22/%3E%3Ccircle cx=%2216%22 cy=%2218%22 r=%226.5%22 fill=%22%23F9B1B6%22/%3E%3C/svg%3E">
 <style>
 /* ============ DESIGN SYSTEM (D4 Part B2) ============
    Palette (from the team's 4-swatch palette): pink #F9B1B6, mauve #AD7099, violet #8A6499, indigo #3F3D8A.
@@ -108,6 +110,10 @@ main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);bord
 .tag{position:absolute;z-index:3;background:#fff;color:var(--ink);border-radius:10px;padding:2px var(--s2);font-size:16px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.5);max-width:70%}
 .tag.normal{border-inline-start:6px solid var(--ok)}
 .tag.bad{border-inline-start:6px solid var(--err)}
+.tag.tap{background:var(--pink);color:var(--indigo-dark);border-inline-start:6px solid var(--indigo)}
+.jump{margin:0 0 var(--s4);padding:0;list-style:none;display:grid;gap:var(--s2)}
+.jump .btn{width:100%;justify-content:flex-start;text-align:start}
+.jumphead{font-size:var(--t2);color:var(--indigo-dark);margin:var(--s3) 0 var(--s1)}
 
 /* Status / feedback messages: one style per meaning (similarity) */
 .status{border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s3);border:2px solid transparent;display:flex;gap:var(--s2);align-items:flex-start}
@@ -157,7 +163,7 @@ footer.foot{padding:var(--s2) var(--s3);font-size:16px;color:var(--muted);backgr
 <div class="app">
   <header class="top">
     <h1 class="brandname"><span data-t="appname">Konnect</span><span class="model" data-t="model">Panasonic NA-F135A1 washing machine</span></h1>
-    <button class="btn secondary small" id="langBtn" type="button" lang="ur">اردو</button>
+    <button class="btn secondary small" id="langBtn" type="button" lang="ur" title="Language">اردو</button>
     <button class="btn small" id="normalBtn" type="button" data-t="isNormalBtn">Is this normal?</button>
   </header>
   <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -167,13 +173,13 @@ footer.foot{padding:var(--s2) var(--s3);font-size:16px;color:var(--muted);backgr
   <div id="live" class="visually-hidden" aria-live="polite"></div>
 
   <footer class="foot">
-    <button class="btn secondary small" type="button" id="wizToggle" aria-expanded="false" aria-controls="wizard">Facilitator controls (Wizard-of-Oz)</button>
-    <span>D4 prototype · Team 05 Konnect</span>
+    <button class="btn secondary small" type="button" id="wizToggle" aria-expanded="false" aria-controls="wizard" hidden>Facilitator controls (Wizard-of-Oz)</button>
+    <span>D6 prototype · Team 05 Konnect</span>
   </footer>
   <section class="wizard" id="wizard" hidden aria-label="Facilitator controls">
     <h3>Facilitator (Wizard-of-Oz) — simulates part recognition. Not part of the user interface.</h3>
     <div class="row">
-      <label><input type="checkbox" id="wizAuto" checked> Drawing mode: auto-recognise after 2 s (live camera: you tap to place the ring)</label>
+      <label><input type="checkbox" id="wizAuto" checked> Drawing mode: auto-recognise after 2 s (live camera: the user taps to place the marker). The lid click is confirmed by the user's own answer.</label>
     </div>
     <div class="row">
       <button class="btn small" type="button" id="wizFound">Recognised</button>
@@ -194,6 +200,7 @@ footer.foot{padding:var(--s2) var(--s3);font-size:16px;color:var(--muted);backgr
 </dialog>
 
 <script>
+/* D6 changes are tagged in comments as [C01]..[C16]; each traces to a D5B finding or D5A issue (see the D6 Part A iteration log). */
 /* ================= TEXT (English / Urdu) ================= */
 const T = {
  en:{
@@ -201,140 +208,159 @@ const T = {
   homeTitle:"What do you want to do?", homeIntro:"Point your phone at the machine. Konnect names each part and shows one step at a time.",
   taskFirst:"First wash", taskFirstSub:"Set up and start a heavy load (6 steps)",
   taskOther:"Other tasks", taskOtherSub:"Not in this prototype",
+  jumpTitle:"Already started? Go to a step", jumpGo:n=>`Step ${n}: `,
   modelCheck:"Your machine: Panasonic NA-F135A1 (top-load). Wrong machine? Not in this prototype.",
   stepOf:(n,t)=>`Step ${n} of ${t}`,
   back:"Back", next:"Next", finish:"Finish", tryAgain:"Try again", useDrawing:"Show a drawing instead", useCamera:"Use camera",
   camLoading:"Starting camera…", camOff:"Camera is off or blocked. Allow camera access in your browser settings, or use the drawing of your machine.",
+  camOffShort:"Camera is off. Showing the drawing of your machine.",
   modeCam:"Live camera", modeDraw:"Drawing of NA-F135A1",
   looking:p=>`Looking for the ${p}… Line it up inside the white frame.`,
-  found:p=>`Found the ${p}. It is ringed in the view.`,
-  placed:p=>`Ring placed on the ${p}. Check it matches what you see.`,
+  found:p=>`Found the ${p}. It is marked in the view.`,
+  placed:p=>`Marker placed on the ${p}. Check it matches what you see.`,
   notFound:p=>`Can't see the ${p}. Lift the lid fully, hold the phone about 40 cm away, and make sure the area is well lit.`,
-  zoom:"Enlarge symbol",
-  place:p=>`Tap the ${p} on the camera view to place the ring on it. Keyboard: arrow keys to move, then Enter.`,
-  placeHere:"Place ring at the marked spot", checking:p=>`Checking the ${p}…`, moveRing:"Move ring",
+  place:p=>`Tap the ${p} on the camera picture to mark it.`,
+  placeKb:"Keyboard: arrow keys move the marker, Enter places it.",
+  tapHere:"Tap here", placeHere:"Mark the spot shown", checking:p=>`Checking the ${p}…`, moveRing:"Move the marker",
+  needMark:p=>`Mark the ${p} on the camera picture first.`,
   s1t:"Find the detergent tray", s1p:"detergent tray",
   s1i:"Lift the lid. The detergent tray is inside the lid, on the left. It is not a drawer at the front.",
   s1c:"Do not pour detergent onto the clothes.",
   s1tag:"Detergent tray (inside lid)",
   s2t:"Pour detergent into MAIN WASH", s2p:"detergent tray",
   s2i:"The tray has two compartments. Tap the one you will pour detergent into.",
-  s2c:"Use the amount for the water level shown on the display (manual, p. 36).",
+  s2c:"Use the amount on your detergent bottle. The manual lists amounts on p. 36.",
   main:"MAIN WASH", soft:"SOFTENER",
-  s2ok:"Correct. Detergent goes in MAIN WASH.",
-  s2err:"That is SOFTENER (flower symbol). Detergent goes in MAIN WASH, the compartment ringed on the left. Choose again.",
-  choose:"Choose again",
-  s3t:"Load the drum up to the line", s3p:"drum",
-  s3i:"Put the laundry in. Keep the top of the load below the dashed “full to here” line. You don't need to weigh anything.",
-  s3c:"Maximum is 13.5 kg. The line shows it for you.",
-  s3tag:"Full to here",
-  s3q:"Where is the top of your load?", below:"Below the line", above:"Above the line",
-  s3ok:"Good. Below the line is fine — you don't need to load less to be safe.",
-  s3err:"Too much for one wash. Take some items out until the top of the load is below the dashed line, then check again.",
-  checkAgain:"Check again",
-  s4t:"Power on and read the display", s4p:"display",
-  s4i:"Press Power. The display will show a number.",
-  s4tag:"32 = wash time in minutes. Normal.",
-  s4ok:"“32” is the wash time in minutes. It is normal. It counts down after you press Start.",
+  s2ok:"That is MAIN WASH. Now pour the detergent into it, then tap “I've poured it”. Put the phone down if you need both hands.",
+  poured:"I've poured it", s2done:"Detergent is in MAIN WASH.",
+  s2err:"That is SOFTENER (flower symbol). Detergent goes in MAIN WASH, the compartment on the left. Choose again.",
+  need2:"Choose MAIN WASH, pour the detergent, then tap “I've poured it”.",
+  s3t:"Load the drum, not above the mark", s3p:"drum",
+  s3i:"Put the laundry in. Look inside the drum for the machine's maximum-level mark and keep the top of the load below it. Put the phone down while you load. You don't need to weigh anything.",
+  s3c:"Maximum load is 13.5 kg. The mark inside the drum is the limit; the dashed line on screen only shows where to look.",
+  s3tag:"Max mark: check it on your drum",
+  s3q:"Is the top of the load below the mark inside the drum?", below:"Yes, below the mark", above:"No, above the mark",
+  s3ok:"Good. Below the mark is fine. You don't need to load less to be safe.",
+  s3err:"Too much for one wash. Take some items out until the top of the load is below the mark inside the drum, then check again.",
+  checkAgain:"Check again", need3:"Answer whether the top of the load is below the mark inside the drum.",
+  s4t:"Press Power and read the display", s4p:"Power button",
+  s4i:"Find the Power button on the control panel and press it on the machine.",
+  s4tag:"Power", pressedPower:"I pressed Power", s4dispTag:"Number = wash minutes. Normal.",
+  s4ok:"The display now shows a number. It is the wash time in minutes for the program that is set. It may change when you choose a program. That is normal.",
+  need4:"Press Power on the machine, then tap “I pressed Power”.",
   s5t:"Choose Heavy/Bedding", s5p:"control panel",
   s5i:"Press the program button until Heavy/Bedding is lit. Leave the water level on Auto.",
   s5tagA:"Heavy/Bedding", s5tagB:"Water level: Auto",
   s5c1:"Heavy/Bedding is lit", s5c2:"Water level shows Auto",
-  s5hint:"Tick both to continue.",
-  s6t:"Close the lid and press Start", s6p:"lid",
-  s6i:"Check the detergent is in MAIN WASH, close the lid, then press Start.",
-  s6c:"Do not open the lid while it is locked.",
-  pressed:"I pressed Start", listening:"Waiting for the machine… You may hear a click.",
+  s5hint:"Tick both after you check them on the machine.",
+  s5ok:"Heavy/Bedding and Auto are set. If the number on the display changed, that is the new wash time. Normal.",
+  s6t:"Close the lid and press Start", s6p:"Start button",
+  s6i:"Check the detergent is in MAIN WASH and close the lid. Then find the Start button and press it on the machine.",
+  s6c:"Do not open the lid while it is locked.", s6tagStart:"Start",
+  pressed:"I pressed Start", askClick:"Did you hear a click from the lid?", heardYes:"Yes, I heard a click", heardNo:"Not yet",
   s6tag:"Click = lid locked. Normal.",
-  s6ok:"The click was the lid locking. That is normal. The display now counts down from 32.",
-  doneT:"Your wash has started", doneP:"Everything you did matches the steps. The lid stays locked while washing and the display counts down.",
+  s6ok:"The click was the lid locking. That is normal. The display now counts down the wash time.",
+  s6no:"No click yet. Check the lid is fully closed and press Start again. If the display is blank, press Power first, then Start.",
+  pressedAgain:"I pressed Start again",
+  need6:"Press Start on the machine, then say whether you heard a click.",
+  doneT:"Your wash has started", doneP:"You finished all six steps. The lid stays locked while washing and the display counts down the time left. Konnect only knows what you tapped, so check the machine if anything looks different.",
   again:"Start again", home:"Home",
-  nTitle:"Is this normal?", nIntro:"Tap what you see or hear.", nEmpty:"Point the camera at a light, number or part, or choose from the list.",
-  n32:"The display shows 32", n32a:"Normal. 32 is the wash time in minutes for this program. It counts down after Start.",
+  nTitle:"Is this normal?", nIntro:"Choose what you see or hear.", nEmpty:"Choose from the list below.",
+  n32:"The display shows a number", n32a:"Normal. The number is the wash time in minutes for the program that is set. It can change when you choose a program, and it counts down after Start.",
   nClick:"The lid made a click", nClicka:"Normal. The lid locks when the wash starts. It unlocks when the wash ends.",
   nCount:"The number is going down", nCounta:"Normal. That is the time left, in minutes.",
-  nOther:"Something else", nOthera:"This prototype only knows the three signals above. The full version would open the troubleshooting page of the manual for your model.",
-  close:"Close", backList:"Back to list"
+  nOther:"Something else", nOthera:"This prototype only knows the three signals above. For anything else, look at the troubleshooting pages of the printed manual for your machine.",
+  close:"Close", backList:"Back to list", caution:"Caution: "
  },
  ur:{
   appname:"Konnect", model:"پیناسونک NA-F135A1 واشنگ مشین", isNormalBtn:"کیا یہ نارمل ہے؟",
   homeTitle:"آپ کیا کرنا چاہتے ہیں؟", homeIntro:"فون کو مشین کی طرف کریں۔ Konnect ہر پرزے کا نام بتاتا ہے اور ایک وقت میں ایک قدم دکھاتا ہے۔",
   taskFirst:"پہلی دھلائی", taskFirstSub:"بھاری لوڈ تیار کریں اور شروع کریں (6 قدم)",
   taskOther:"دوسرے کام", taskOtherSub:"اس پروٹوٹائپ میں شامل نہیں",
+  jumpTitle:"پہلے سے شروع کر چکے ہیں؟ کسی قدم پر جائیں", jumpGo:n=>`قدم ${n}: `,
   modelCheck:"آپ کی مشین: پیناسونک NA-F135A1 (ٹاپ لوڈ)۔ کوئی اور مشین؟ اس پروٹوٹائپ میں شامل نہیں۔",
   stepOf:(n,t)=>`قدم ${n} از ${t}`,
   back:"پیچھے", next:"آگے", finish:"مکمل", tryAgain:"دوبارہ کوشش کریں", useDrawing:"اس کی جگہ تصویر دکھائیں", useCamera:"کیمرا استعمال کریں",
   camLoading:"کیمرا شروع ہو رہا ہے…", camOff:"کیمرا بند یا بلاک ہے۔ براؤزر کی سیٹنگز میں کیمرے کی اجازت دیں، یا اپنی مشین کی تصویر استعمال کریں۔",
+  camOffShort:"کیمرا بند ہے۔ آپ کی مشین کی تصویر دکھائی جا رہی ہے۔",
   modeCam:"لائیو کیمرا", modeDraw:"NA-F135A1 کی تصویر",
   looking:p=>`${p} تلاش کیا جا رہا ہے… اسے سفید فریم کے اندر لائیں۔`,
-  found:p=>`${p} مل گیا۔ اس کے گرد دائرہ بنا دیا گیا ہے۔`,
-  placed:p=>`${p} پر دائرہ لگ گیا۔ دیکھ لیں کہ یہ آپ کی نظر آنے والی چیز سے ملتا ہے۔`,
+  found:p=>`${p} مل گیا۔ اس پر نشان لگا دیا گیا ہے۔`,
+  placed:p=>`${p} پر نشان لگ گیا۔ دیکھ لیں کہ یہ آپ کی نظر آنے والی چیز سے ملتا ہے۔`,
   notFound:p=>`${p} نظر نہیں آ رہا۔ ڈھکن پورا اٹھائیں، فون تقریباً 40 سینٹی میٹر دور رکھیں، اور روشنی کا خیال رکھیں۔`,
-  zoom:"نشان بڑا کریں",
-  place:p=>`کیمرا ویو میں ${p} پر ٹیپ کریں تاکہ دائرہ اس پر لگ جائے۔ کی بورڈ: ایرو کیز سے حرکت دیں، پھر Enter دبائیں۔`,
-  placeHere:"نشان زدہ جگہ پر دائرہ لگائیں", checking:p=>`${p} چیک کیا جا رہا ہے…`, moveRing:"دائرہ ہٹائیں",
+  place:p=>`کیمرا تصویر میں ${p} پر ٹیپ کریں تاکہ اس پر نشان لگ جائے۔`,
+  placeKb:"کی بورڈ: ایرو کیز سے نشان ہلائیں، Enter سے لگائیں۔",
+  tapHere:"یہاں ٹیپ کریں", placeHere:"دکھائی گئی جگہ پر نشان لگائیں", checking:p=>`${p} چیک کیا جا رہا ہے…`, moveRing:"نشان کی جگہ بدلیں",
+  needMark:p=>`پہلے کیمرا تصویر میں ${p} پر نشان لگائیں۔`,
   s1t:"ڈٹرجنٹ ٹرے تلاش کریں", s1p:"ڈٹرجنٹ ٹرے",
   s1i:"ڈھکن اٹھائیں۔ ڈٹرجنٹ ٹرے ڈھکن کے اندر بائیں طرف ہے۔ یہ سامنے والا دراز نہیں ہے۔",
   s1c:"ڈٹرجنٹ کپڑوں پر نہ ڈالیں۔",
   s1tag:"ڈٹرجنٹ ٹرے (ڈھکن کے اندر)",
   s2t:"ڈٹرجنٹ MAIN WASH میں ڈالیں", s2p:"ڈٹرجنٹ ٹرے",
   s2i:"ٹرے کے دو خانے ہیں۔ جس خانے میں ڈٹرجنٹ ڈالیں گے اس پر ٹیپ کریں۔",
-  s2c:"ڈسپلے پر دکھائے گئے پانی کے لیول کے مطابق مقدار استعمال کریں (مینوئل، صفحہ 36)۔",
+  s2c:"ڈٹرجنٹ کی بوتل پر لکھی مقدار استعمال کریں۔ مینوئل میں مقداریں صفحہ 36 پر ہیں۔",
   main:"MAIN WASH (مین واش)", soft:"SOFTENER (سافٹنر)",
-  s2ok:"درست۔ ڈٹرجنٹ MAIN WASH میں جاتا ہے۔",
-  s2err:"یہ SOFTENER ہے (پھول کا نشان)۔ ڈٹرجنٹ MAIN WASH میں جاتا ہے، بائیں طرف دائرے والا خانہ۔ دوبارہ منتخب کریں۔",
-  choose:"دوبارہ منتخب کریں",
-  s3t:"ڈرم کو لائن تک بھریں", s3p:"ڈرم",
-  s3i:"کپڑے ڈالیں۔ لوڈ کا اوپری حصہ ڈیش والی “یہاں تک بھریں” لائن سے نیچے رکھیں۔ وزن کرنے کی ضرورت نہیں۔",
-  s3c:"زیادہ سے زیادہ 13.5 کلو۔ لائن آپ کو یہ دکھاتی ہے۔",
-  s3tag:"یہاں تک بھریں",
-  s3q:"آپ کے لوڈ کا اوپری حصہ کہاں ہے؟", below:"لائن سے نیچے", above:"لائن سے اوپر",
-  s3ok:"ٹھیک ہے۔ لائن سے نیچے بالکل درست ہے — احتیاط کے لیے کم ڈالنے کی ضرورت نہیں۔",
-  s3err:"ایک دھلائی کے لیے زیادہ ہے۔ کچھ کپڑے نکالیں جب تک لوڈ ڈیش والی لائن سے نیچے نہ آ جائے، پھر دوبارہ چیک کریں۔",
-  checkAgain:"دوبارہ چیک کریں",
-  s4t:"پاور آن کریں اور ڈسپلے پڑھیں", s4p:"ڈسپلے",
-  s4i:"پاور دبائیں۔ ڈسپلے پر ایک نمبر آئے گا۔",
-  s4tag:"32 = دھلائی کا وقت منٹوں میں۔ نارمل۔",
-  s4ok:"“32” دھلائی کا وقت منٹوں میں ہے۔ یہ نارمل ہے۔ اسٹارٹ دبانے کے بعد یہ کم ہوتا جائے گا۔",
+  s2ok:"یہ MAIN WASH ہے۔ اب ڈٹرجنٹ اس میں ڈالیں، پھر “میں نے ڈال دیا” پر ٹیپ کریں۔ دونوں ہاتھ چاہئیں تو فون نیچے رکھ دیں۔",
+  poured:"میں نے ڈال دیا", s2done:"ڈٹرجنٹ MAIN WASH میں ہے۔",
+  s2err:"یہ SOFTENER ہے (پھول کا نشان)۔ ڈٹرجنٹ MAIN WASH میں جاتا ہے، بائیں طرف والا خانہ۔ دوبارہ منتخب کریں۔",
+  need2:"MAIN WASH چنیں، ڈٹرجنٹ ڈالیں، پھر “میں نے ڈال دیا” پر ٹیپ کریں۔",
+  s3t:"ڈرم بھریں، نشان سے اوپر نہیں", s3p:"ڈرم",
+  s3i:"کپڑے ڈالیں۔ ڈرم کے اندر مشین کا زیادہ سے زیادہ لیول کا نشان دیکھیں اور لوڈ کا اوپری حصہ اس سے نیچے رکھیں۔ کپڑے ڈالتے وقت فون نیچے رکھ دیں۔ وزن کرنے کی ضرورت نہیں۔",
+  s3c:"زیادہ سے زیادہ لوڈ 13.5 کلو ہے۔ ڈرم کے اندر کا نشان ہی حد ہے؛ اسکرین پر ڈیش والی لائن صرف یہ بتاتی ہے کہ کہاں دیکھنا ہے۔",
+  s3tag:"زیادہ سے زیادہ نشان: اپنے ڈرم پر دیکھیں",
+  s3q:"کیا لوڈ کا اوپری حصہ ڈرم کے اندر والے نشان سے نیچے ہے؟", below:"ہاں، نشان سے نیچے", above:"نہیں، نشان سے اوپر",
+  s3ok:"ٹھیک ہے۔ نشان سے نیچے بالکل درست ہے، احتیاط کے لیے کم ڈالنے کی ضرورت نہیں۔",
+  s3err:"ایک دھلائی کے لیے زیادہ ہے۔ کچھ کپڑے نکالیں جب تک لوڈ کا اوپری حصہ ڈرم کے اندر والے نشان سے نیچے نہ آ جائے، پھر دوبارہ چیک کریں۔",
+  checkAgain:"دوبارہ چیک کریں", need3:"بتائیں کہ لوڈ کا اوپری حصہ ڈرم کے اندر والے نشان سے نیچے ہے یا نہیں۔",
+  s4t:"پاور دبائیں اور ڈسپلے پڑھیں", s4p:"پاور بٹن",
+  s4i:"کنٹرول پینل پر پاور بٹن تلاش کریں اور مشین پر اسے دبائیں۔",
+  s4tag:"پاور", pressedPower:"میں نے پاور دبا دیا", s4dispTag:"نمبر = دھلائی کے منٹ۔ نارمل۔",
+  s4ok:"ڈسپلے پر اب ایک نمبر ہے۔ یہ لگے ہوئے پروگرام کا دھلائی کا وقت منٹوں میں ہے۔ پروگرام بدلنے پر یہ بدل سکتا ہے۔ یہ نارمل ہے۔",
+  need4:"مشین پر پاور دبائیں، پھر “میں نے پاور دبا دیا” پر ٹیپ کریں۔",
   s5t:"Heavy/Bedding منتخب کریں", s5p:"کنٹرول پینل",
   s5i:"پروگرام بٹن دبائیں جب تک Heavy/Bedding روشن نہ ہو جائے۔ پانی کا لیول Auto پر رہنے دیں۔",
   s5tagA:"Heavy/Bedding", s5tagB:"پانی کا لیول: Auto",
   s5c1:"Heavy/Bedding روشن ہے", s5c2:"پانی کا لیول Auto دکھا رہا ہے",
-  s5hint:"آگے بڑھنے کے لیے دونوں پر نشان لگائیں۔",
-  s6t:"ڈھکن بند کریں اور اسٹارٹ دبائیں", s6p:"ڈھکن",
-  s6i:"چیک کریں کہ ڈٹرجنٹ MAIN WASH میں ہے، ڈھکن بند کریں، پھر اسٹارٹ دبائیں۔",
-  s6c:"لاک ہونے پر ڈھکن کھولنے کی کوشش نہ کریں۔",
-  pressed:"میں نے اسٹارٹ دبا دیا", listening:"مشین کا انتظار… آپ کو ایک کلک سنائی دے سکتا ہے۔",
+  s5hint:"مشین پر دیکھنے کے بعد دونوں پر نشان لگائیں۔",
+  s5ok:"Heavy/Bedding اور Auto لگ گئے۔ اگر ڈسپلے کا نمبر بدل گیا ہے تو وہ نیا دھلائی کا وقت ہے۔ نارمل۔",
+  s6t:"ڈھکن بند کریں اور اسٹارٹ دبائیں", s6p:"اسٹارٹ بٹن",
+  s6i:"چیک کریں کہ ڈٹرجنٹ MAIN WASH میں ہے اور ڈھکن بند کریں۔ پھر اسٹارٹ بٹن تلاش کریں اور مشین پر اسے دبائیں۔",
+  s6c:"لاک ہونے پر ڈھکن کھولنے کی کوشش نہ کریں۔", s6tagStart:"اسٹارٹ",
+  pressed:"میں نے اسٹارٹ دبا دیا", askClick:"کیا آپ نے ڈھکن سے کلک کی آواز سنی؟", heardYes:"ہاں، کلک سنا", heardNo:"ابھی نہیں",
   s6tag:"کلک = ڈھکن لاک۔ نارمل۔",
-  s6ok:"کلک ڈھکن کے لاک ہونے کی آواز تھی۔ یہ نارمل ہے۔ ڈسپلے اب 32 سے الٹی گنتی کر رہا ہے۔",
-  doneT:"آپ کی دھلائی شروع ہو گئی", doneP:"آپ نے سب قدم درست کیے۔ دھلائی کے دوران ڈھکن لاک رہتا ہے اور ڈسپلے الٹی گنتی کرتا ہے۔",
+  s6ok:"کلک ڈھکن کے لاک ہونے کی آواز تھی۔ یہ نارمل ہے۔ ڈسپلے اب دھلائی کا وقت الٹا گن رہا ہے۔",
+  s6no:"ابھی کلک نہیں ہوا۔ چیک کریں کہ ڈھکن پوری طرح بند ہے اور اسٹارٹ دوبارہ دبائیں۔ اگر ڈسپلے خالی ہے تو پہلے پاور دبائیں، پھر اسٹارٹ۔",
+  pressedAgain:"میں نے اسٹارٹ دوبارہ دبایا",
+  need6:"مشین پر اسٹارٹ دبائیں، پھر بتائیں کہ کلک سنا یا نہیں۔",
+  doneT:"آپ کی دھلائی شروع ہو گئی", doneP:"آپ نے چھ قدم مکمل کر لیے۔ دھلائی کے دوران ڈھکن لاک رہتا ہے اور ڈسپلے باقی وقت الٹا گنتا ہے۔ Konnect صرف وہ جانتا ہے جو آپ نے ٹیپ کیا، اس لیے کچھ مختلف لگے تو مشین کو دیکھیں۔",
   again:"دوبارہ شروع کریں", home:"ہوم",
-  nTitle:"کیا یہ نارمل ہے؟", nIntro:"جو آپ دیکھ یا سن رہے ہیں اس پر ٹیپ کریں۔", nEmpty:"کیمرا کسی لائٹ، نمبر یا پرزے کی طرف کریں، یا فہرست سے منتخب کریں۔",
-  n32:"ڈسپلے پر 32 لکھا ہے", n32a:"نارمل۔ 32 اس پروگرام کے لیے دھلائی کا وقت منٹوں میں ہے۔ اسٹارٹ کے بعد یہ کم ہوتا ہے۔",
+  nTitle:"کیا یہ نارمل ہے؟", nIntro:"جو آپ دیکھ یا سن رہے ہیں اسے منتخب کریں۔", nEmpty:"نیچے دی گئی فہرست سے منتخب کریں۔",
+  n32:"ڈسپلے پر ایک نمبر ہے", n32a:"نارمل۔ یہ نمبر لگے ہوئے پروگرام کا دھلائی کا وقت منٹوں میں ہے۔ پروگرام بدلنے پر یہ بدل سکتا ہے، اور اسٹارٹ کے بعد کم ہوتا ہے۔",
   nClick:"ڈھکن نے کلک کی آواز دی", nClicka:"نارمل۔ دھلائی شروع ہونے پر ڈھکن لاک ہو جاتا ہے، اور ختم ہونے پر کھل جاتا ہے۔",
   nCount:"نمبر کم ہو رہا ہے", nCounta:"نارمل۔ یہ باقی وقت ہے، منٹوں میں۔",
-  nOther:"کچھ اور", nOthera:"یہ پروٹوٹائپ صرف اوپر والے تین اشارے جانتا ہے۔ مکمل ورژن آپ کے ماڈل کے مینوئل کا ٹربل شوٹنگ صفحہ کھولے گا۔",
-  close:"بند کریں", backList:"فہرست پر واپس"
+  nOther:"کچھ اور", nOthera:"یہ پروٹوٹائپ صرف اوپر والے تین اشارے جانتا ہے۔ کسی اور چیز کے لیے اپنی مشین کے چھپے ہوئے مینوئل کے ٹربل شوٹنگ صفحات دیکھیں۔",
+  close:"بند کریں", backList:"فہرست پر واپس", caution:"احتیاط: "
  }
 };
 let lang="en";
 const t=(k,...a)=>{const v=T[lang][k]??T.en[k];return typeof v==="function"?v(...a):v;};
 
-/* ================= GEOMETRY: pre-placed overlay positions (% of stage) ================= */
+/* ================= GEOMETRY: overlay positions (% of a 3:4 stage) =================
+   [C02] Power and Start now have their own positions. The drawing is a labelled stand-in, not the real panel layout. */
 const G = {
   tray:{x:8,y:20,w:42,h:17}, main:{x:8,y:20,w:21,h:17}, soft:{x:30,y:20,w:20,h:17},
   drum:{x:14,y:42,w:72,h:54}, line:{x:16,y:55,w:68},
-  display:{x:40,y:4,w:20,h:10}, power:{x:4,y:4,w:14,h:10},
-  program:{x:62,y:4,w:16,h:10}, water:{x:79,y:4,w:17,h:10}, panel:{x:2,y:2,w:96,h:14},
-  lid:{x:4,y:17,w:92,h:24}
+  power:{x:3,y:4,w:14,h:10}, display:{x:31,y:4,w:20,h:10},
+  program:{x:52,y:4,w:15,h:10}, water:{x:68,y:4,w:15,h:10}, start:{x:83,y:4,w:15,h:10},
+  panel:{x:2,y:2,w:96,h:14}
 };
 const box=(g)=>`left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%`;
 
-/* Tap-to-place: on the live camera the user puts the ring on the real part once. Every other overlay
-   item of that step group (compartments, full line, tags) moves with it. In drawing mode offsets are 0. */
-const ANCH={tray:"tray",main:"tray",soft:"tray",drum:"drum",line:"drum",display:"display",
-            panel:"panel",program:"panel",water:"panel",power:"panel",lid:"lid"};
-const STEP_ANCH={1:"tray",2:"tray",3:"drum",4:"display",5:"panel",6:"lid"};
+/* Tap-to-place: on the live camera the user marks the real part once; the other overlay items of that
+   group move with it. In drawing mode offsets are 0. */
+const ANCH={tray:"tray",main:"tray",soft:"tray",drum:"drum",line:"drum",power:"power",display:"display",
+            panel:"panel",program:"panel",water:"panel",start:"start"};
+const STEP_ANCH={1:"tray",2:"tray",3:"drum",4:"power",5:"panel",6:"start"};
 const ctr=a=>({x:G[a].x+G[a].w/2,y:G[a].y+(G[a].h||0)/2});
 const clampD=(a,dx,dy)=>{const g=G[a];return{dx:Math.max(-g.x,Math.min(100-g.x-g.w,dx)),dy:Math.max(-g.y,Math.min(100-g.y-g.h,dy))};};
 function offFor(a){
@@ -344,20 +370,24 @@ function offFor(a){
 }
 function Gs(k){const g=G[k],o=offFor(ANCH[k]);return{...g,x:g.x+o.dx,y:g.y+o.dy};}
 
-/* Mock backend (static, runs in the page): event log in localStorage + simulated recognition service */
-function log(ev,d={}){try{const L=JSON.parse(localStorage.getItem("konnect_log")||"[]");
+/* Mock backend (static, runs in the page): event log in localStorage + simulated recognition service.
+   The log holds UI events only (no camera images, no names). */
+/* [C17] the event log is kept only in facilitator mode, so an ordinary user's phone stores nothing (impact analysis RD-03) */
+const FAC=new URLSearchParams(location.search).has("facilitator");
+function log(ev,d={}){if(!FAC)return;try{const L=JSON.parse(localStorage.getItem("konnect_log")||"[]");
   L.push({t:new Date().toISOString(),ev,step:S.step,lang,cam:S.camera,...d});
   localStorage.setItem("konnect_log",JSON.stringify(L.slice(-300)));}catch(e){}}
 function mockRecognise(){return new Promise(res=>setTimeout(()=>{const ok=!S.forceMiss;S.forceMiss=false;res({ok});},700));}
 
-/* Grayscale stand-in drawing of the NA-F135A1 seen from the front, lid up (labelled, not a photo) */
-const MACHINE_SVG = `<svg class="machine" viewBox="0 0 300 400" preserveAspectRatio="none" role="img" aria-label="Drawing of the washing machine seen from above, lid open: control panel at the top, detergent tray inside the lid on the left, drum below.">
+/* Grayscale stand-in drawing of the NA-F135A1 seen from above, lid up (labelled, not a photo or the real panel layout) */
+const MACHINE_SVG = `<svg class="machine" viewBox="0 0 300 400" preserveAspectRatio="none" role="img" aria-label="Drawing of the washing machine seen from above, lid open: control panel at the top with Power, display, program, water level and Start; detergent tray inside the lid on the left; drum below.">
  <rect width="300" height="400" fill="#9AA3AD"/>
  <rect x="6" y="8" width="288" height="56" rx="6" fill="#E9ECEF" stroke="#3B4148" stroke-width="2"/>
- <rect x="14" y="20" width="36" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="32" y="38" font-size="11" text-anchor="middle" fill="#222">⏻</text>
- <rect x="122" y="18" width="56" height="32" rx="3" fill="#1D2125"/><text aria-hidden="true" x="150" y="41" font-size="20" text-anchor="middle" fill="#B8F5C8" font-family="monospace">32</text>
- <rect x="188" y="20" width="44" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="210" y="38" font-size="9" text-anchor="middle" fill="#222">▤ ▦</text>
- <rect x="240" y="20" width="46" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="263" y="38" font-size="9" text-anchor="middle" fill="#222">≋ A</text>
+ <rect x="12" y="20" width="36" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="30" y="38" font-size="11" text-anchor="middle" fill="#222">⏻</text>
+ <rect x="96" y="18" width="56" height="32" rx="3" fill="#1D2125"/><text aria-hidden="true" x="124" y="41" font-size="18" text-anchor="middle" fill="#B8F5C8" font-family="monospace">--</text>
+ <rect x="160" y="20" width="40" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="180" y="38" font-size="9" text-anchor="middle" fill="#222">▤ ▦</text>
+ <rect x="206" y="20" width="40" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="226" y="38" font-size="9" text-anchor="middle" fill="#222">≋ A</text>
+ <rect x="252" y="20" width="40" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="272" y="38" font-size="10" text-anchor="middle" fill="#222">▶‖</text>
  <rect x="10" y="68" width="280" height="96" rx="8" fill="#D5DADF" stroke="#3B4148" stroke-width="2"/>
  <rect x="26" y="82" width="122" height="64" rx="5" fill="#F5F6F7" stroke="#3B4148" stroke-width="2"/>
  <line x1="87" y1="82" x2="87" y2="146" stroke="#3B4148" stroke-width="2"/>
@@ -369,9 +399,9 @@ const MACHINE_SVG = `<svg class="machine" viewBox="0 0 300 400" preserveAspectRa
 </svg>`;
 
 /* ================= STATE ================= */
+function freshAnswers(){return{pick:null,poured:false,load:null,powered:false,c1:false,c2:false,started:"no"};}
 const S = {screen:"home", step:0, camera:"unknown", stream:null, forceDraw:false,
-           recog:"idle", pick:null, load:null, c1:false, c2:false, started:"no", timer:null,
-           off:{}, cursor:null, forceMiss:false};
+           recog:"idle", timer:null, off:{}, cursor:null, forceMiss:false, camNoteStep:null, ...freshAnswers()};
 const STEPS=6;
 const main=document.getElementById("main");
 const live=document.getElementById("live");
@@ -393,7 +423,8 @@ function stageHTML(overlay){
   const isLive=S.camera==="live";
   const bg = isLive ? `<video id="vid" autoplay playsinline muted aria-hidden="true"></video>` : MACHINE_SVG;
   const placing=isLive&&S.recog==="searching";
-  return `<div class="stage${placing?" placing":""}" role="group" ${placing?'tabindex="0"':""} aria-label="${placing?t("place",partName()):isLive?t("modeCam"):t("modeDraw")}">
+  /* [C01] the keyboard sentence is only in the camera view's accessible name, not shown to touch users (D5-28) */
+  return `<div class="stage${placing?" placing":""}" role="group" ${placing?'tabindex="0"':""} aria-label="${placing?t("place",partName())+" "+t("placeKb"):isLive?t("modeCam"):t("modeDraw")}">
     ${bg}<span class="mode" aria-hidden="true">${isLive?"● "+t("modeCam"):t("modeDraw")}</span>${overlay||""}</div>`;
 }
 function attachVideo(){const v=document.getElementById("vid");if(v&&S.stream){v.srcObject=S.stream;}}
@@ -401,12 +432,12 @@ function attachVideo(){const v=document.getElementById("vid");if(v&&S.stream){v.
 /* ================= RECOGNITION (Wizard-of-Oz) ================= */
 function startRecog(){
   clearTimeout(S.timer); S.recog="searching";
-  const live=S.camera==="live", a=STEP_ANCH[S.step];
-  if(live){const c=ctr(a),o=S.off[a];S.cursor=o?{x:c.x+o.dx,y:c.y+o.dy}:c;}
+  const isLive=S.camera==="live", a=STEP_ANCH[S.step];
+  if(isLive){const c=ctr(a),o=S.off[a];S.cursor=o?{x:c.x+o.dx,y:c.y+o.dy}:c;}
   render();
-  announce(live?t("place",partName()):t("looking",partName()));
-  /* Drawing mode: positions are exact, so recognition is simulated by a timer. Live mode: the user places the ring. */
-  if(!live && document.getElementById("wizAuto").checked){S.timer=setTimeout(()=>setRecog("found"),2000);}
+  announce(isLive?t("place",partName()):t("looking",partName()));
+  /* Drawing mode: positions are exact, so recognition is simulated by a timer. Live mode: the user places the marker. */
+  if(!isLive && document.getElementById("wizAuto").checked){S.timer=setTimeout(()=>setRecog("found"),2000);}
 }
 function placeAt(pt){
   if(S.screen!=="step"||S.recog!=="searching"||S.camera!=="live")return;
@@ -419,13 +450,13 @@ function placeAt(pt){
 function moveCursorRing(){
   const a=STEP_ANCH[S.step],c=ctr(a),o=clampD(a,S.cursor.x-c.x,S.cursor.y-c.y);
   S.cursor={x:c.x+o.dx,y:c.y+o.dy};
-  const r=main.querySelector(".stage .ring.searching");
+  const r=main.querySelector(".stage .ring.searching"), tg=document.getElementById("tapTag");
   if(r){r.style.left=(G[a].x+o.dx)+"%";r.style.top=(G[a].y+o.dy)+"%";}
+  if(tg){tg.style.left=(G[a].x+o.dx)+"%";tg.style.top=`calc(${G[a].y+o.dy+G[a].h}% + 4px)`;}
 }
 function setRecog(v){
   clearTimeout(S.timer);
   if(S.screen!=="step")return;
-  if(S.step===6 && S.started==="waiting" && v==="found"){heardClick();return;}
   if(S.camera==="live"&&S.recog==="searching"&&v==="found"&&S.cursor){
     const a=STEP_ANCH[S.step],c=ctr(a);S.off[a]=clampD(a,S.cursor.x-c.x,S.cursor.y-c.y);}
   S.recog=v; log("recog",{result:v}); render();
@@ -436,9 +467,9 @@ function partName(){return t("s"+S.step+"p");}
 const foundMsg=()=>S.camera==="live"?t("placed",partName()):t("found",partName());
 
 /* ================= RENDER ================= */
-function statusBox(kind,text,actions=""){
+function statusBox(kind,text,actions="",id="statusMsg"){
   const ico={ok:"✓",err:"!",info:"i",loading:""}[kind];
-  return `<div class="status ${kind}" id="statusMsg" tabindex="-1" ${kind==="err"?'role="alert"':''}>
+  return `<div class="status ${kind}" id="${id}" tabindex="-1" ${kind==="err"?'role="alert"':''}>
     <span class="ico" aria-hidden="true">${ico}</span><div><p>${text}</p>${actions?`<div class="actions">${actions}</div>`:""}</div></div>`;
 }
 function progress(){
@@ -451,21 +482,27 @@ function progress(){
 function render(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ur"?"rtl":"ltr";
   document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+  /* [C15] no aria-label: the accessible name is the visible text, marked with its own language (D5-37) */
   const lb=document.getElementById("langBtn");
   lb.textContent=lang==="en"?"اردو":"English"; lb.lang=lang==="en"?"ur":"en";
-  lb.setAttribute("aria-label",lang==="en"?"Switch to Urdu":"انگریزی میں تبدیل کریں");
   if(S.screen==="home")return renderHome();
   if(S.screen==="done")return renderDone();
   renderStep();
 }
+const TASK_ICON=`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg>`;
 function renderHome(){
-  main.innerHTML=`<div class="homecard"><span class="homeicon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg></span>
+  /* [C06] "Go to a step" list under First wash (D5B rec. R5; D5-03) */
+  const jump=[1,2,3,4,5,6].map(n=>`<li><button class="btn secondary" type="button" data-jump="${n}">${t("jumpGo",n)}${t("s"+n+"t")}</button></li>`).join("");
+  main.innerHTML=`<div class="homecard"><span class="homeicon" aria-hidden="true">${TASK_ICON}</span>
    <div><h2 id="screenTitle" tabindex="-1">${t("homeTitle")}</h2></div></div>
    <p>${t("homeIntro")}</p>
-   <button class="taskbtn" type="button" id="goFirst"><span class="taskico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg></span><span><strong>${t("taskFirst")}</strong>${t("taskFirstSub")}</span><span class="go" aria-hidden="true">›</span></button>
+   <button class="taskbtn" type="button" id="goFirst"><span class="taskico" aria-hidden="true">${TASK_ICON}</span><span><strong>${t("taskFirst")}</strong>${t("taskFirstSub")}</span><span class="go" aria-hidden="true">›</span></button>
+   <h3 class="jumphead" id="jumpHead">${t("jumpTitle")}</h3>
+   <ul class="jump" aria-labelledby="jumpHead">${jump}</ul>
    <button class="taskbtn" type="button" disabled><span class="taskico" aria-hidden="true"></span><span><strong>${t("taskOther")}</strong>${t("taskOtherSub")}</span></button>
    <p style="color:var(--muted);font-size:16px;margin-top:var(--s3)">${t("modelCheck")}</p>`;
-  document.getElementById("goFirst").onclick=()=>goStep(1);
+  document.getElementById("goFirst").onclick=()=>startTask(1);
+  main.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{log("jump",{to:+b.dataset.jump});startTask(+b.dataset.jump);});
 }
 function navRow(canNext,last){
   return `<div class="navrow">
@@ -473,8 +510,13 @@ function navRow(canNext,last){
     <button class="btn" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true"'}>${last?t("finish"):t("next")}</button></div>`;
 }
 function camStatus(){
-  if(S.camera==="loading")return statusBox("loading",t("camLoading"));
-  if(S.camera==="off")return statusBox("err",t("camOff"),`<button class="btn small" type="button" data-act="draw">${t("useDrawing")}</button>`);
+  if(S.camera==="loading")return statusBox("loading",t("camLoading"),"","camMsg");
+  /* [C12] the full camera-blocked box shows once; later steps get one short line (D5-06). Own id (D5-38). */
+  if(S.camera==="off"){
+    if(S.camNoteStep===null)S.camNoteStep=S.step;
+    if(S.camNoteStep===S.step)return statusBox("err",t("camOff"),`<button class="btn small" type="button" data-act="draw">${t("useDrawing")}</button>`,"camMsg");
+    return `<p id="camMsg" style="color:var(--muted);font-size:16px">${t("camOffShort")}</p>`;
+  }
   return "";
 }
 function recogStatus(){
@@ -482,6 +524,7 @@ function recogStatus(){
      `<button class="btn small" type="button" data-act="placehere">${t("placeHere")}</button>`);
   if(S.recog==="searching")return statusBox("loading",t("looking",partName()));
   if(S.recog==="checking")return statusBox("loading",t("checking",partName()));
+  /* [C16] one "Show a drawing instead" only (D5-32): the error box keeps it, the button below the view is hidden on this state */
   if(S.recog==="miss")return statusBox("err",t("notFound",partName()),
      `<button class="btn small" type="button" data-act="retry">${t("tryAgain")}</button>
       <button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`);
@@ -490,14 +533,26 @@ function recogStatus(){
 function ring(g,cls,label,extra=""){
   return `<div class="ring ${cls}" style="${box(g)}" ${extra}></div>`+(label?`<span class="tag ${cls==="bad"?"bad":"normal"}" style="left:${g.x}%;top:calc(${g.y+g.h}% + 4px)">${label}</span>`:"");
 }
+/* [C01] while the marker is dashed on the live camera, a "Tap here" label sits on the camera view (D5B rec. R1) */
+function tapRing(k){const g=Gs(k);return `<div class="ring searching" style="${box(g)}"></div><span class="tag tap" id="tapTag" aria-hidden="true" style="left:${g.x}%;top:calc(${g.y+g.h}% + 4px)">${t("tapHere")}</span>`;}
+/* [C10] the greyed Next says exactly what is missing on this step (D5-08) */
+function needMsg(){
+  const n=S.step;
+  if(S.recog!=="found")return t("needMark",partName());
+  return {1:"",2:t("need2"),3:t("need3"),4:t("need4"),5:t("s5hint"),6:t("need6")}[n];
+}
 function renderStep(){
-  const n=S.step, found=S.recog==="found";
+  const n=S.step, found=S.recog==="found", isLive=S.camera==="live";
+  const placing=isLive&&S.recog==="searching";
   const rc = S.recog==="searching"?"searching":found?"found":S.recog==="miss"?"bad":"searching";
   let overlay="", body="", canNext=false, caution="";
+  const anchorKey=STEP_ANCH[n];
   const cam=camStatus();
+  const rs=recogStatus();
+  if(placing)overlay=tapRing(anchorKey==="panel"?"panel":anchorKey);
   if(n===1){
-    overlay=ring(Gs("tray"),rc,found?t("s1tag"):"");
-    body=recogStatus()||(found?statusBox("ok",foundMsg()):"");
+    if(!placing)overlay=ring(Gs("tray"),rc,found?t("s1tag"):"");
+    body=found?statusBox("ok",foundMsg()):"";
     caution=t("s1c"); canNext=found;
   }
   if(n===2){
@@ -507,30 +562,36 @@ function renderStep(){
                <button class="ring ${sc} pick" style="${box(Gs("soft"))}" data-pick="soft" aria-hidden="true" tabindex="-1"></button>
                <span class="tag normal" style="left:${Gs("main").x}%;top:${Gs("main").y+Gs("main").h+1}%">${t("main")}</span>
                <span class="tag ${S.pick==="soft"?"bad":"normal"}" style="left:${Gs("soft").x+2}%;top:${Gs("soft").y+Gs("soft").h+8}%">${t("soft")}</span>`;
-      body=`<fieldset style="border:0;padding:0;margin:0"><legend class="visually-hidden">${t("s2i")}</legend><div class="choice">
+      body=`<div class="choice" role="group" aria-label="${t("s2t")}">
         <button class="btn ${S.pick==="main"?"":"secondary"}" type="button" data-pick="main" aria-pressed="${S.pick==="main"}">${t("main")}</button>
-        <button class="btn ${S.pick==="soft"?"wrong":"secondary"}" type="button" data-pick="soft" aria-pressed="${S.pick==="soft"}">${t("soft")} ✿</button></div></fieldset>`;
-      if(S.pick==="main")body+=statusBox("ok",t("s2ok"));
+        <button class="btn ${S.pick==="soft"?"wrong":"secondary"}" type="button" data-pick="soft" aria-pressed="${S.pick==="soft"}">${t("soft")} ✿</button></div>`;
+      /* [C03] choosing MAIN WASH is not the same as pouring: an explicit "I've poured it" unlocks Next (D5B rec. R2; D5-05) */
+      if(S.pick==="main"&&!S.poured)body+=statusBox("info",t("s2ok"),`<button class="btn small" type="button" data-act="poured">${t("poured")}</button>`);
+      if(S.pick==="main"&&S.poured)body+=statusBox("ok",t("s2done"));
       if(S.pick==="soft")body+=statusBox("err",t("s2err"));
-    }else{overlay=ring(Gs("tray"),rc,"");body=recogStatus();}
-    caution=t("s2c"); canNext=S.pick==="main";
+    }else if(!placing){overlay=ring(Gs("tray"),rc,"");}
+    caution=t("s2c"); canNext=S.pick==="main"&&S.poured;
   }
   if(n===3){
-    overlay=ring(Gs("drum"),rc,"")+(found?`<div class="fullline" style="left:${Gs("line").x}%;top:${Gs("line").y}%;width:${Gs("line").w}%"></div>
+    if(!placing)overlay=ring(Gs("drum"),rc,"")+(found?`<div class="fullline" style="left:${Gs("line").x}%;top:${Gs("line").y}%;width:${Gs("line").w}%"></div>
       <span class="tag normal" style="left:${Gs("line").x}%;top:calc(${Gs("line").y}% - 34px)">${t("s3tag")}</span>`:"");
+    /* [C05] the question refers to the mark inside the real drum, not to the line on screen (D5B rec. R4; D5-09) */
     if(found){
       body=`<h3 style="margin-bottom:8px">${t("s3q")}</h3><div class="choice">
         <button class="btn ${S.load==="below"?"":"secondary"}" type="button" data-load="below" aria-pressed="${S.load==="below"}">${t("below")}</button>
         <button class="btn ${S.load==="above"?"wrong":"secondary"}" type="button" data-load="above" aria-pressed="${S.load==="above"}">${t("above")}</button></div>`;
       if(S.load==="below")body+=statusBox("ok",t("s3ok"));
       if(S.load==="above")body+=statusBox("err",t("s3err"),`<button class="btn small" type="button" data-act="recheck">${t("checkAgain")}</button>`);
-    }else body=recogStatus();
-    caution=t("s3c"); canNext=S.load==="below";
+    }
+    caution=t("s3c"); canNext=found&&S.load==="below";
   }
   if(n===4){
-    overlay=ring(Gs("display"),rc,found?t("s4tag"):"");
-    body=recogStatus()||(found?statusBox("ok",t("s4ok")):"");
-    canNext=found;
+    /* [C02] Power is marked and named before the user is asked to press it (D5B rec. R2; D5-04)
+       [C04] the display number is explained without a hard-coded "32" (D5B rec. R3; D5-07) */
+    if(!placing)overlay=ring(Gs("power"),rc,found?t("s4tag"):"")+(S.powered&&!isLive?ring(G.display,"found",t("s4dispTag")):"");
+    if(found&&!S.powered)body=statusBox("ok",foundMsg(),`<button class="btn small" type="button" data-act="powered">${t("pressedPower")}</button>`);
+    if(found&&S.powered)body=statusBox("ok",t("s4ok"));
+    canNext=found&&S.powered;
   }
   if(n===5){
     if(found){
@@ -539,29 +600,45 @@ function renderStep(){
          <span class="tag normal" style="left:52%;top:${Gs("program").y+Gs("program").h+11}%">${t("s5tagB")}</span>`;
       body=`<label class="check"><input type="checkbox" id="c1" ${S.c1?"checked":""}> ${t("s5c1")}</label>
             <label class="check"><input type="checkbox" id="c2" ${S.c2?"checked":""}> ${t("s5c2")}</label>
-            ${S.c1&&S.c2?statusBox("ok","✓ "+t("s5t")):`<p id="hint" style="color:var(--muted)">${t("s5hint")}</p>`}`;
-    }else{overlay=ring(Gs("panel"),rc,"");body=recogStatus();}
+            ${S.c1&&S.c2?statusBox("ok",t("s5ok")):`<p id="hint" style="color:var(--muted)">${t("s5hint")}</p>`}`;
+    }else if(!placing){overlay=ring(Gs("panel"),rc,"");}
     canNext=found&&S.c1&&S.c2;
   }
   if(n===6){
     caution=t("s6c");
-    const lidRing=(cls,label)=>S.camera==="live"?(label?`<span class="tag normal" style="left:4%;top:18%">${label}</span>`:""):ring(Gs("lid"),cls,label);
-    if(S.started==="no"){overlay=lidRing("pick","");body=`<button class="btn block" type="button" data-act="pressed">${t("pressed")}</button>`;}
-    else if(S.started==="waiting"){overlay=lidRing("searching","");body=statusBox("loading",t("listening"));}
-    else{overlay=lidRing("found",t("s6tag"))+`<span class="tag normal" style="left:${Gs("display").x}%;top:${Gs("display").y+Gs("display").h+1}%">32 ↓</span>`;
-         body=statusBox("ok",t("s6ok"));}
-    canNext=S.started==="done";
+    /* [C02] Start is marked before "press Start"; [C04] the click is confirmed by the user's own answer, with a
+       recovery path if there is no click (D5B rec. R3; D5-02, D5-35, I-WAIT) */
+    if(!placing){
+      const doneTags=S.started==="done"?`<span class="tag normal" style="left:4%;top:20%">${t("s6tag")}</span>`:"";
+      overlay=ring(Gs("start"),rc,found?t("s6tagStart"):"")+doneTags;
+    }
+    if(found){
+      if(S.started==="no")body=`<button class="btn block" type="button" data-act="pressed">${t("pressed")}</button>`;
+      if(S.started==="asking")body=`<h3 style="margin-bottom:8px" id="askClick" tabindex="-1">${t("askClick")}</h3><div class="choice">
+          <button class="btn secondary" type="button" data-act="heard">${t("heardYes")}</button>
+          <button class="btn secondary" type="button" data-act="notyet">${t("heardNo")}</button></div>`;
+      if(S.started==="notyet")body=statusBox("info",t("s6no"),`<button class="btn small" type="button" data-act="pressed">${t("pressedAgain")}</button>`);
+      if(S.started==="done")body=statusBox("ok",t("s6ok"));
+    }
+    canNext=found&&S.started==="done";
   }
+  /* [C01] while placing, the tap instruction and its button sit above the camera view (D5B rec. R1; D5-01) */
+  const above = placing ? rs : "";
+  const below = placing ? "" : rs;
+  const showDrawBtn = isLive && S.recog!=="miss";
   main.innerHTML=`<div class="stephead">${progress()}<div><span class="stepcount">${t("stepOf",n,STEPS)}</span>
     <h2 id="screenTitle" tabindex="-1">${t("s"+n+"t")}</h2></div></div>
     <p>${t("s"+n+"i")}</p>
     ${cam}
+    ${above}
     ${S.camera==="loading"?"":stageHTML(overlay)}
-    ${caution?`<div class="caution"><strong><span aria-hidden="true">⚠ </span>${lang==="ur"?"احتیاط: ":"Caution: "}</strong>${caution}</div>`:""}
+    ${caution?`<div class="caution"><strong><span aria-hidden="true">⚠ </span>${t("caution")}</strong>${caution}</div>`:""}
+    ${below}
     ${body}
-    ${S.camera==="live"&&S.recog==="found"&&n<6?`<button class="btn small secondary" type="button" data-act="move">${t("moveRing")}</button> `:""}
-    ${S.camera==="live"?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`:
+    ${isLive&&found&&n<=6?`<button class="btn small secondary" type="button" data-act="move">${t("moveRing")}</button> `:""}
+    ${showDrawBtn?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`:
       (S.forceDraw?`<button class="btn small secondary" type="button" data-act="cam">${t("useCamera")}</button>`:"")}
+    <div id="needMsg"></div>
     ${navRow(canNext,n===STEPS)}`;
   attachVideo();
   wireStep(canNext);
@@ -569,7 +646,8 @@ function renderStep(){
 function wireStep(canNext){
   document.getElementById("backBtn").onclick=()=>S.step===1?goHome():goStep(S.step-1);
   document.getElementById("nextBtn").onclick=()=>{
-    if(!canNext){focusEl("#statusMsg")||focusEl("#hint");announce(S.step===5?t("s5hint"):t("looking",partName()));return;}
+    if(!canNext){const m=needMsg();const box=document.getElementById("needMsg");
+      box.innerHTML=statusBox("info",m,"","needBox");focusEl("#needBox");announce(m);log("next-blocked");return;}
     S.step===STEPS?goDone():goStep(S.step+1);
   };
   main.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
@@ -579,8 +657,11 @@ function wireStep(canNext){
     if(a==="draw"){stopCam();S.forceDraw=true;S.camera="draw";log("fallback-drawing");startRecog();}
     if(a==="cam"){S.forceDraw=false;ensureCamera().then(startRecog);}
     if(a==="recheck"){S.load=null;render();focusEl("[data-load=below]");}
-    if(a==="pressed"){S.started="waiting";render();announce(t("listening"));
-       if(document.getElementById("wizAuto").checked)S.timer=setTimeout(heardClick,2000);}
+    if(a==="poured"){S.poured=true;log("poured");render();announce(t("s2done"));focusEl("#nextBtn");}
+    if(a==="powered"){S.powered=true;log("powered");render();announce(t("s4ok"));focusEl("#statusMsg");}
+    if(a==="pressed"){S.started="asking";log("start-pressed");render();announce(t("askClick"));focusEl("#askClick");}
+    if(a==="heard")heardClick();
+    if(a==="notyet"){S.started="notyet";log("no-click");render();announce(t("s6no"));focusEl("#statusMsg");}
   });
   const st=main.querySelector(".stage.placing");
   if(st){
@@ -596,45 +677,51 @@ function wireStep(canNext){
   main.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{S.load=b.dataset.load;log("load",{v:S.load});render();
     announce(S.load==="below"?t("s3ok"):t("s3err"));focusEl(S.load==="above"?"#statusMsg":"#nextBtn");});
   ["c1","c2"].forEach(id=>{const c=document.getElementById(id);if(c)c.onchange=()=>{S[id]=c.checked;render();focusEl("#"+id);
-    if(S.c1&&S.c2)announce(t("s5t")+" ✓");};});
+    if(S.c1&&S.c2)announce(t("s5ok"));};});
 }
-function pick(v){S.pick=v;log("pick",{v});render();announce(v==="main"?t("s2ok"):t("s2err"));focusEl(v==="soft"?"#statusMsg":"#nextBtn");}
-function heardClick(){clearTimeout(S.timer);if(S.step!==6)return;S.started="done";log("lidclick");render();announce(t("s6ok"));focusEl("#statusMsg");}
+function pick(v){S.pick=v;if(v!=="main")S.poured=false;log("pick",{v});render();announce(v==="main"?t("s2ok"):t("s2err"));focusEl("#statusMsg");}
+function heardClick(){clearTimeout(S.timer);if(S.step!==6||S.recog!=="found")return;S.started="done";log("lidclick");render();announce(t("s6ok"));focusEl("#statusMsg");}
 function renderDone(){
-  main.innerHTML=`<div class="bigcheck" aria-hidden="true">✓</div>${statusBox("ok",`<strong style="font-size:var(--t1)">${t("doneT")}</strong>`)}
-   <h2 id="screenTitle" tabindex="-1" class="visually-hidden">${t("doneT")}</h2>
+  /* [C04] the Done screen no longer claims "everything you did matches the steps" (D5-15) */
+  main.innerHTML=`<div class="bigcheck" aria-hidden="true">✓</div>
+   <h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s3)">${t("doneT")}</h2>
    <p>${t("doneP")}</p>
    <div class="navrow"><button class="btn" type="button" id="againBtn">${t("again")}</button>
    <button class="btn secondary" type="button" id="homeBtn">${t("home")}</button></div>`;
-  document.getElementById("againBtn").onclick=()=>goStep(1);
+  document.getElementById("againBtn").onclick=()=>startTask(1);
   document.getElementById("homeBtn").onclick=goHome;
 }
 function focusEl(sel){const e=document.querySelector(sel);if(e){e.focus();return true;}return false;}
 
 /* ================= NAVIGATION ================= */
+/* [C07] answers are kept when going Back or Next; they reset only when a task is started again (D5B rec. R5; D5-10)
+   [C08] starting a task also clears marker positions from an earlier run (D5-18) */
+function startTask(n){Object.assign(S,freshAnswers());S.off={};S.camNoteStep=null;log("task-start",{from:n});goStep(n);}
 async function goStep(n){
   clearTimeout(S.timer);
   S.screen="step"; S.step=n; S.recog="idle";
-  if(n===2)S.pick=null; if(n===3)S.load=null; if(n===5){S.c1=false;S.c2=false;} if(n===6)S.started="no";
   await ensureCamera();
   log("step",{n});
-  /* Live camera: if this part group was already placed (e.g. tray for step 2), keep it instead of asking again */
-  if(n===6){S.recog="found";render();}
-  else if(S.camera==="live"&&S.off[STEP_ANCH[n]]){S.recog="found";render();}
+  /* Live camera: if this part group was already marked (e.g. tray for step 2), keep it instead of asking again.
+     In drawing mode a step that was already passed keeps its "found" state too. */
+  if(S.camera==="live"&&S.off[STEP_ANCH[n]]){S.recog="found";render();}
   else startRecog();
   focusEl("#screenTitle");
 }
-function goHome(){clearTimeout(S.timer);S.screen="home";S.step=0;render();focusEl("#screenTitle");}
-function goDone(){S.screen="done";log("done");render();announce(t("doneT"));focusEl("#statusMsg");}
+/* [C09] the camera is switched off on Home and Done (D5-36) */
+function releaseCam(){stopCam();if(!S.forceDraw)S.camera="unknown";}
+function goHome(){clearTimeout(S.timer);releaseCam();S.screen="home";S.step=0;render();focusEl("#screenTitle");}
+function goDone(){releaseCam();S.screen="done";log("done");render();announce(t("doneT"));focusEl("#screenTitle");}
 function stopCam(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null;}}
 
 /* ================= IS THIS NORMAL? (global dialog) ================= */
+/* [C11] the dialog no longer asks the user to point the camera (it has none) (D5-12, I-POINT);
+   "Something else" points to the manual's troubleshooting pages instead of a dead end (D5-23) */
 const dlg=document.getElementById("normalDlg"), dbody=document.getElementById("normalBody");
 let opener=null;
-function openNormal(){opener=document.activeElement;renderNormalList();dlg.showModal();dbody.querySelector("h2").focus();}
+function openNormal(){opener=document.activeElement;renderNormalList();dlg.showModal();dbody.querySelector("h2").focus();log("normal-open");}
 function renderNormalList(){
   dbody.innerHTML=`<h2 id="normalTitle" tabindex="-1">${t("nTitle")}</h2><p>${t("nIntro")}</p>
-   <div class="empty">${t("nEmpty")}</div>
    <div class="list">
     <button class="btn secondary block" type="button" data-n="32">${t("n32")}</button>
     <button class="btn secondary block" type="button" data-n="Click">${t("nClick")}</button>
@@ -647,12 +734,12 @@ function renderNormalList(){
 function showAnswer(k){
   const ok=k!=="Other";
   dbody.innerHTML=`<h2 id="normalTitle" tabindex="-1">${t("n"+k)}</h2>
-   ${statusBox(ok?"ok":"info",t("n"+k+"a"))}
+   ${statusBox(ok?"ok":"info",t("n"+k+"a"),"","dlgMsg")}
    <div class="navrow"><button class="btn secondary" type="button" id="dlgBack">${t("backList")}</button>
    <button class="btn" type="button" id="dlgClose">${t("close")}</button></div>`;
   document.getElementById("dlgBack").onclick=()=>{renderNormalList();dbody.querySelector("h2").focus();};
   document.getElementById("dlgClose").onclick=()=>dlg.close();
-  dbody.querySelector("h2").focus(); announce(t("n"+k+"a"));
+  dbody.querySelector("h2").focus(); announce(t("n"+k+"a")); log("normal-answer",{k});
 }
 dlg.addEventListener("close",()=>{if(opener)opener.focus();});
 document.getElementById("normalBtn").onclick=openNormal;
@@ -660,13 +747,15 @@ document.getElementById("normalBtn").onclick=openNormal;
 /* ================= LANGUAGE + WIZARD ================= */
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ur":"en";render();if(dlg.open)renderNormalList();
   document.getElementById("langBtn").focus();announce(lang==="ur"?"اردو":"English");};
+/* [C13] the facilitator panel is hidden from participants; open the page with ?facilitator=1 to show it (D5-13) */
 const wiz=document.getElementById("wizard"), wt=document.getElementById("wizToggle");
+wt.hidden=!FAC;
 wt.onclick=()=>{wiz.hidden=!wiz.hidden;wt.setAttribute("aria-expanded",String(!wiz.hidden));};
 document.getElementById("wizFound").onclick=()=>setRecog("found");
 document.getElementById("wizMiss").onclick=()=>setRecog("miss");
-document.getElementById("wizClick").onclick=heardClick;
+document.getElementById("wizClick").onclick=()=>{if(S.step===6&&S.recog==="found")heardClick();};
 document.getElementById("wizCam").onclick=()=>{stopCam();S.forceDraw=true;S.camera="draw";if(S.screen==="step"){S.recog==="found"?render():startRecog();}};
-document.getElementById("wizReset").onclick=()=>{stopCam();S.forceDraw=false;S.camera="unknown";S.off={};goHome();};
+document.getElementById("wizReset").onclick=()=>{stopCam();S.forceDraw=false;S.camera="unknown";S.off={};Object.assign(S,freshAnswers());goHome();};
 document.getElementById("wizFail").onclick=()=>{S.forceMiss=true;announce("Next recognition will fail");};
 document.getElementById("wizLog").onclick=()=>{const b=new Blob([localStorage.getItem("konnect_log")||"[]"],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="konnect-session-log.json";a.click();};

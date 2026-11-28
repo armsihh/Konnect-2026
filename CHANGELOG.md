@@ -2,6 +2,29 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-11-29 (D6): iteration on the D5B findings
+
+Every change is tagged in the code as `[C01]`…`[C16]` and traced in the D6 Part A iteration log.
+- C01 (D5B rec. R1, D5-01, D5-28): on the live camera the tap instruction and its button sit **above** the camera view; a "Tap here" label sits on the dashed marker; the keyboard sentence is only in the camera view's accessible name.
+- C02 (D5B rec. R2, D5-04): Step 4 marks and names **Power**, Step 6 marks and names **Start**, before asking the user to press them. The drawing has a Start button (stand-in position).
+- C03 (D5B rec. R2, D5-05): Step 2 needs "I've poured it" after MAIN WASH before Next unlocks; amount text points to the bottle and manual p. 36 (D5-11).
+- C04 (D5B rec. R3, D5-02, D5-07, D5-35, D5-15): no hard-coded "32"; Step 5 re-explains a changed number; Step 6 asks "Did you hear a click from the lid?" with Yes / Not yet and a recovery message; no auto-confirm timer; Done no longer says "everything you did matches".
+- C05 (D5B rec. R4, D5-09): Step 3 refers to the maximum mark inside the real drum; question "Is the top of the load below the mark inside the drum?"; "The line shows it for you" removed.
+- C06 (D5B rec. R5, D5-03): "Go to a step" list on Home.
+- C07 (D5B rec. R5, D5-10): Back/Next keep answers; answers reset only when a task is started again.
+- C08 (D5-18): starting a task clears earlier marker positions.
+- C09 (D5-36): camera stops on Home and Done.
+- C10 (D5-08, D-NEXT): greyed Next shows and announces what is missing on that step.
+- C11 (D5-12, D5-23, I-POINT): "Is this normal?" no longer says to point the camera; "Something else" points to the manual's troubleshooting pages; the "32" item became "The display shows a number".
+- C12 (D5-06, D5-38): camera-blocked box shown once, then a one-line note; it has its own id.
+- C13 (D5-13): facilitator panel hidden unless `?facilitator=1`.
+- C14 (I-RINGWORD, D5-16): "ring" replaced by "marker"/"mark" in all user text (English and Urdu).
+- C15 (D5-37, D5A Lighthouse scan): language button has no aria-label (name = visible text); meta description and inline favicon added.
+- C16 (D5-32, D-HANDS / D5-21): one "Show a drawing instead" on the not-recognised error; Steps 2 and 3 say to put the phone down.
+- C17 (impact analysis RD-03, privacy): the event log is written only in facilitator mode (`?facilitator=1`); an ordinary visit stores nothing in the browser.
+- New Urdu strings are AI-drafted and not checked by a native reader.
+- Tested by Claude in the desktop browser pane at 375 × 812 in drawing mode and with a simulated camera stream (the pane blocks real cameras). **Not tested on a real phone or with users.**
+
 ## 2026-11-04 (session 3): Part A items, wireframe update, two build fixes
 
 - Added the `part-a/` folder: README index, information architecture (card sort), wireframes write-up, accessibility audit (AI pre-check only; manual K and S logs left blank), critique record (AI reviewer, rounds 1 and 2), AI-use note, reflection (blank for the team).

@@ -28,7 +28,7 @@ Word documents, PDFs and earlier submissions are git-ignored (they hold names an
 | Course | CS3014 Applied Human-Computer Interaction (FAST NUCES, Islamabad), Dr. Javeria Imtiaz, BSCS-7B |
 | Team | No. 05, "Konnect" (4 members) |
 | Deliverable | **D4: Prototype, Structure, Function and Accessibility** (9%, CLO 2). Due 4 Nov 2026 |
-| Next | D5A expert evaluation (Nielsen's heuristics, Shneiderman's rules) is applied **to this D4 build**. D5B is user testing |
+| Now | **D6: Iterate and Deliver** (2%). The app was revised on 29 Nov 2026 to implement the five D5B recommendations (changes C01 to C16, see CHANGELOG). Sections below describe the D4 build; where D6 changed behaviour, the CHANGELOG entry wins |
 | Topic | Usability of household-appliance manuals when setting up and starting an unfamiliar appliance for the first time |
 | Concept (D3) | **M4-E Camera overlay**: phone camera view of the real machine with labelled parts, one step at a time |
 | D4 scope | **Panasonic NA-F135A1** top-load washer only; one task: "First wash: set up and start a heavy load" |
