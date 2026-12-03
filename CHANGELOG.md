@@ -2,6 +2,13 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-03 (D7): rebuilt app shell
+
+- Replaced `konnect-prototype.html` (and `site/index.html`) with the team's D7 build (`B05-D7-Konnect.html`): landing page, sign-up/sign-in and guest mode (accounts kept in `localStorage` on this device only), machine picker, Home with "Continue where you left off" and a step list, bottom tab bar (Home, Help, Account), Account preferences (language, text size, camera or drawing), a 6-button stepper grouped into Prepare / Set / Start, hash routing so browser Back works, a phone frame on desktop, and an in-app sample manual with a page link on every step.
+- The D6 behaviours (C01–C17) are kept, but the `[Cxx]` tags were removed from the code comments. HCI notes are now in `[HCI: …]` comments and the facilitator-only "Design rationale" panel.
+- The sample manual's page numbers, detergent amounts and error codes (U11, U12) are written for the prototype and are not taken from the real NA-F135A1 manual; the page itself says so. [TEAM: check these against the real manual or remove them.]
+- Not yet traced to D5B findings in an iteration log, and not tested on a phone.
+
 ## 2026-11-29 (D6): iteration on the D5B findings
 
 Every change is tagged in the code as `[C01]`…`[C16]` and traced in the D6 Part A iteration log.

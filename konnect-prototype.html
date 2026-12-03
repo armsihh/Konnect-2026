@@ -2,102 +2,209 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Konnect – First wash (D6 prototype)</title>
-<meta name="description" content="Konnect: a step-by-step camera guide for the first wash on a Panasonic NA-F135A1 top-load washing machine (CS3014 prototype).">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3F3D8A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Konnect – your washing machine, one step at a time</title>
+<meta name="description" content="Konnect: a step-by-step camera guide for a Panasonic NA-F135A1 top-load washing machine (CS3014 Applied HCI prototype, Team B05).">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%225%22 y=%223%22 width=%2222%22 height=%2226%22 rx=%224%22 fill=%22%233F3D8A%22/%3E%3Ccircle cx=%2216%22 cy=%2218%22 r=%226.5%22 fill=%22%23F9B1B6%22/%3E%3C/svg%3E">
 <style>
-/* ============ DESIGN SYSTEM (D4 Part B2) ============
-   Palette (from the team's 4-swatch palette): pink #F9B1B6, mauve #AD7099, violet #8A6499, indigo #3F3D8A.
-   Text-bearing roles: indigo (brand, buttons, headings), pink (accent surfaces, text on it is dark indigo).
-   Mauve is decorative only (white on mauve is 3.8:1, below 4.5:1). Semantic colours stay separate from the
-   brand so state is never confused with decoration: success green, error red, caution amber.
-   Type scale (3 levels): --t1 26px heading, --t2 20px sub/label, --t3 18px body (no text below 16px).
-   Spacing scale: 4 / 8 / 16 / 24 / 32.
-
-   HCI notes (Norman + Gestalt), also listed in CONTEXT.md:
-   - Signifiers/affordances: raised pill buttons with a shadow read as pressable; chevrons show "go";
-     the crosshair cursor and dashed ring show "tap here" on the camera view.
-   - Constraints: Next stays greyed until the step is done. Feedback: every action gets a status box + announcement.
-   - Mapping: the label sits under the part it names. Conceptual model: one ring-progress = where you are in 6 steps.
-   - Gestalt: common region (white cards, caution box, status box), proximity (title+count+ring grouped),
-     similarity (all primary actions indigo, all normal tags one style), figure-ground (white ring on camera),
-     closure/continuity (circular progress, 4-band palette stripe), hierarchy (title > instruction > camera > caution > status > nav). */
+/* =====================================================================
+   KONNECT – rebuilt prototype (Team B05, CS3014 Applied HCI)
+   The HCI principle behind each part of the UI is noted in comments as [HCI: ...]
+   and listed per screen in the "Design rationale" panel (open the page with ?facilitator=1).
+   Palette: pink #F9B1B6, mauve #AD7099 (decorative only), violet #8A6499, indigo #3F3D8A.
+   Type scale: 26 / 20 / 18 px (no text below 16px). Spacing: 4 / 8 / 16 / 24 / 32.
+   ===================================================================== */
 :root{
   --pink:#F9B1B6; --pink-soft:#FDEBED; --mauve:#AD7099; --violet:#8A6499; --indigo:#3F3D8A; --indigo-dark:#2E2C6B;
   --ink:#1F1D3D; --muted:#55527A; --line:#D9D2E3; --surface:#FFFFFF; --bg:#F4EDF4;
   --brand:#3F3D8A; --brand-ink:#FFFFFF; --brand-dark:#2E2C6B;
-  --ok:#14692F; --ok-bg:#E3F4E8;
-  --warn:#7A5200; --warn-bg:#FFF4D1;
-  --err:#B42318; --err-bg:#FDE8E6;
+  --ok:#14692F; --ok-bg:#E3F4E8; --warn:#7A5200; --warn-bg:#FFF4D1; --err:#B42318; --err-bg:#FDE8E6;
   --focus:#3F3D8A;
-  --t1:26px; --t2:20px; --t3:18px;
-  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px;
+  --t1:1.625rem; --t2:1.25rem; --t3:1.125rem;
+  --s1:.25rem; --s2:.5rem; --s3:1rem; --s4:1.5rem; --s5:2rem;
   --r:16px; --shadow:0 2px 0 rgba(31,29,61,.18),0 6px 14px rgba(63,61,138,.22);
 }
+html.large{font-size:118.75%} html.xl{font-size:137.5%} /* text-size preference scales the root, so every rem grows */
 *{box-sizing:border-box}
-html{scroll-padding-bottom:110px}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t3)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif}
-[lang="ur"] body, html[lang="ur"]{line-height:1.9}
-.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--indigo)}
+[hidden]{display:none!important}
+html{scroll-padding-bottom:120px}
+html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t3)/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif}
+html[lang="ur"] body{line-height:1.9}
+.app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--indigo);position:relative}
 h1,h2,h3{margin:0}
 h1{font-size:var(--t2);font-weight:700}
 h2{font-size:var(--t1);font-weight:700;line-height:1.25;color:var(--indigo-dark)}
-h3{font-size:var(--t2);font-weight:700}
+h3{font-size:var(--t2);font-weight:700;color:var(--indigo-dark)}
 p{margin:0 0 var(--s3)}
+a{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:3px} /* [HCI: signifier – links look like links] */
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.small{font-size:1rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus,main:focus{outline:none} /* programmatic focus target, not an interactive control */
 
-/* Header: indigo hero + 4-band palette stripe */
+/* ---------- Header ---------- */
 header.top{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s3) var(--s5);color:#fff;
   background:linear-gradient(135deg,var(--indigo) 0%,#4B3F90 60%,var(--violet) 130%)}
-header.top .brandname{flex:1;color:#fff}
-header.top .model{display:block;font-size:16px;color:#E9E4F5;font-weight:400}
+.brand{flex:1;display:flex;align-items:center;gap:var(--s2);color:#fff;text-decoration:none;min-height:3rem;min-width:0}
+a.brand:hover .brandtext{text-decoration:underline}
+.brandtext{display:block;font-size:var(--t2);font-weight:700;line-height:1.2}
+.brand > span{min-width:0;overflow:hidden}
+.brand > svg{flex:0 0 auto}
+.brand .model{display:block;font-size:1rem;color:#E9E4F5;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header.top .btn.secondary{background:transparent;color:#fff;border-color:#fff}
 header.top .btn.secondary:hover{background:rgba(255,255,255,.18)}
-header.top .btn:not(.secondary){background:var(--pink);border-color:var(--pink);color:var(--indigo-dark);box-shadow:none}
-header.top .btn:not(.secondary):hover{background:#FFC9CD;border-color:#FFC9CD}
+header.top .btn.help{background:var(--pink);border-color:var(--pink);color:var(--indigo-dark);box-shadow:none}
+header.top .btn.help:hover{background:#FFC9CD;border-color:#FFC9CD}
 header.top :focus-visible{outline-color:#fff}
 .stripe{display:flex;height:8px;background:var(--indigo)}
 .stripe i{flex:1}.stripe i:nth-child(1){background:var(--pink)}.stripe i:nth-child(2){background:var(--mauve)}
 .stripe i:nth-child(3){background:var(--violet)}.stripe i:nth-child(4){background:var(--indigo-dark)}
 
-/* Buttons: raised pill = signifier of pressable. States: default/hover/focus/active/disabled */
-.btn{font:inherit;font-weight:700;min-height:48px;padding:var(--s2) var(--s4);border-radius:999px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);box-shadow:var(--shadow)}
+/* ---------- Buttons [HCI: affordance – raised pill + shadow reads as pressable; Fitts – min 48px] ---------- */
+.btn{font:inherit;font-weight:700;min-height:3rem;padding:var(--s2) var(--s4);border-radius:999px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);box-shadow:var(--shadow);text-decoration:none;text-align:center}
 .btn:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
 .btn:active{transform:translateY(2px);box-shadow:none;background:#1F1D4D}
 .btn.secondary{background:var(--surface);color:var(--brand);box-shadow:none}
 .btn.secondary:hover{background:var(--pink-soft)}
-.btn.small{min-height:44px;font-size:16px;padding:var(--s1) var(--s3)}
-.btn[disabled],.btn[aria-disabled="true"]{background:#E6E3EC;border-color:#E6E3EC;color:#5E5A73;cursor:not-allowed;transform:none;box-shadow:none}
-:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn.small{min-height:2.75rem;font-size:1rem;padding:var(--s1) var(--s3)}
+.btn.big{min-height:3.5rem;font-size:var(--t2)}
 .btn.block{width:100%}
+.btn[disabled],.btn[aria-disabled="true"]{background:#E6E3EC;border-color:#E6E3EC;color:#5E5A73;cursor:not-allowed;transform:none;box-shadow:none}
 .btn.wrong,.btn.wrong:hover{background:var(--err-bg);border-color:var(--err);color:var(--err);box-shadow:none}
+.btn.danger{background:var(--err);border-color:var(--err)}
+.btn.danger:hover{background:#8F1C13;border-color:#8F1C13}
+.linkbtn{font:inherit;font-weight:700;background:none;border:none;color:var(--brand);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:3rem;padding:var(--s2) var(--s1)}
+.linkbtn.danger{color:var(--err)}
+.chev{font-size:1.625rem;line-height:1;font-weight:700}
+[dir="rtl"] .chev{transform:scaleX(-1)}
 
-/* Main sheet rises over the hero (figure-ground) */
-main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);border-radius:28px 28px 0 0;position:relative}
-.stephead{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3);padding:var(--s3);background:var(--pink-soft);border-radius:var(--r)}
-.stephead .ringprog{flex:0 0 auto}
-.stepcount{font-size:16px;color:var(--muted);margin-bottom:var(--s1);display:block}
-
-/* Home */
-.homecard{display:flex;gap:var(--s3);align-items:center;background:var(--pink-soft);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s4)}
-.homeicon,.taskico{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--mauve))}
+/* ---------- Main sheet ---------- */
+main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);border-radius:28px 28px 0 0;position:relative;margin-top:-16px}
 .card{border:2px solid var(--line);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s3);background:var(--surface)}
-.taskbtn{width:100%;text-align:start;font:inherit;background:var(--surface);border:2px solid var(--brand);border-radius:var(--r);padding:var(--s3);cursor:pointer;color:var(--ink);display:flex;gap:var(--s3);align-items:center;margin-bottom:var(--s2);box-shadow:var(--shadow)}
+.softcard{background:var(--pink-soft);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s3)}
+.sectionhead{font-size:var(--t2);margin:var(--s4) 0 var(--s2)}
+.lead{font-size:var(--t2);color:var(--muted);margin-bottom:var(--s4)}
+
+/* ---------- Landing ---------- */
+.hero{background:var(--pink-soft);border-radius:24px;padding:var(--s3);margin-bottom:var(--s4);text-align:center}
+.hero svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto var(--s3)}
+.hero h2{font-size:calc(var(--t1) + 2px);margin-bottom:var(--s2)}
+.hero p{color:var(--muted);margin:0}
+.how{list-style:none;margin:0 0 var(--s4);padding:0;display:grid;gap:var(--s2)}
+.how li{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s3);border:2px solid var(--line);border-radius:var(--r)}
+.how .num{flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:800}
+.how strong{display:block;color:var(--indigo-dark);font-size:var(--t2)}
+.how p{margin:0}
+.note{font-size:1rem;color:var(--muted);border-inline-start:4px solid var(--line);padding-inline-start:var(--s2);margin-bottom:var(--s3)}
+
+/* ---------- Forms [HCI: labels above fields, inline validation, error prevention] ---------- */
+.field{margin-bottom:var(--s3)}
+.field label,.fieldlabel{display:block;font-weight:700;margin-bottom:var(--s1);color:var(--indigo-dark)}
+.field .hint{font-size:1rem;color:var(--muted);margin:0 0 var(--s1)}
+.inwrap{display:flex;gap:var(--s2);align-items:stretch}
+.field input{flex:1;min-width:0;font:inherit;min-height:3.25rem;padding:var(--s2) var(--s3);border:2px solid #8C87A6;border-radius:12px;background:#fff;color:var(--ink)}
+.field input:focus{border-color:var(--indigo);outline:3px solid var(--pink);outline-offset:0}
+.field input[aria-invalid="true"]{border-color:var(--err);background:#FFF8F7}
+.field input[readonly]{background:var(--bg);border-style:dashed}
+.errtext{color:var(--err);font-weight:700;font-size:1rem;margin:var(--s1) 0 0;min-height:0}
+.errtext:empty{display:none}
+.errtext::before{content:"! ";}
+.formfoot{text-align:center;margin-top:var(--s3)}
+
+/* Segmented control (radio group) [HCI: recognition – all options visible; mapping – selected looks pressed in] */
+.seg{border:none;margin:0 0 var(--s3);padding:0}
+.seg legend{font-weight:700;color:var(--indigo-dark);margin-bottom:var(--s1);padding:0}
+.seg .opts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--indigo);border-radius:999px;overflow:hidden}
+.seg label{position:relative;min-height:3rem;display:grid;place-items:center;cursor:pointer;font-weight:700;color:var(--indigo);padding:var(--s1) var(--s2);text-align:center}
+.seg label + label{border-inline-start:2px solid var(--indigo)}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--indigo);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--pink);outline-offset:-5px}
+
+/* Machine picker cards */
+.pick{display:flex;gap:var(--s3);align-items:center;border:2px solid var(--line);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s2);cursor:pointer;min-height:5.5rem;position:relative}
+.pick input{width:24px;height:24px;accent-color:var(--indigo);flex:0 0 auto}
+.pick:has(input:checked){border-color:var(--indigo);background:var(--pink-soft);box-shadow:var(--shadow)}
+.pick:has(input:disabled){cursor:not-allowed;background:var(--bg);color:#5E5A73}
+.pick strong{display:block;font-size:var(--t2);color:var(--indigo-dark)}
+.pick:has(input:disabled) strong{color:#5E5A73}
+.pick svg{flex:0 0 auto}
+
+/* ---------- Home ---------- */
+.taskbtn{width:100%;text-align:start;font:inherit;background:var(--surface);border:2px solid var(--brand);border-radius:var(--r);padding:var(--s3);cursor:pointer;color:var(--ink);display:flex;gap:var(--s3);align-items:center;margin-bottom:var(--s2);box-shadow:var(--shadow);text-decoration:none;font-weight:400}
 .taskbtn:hover{background:var(--pink-soft)}
-.taskbtn .go{margin-inline-start:auto;font-size:28px;color:var(--brand);font-weight:700}
-[dir="rtl"] .taskbtn .go{transform:scaleX(-1)}
+.taskbtn .chev{margin-inline-start:auto;color:var(--brand)}
 .taskbtn[disabled]{border-color:var(--line);color:#5E5A73;cursor:not-allowed;background:var(--bg);box-shadow:none}
 .taskbtn[disabled] .taskico{background:#E6E3EC}
 .taskbtn strong{display:block;font-size:var(--t2);color:var(--indigo-dark)}
 .taskbtn[disabled] strong{color:#5E5A73}
+.taskico,.avatar{flex:0 0 auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--mauve))}
+.avatar{font-size:1.5rem;font-weight:800;color:var(--indigo-dark)}
+.continue{background:var(--indigo);color:#fff;border-radius:20px;padding:var(--s3);margin-bottom:var(--s3);box-shadow:var(--shadow)}
+.continue h3{color:#fff;margin-bottom:var(--s1)}
+.continue p{color:#E9E4F5;margin-bottom:var(--s3)}
+.continue .bar{height:10px;background:rgba(255,255,255,.25);border-radius:999px;margin-bottom:var(--s3);overflow:hidden}
+.continue .bar i{display:block;height:100%;background:var(--pink);border-radius:999px}
+.continue .btn{background:var(--pink);border-color:var(--pink);color:var(--indigo-dark)}
+.continue .btn:hover{background:#FFC9CD;border-color:#FFC9CD}
+details.jumpbox{border:2px solid var(--line);border-radius:var(--r);margin-bottom:var(--s3)}
+details.jumpbox summary{cursor:pointer;min-height:3.25rem;display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);font-weight:700;color:var(--indigo-dark);list-style:none}
+details.jumpbox summary::-webkit-details-marker{display:none}
+details.jumpbox summary::after{content:"+";margin-inline-start:auto;font-size:1.625rem;line-height:1}
+details.jumpbox[open] summary::after{content:"−"}
+.jump{margin:0;padding:0 var(--s3) var(--s3);list-style:none;display:grid;gap:var(--s2)}
+.jump .btn{width:100%;justify-content:flex-start;text-align:start}
+.hist{list-style:none;padding:0;margin:0 0 var(--s3)}
+.hist li{display:flex;gap:var(--s2);align-items:center;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.hist .dot{width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1rem;flex:0 0 auto}
+.empty{border:2px dashed var(--mauve);border-radius:var(--r);padding:var(--s3);color:var(--muted);margin-bottom:var(--s3);background:var(--pink-soft)}
+.banner{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;background:var(--warn-bg);border-inline-start:6px solid var(--warn);border-radius:10px;padding:var(--s2) var(--s3);margin-bottom:var(--s3);color:#3D2900}
+.banner p{margin:0;flex:1 1 200px}
 
-/* Camera stage */
+/* ---------- Account list rows ---------- */
+.rows{border:2px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:var(--s3)}
+.row{display:flex;gap:var(--s3);align-items:center;padding:var(--s3);min-height:4rem}
+.row + .row{border-top:1px solid var(--line)}
+.row .grow{flex:1;min-width:0}
+.row .grow strong{display:block;color:var(--indigo-dark)}
+.row .grow span{display:block;color:var(--muted);font-size:1rem;overflow-wrap:anywhere}
+.dangerzone{border-top:2px solid var(--line);margin-top:var(--s5);padding-top:var(--s3);text-align:center}
+
+/* ---------- Bottom tab bar [HCI: Jakob's law – familiar mobile pattern; Fitts – thumb zone; Hick – only 3 choices] ---------- */
+.tabbar{position:sticky;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 12px rgba(31,29,61,.08)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:4rem;color:var(--muted);text-decoration:none;font-size:1rem;font-weight:700;position:relative}
+.tab svg{width:26px;height:26px}
+.tab[aria-current="page"]{color:var(--indigo)}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:0;inset-inline:22%;height:4px;border-radius:0 0 4px 4px;background:var(--indigo)}
+.tab:hover{background:var(--pink-soft)}
+
+/* ---------- Task: top bar + stepper ---------- */
+.tasktop{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s3)}
+.tasktop .grow{flex:1}
+.stepper{margin:0 0 var(--s2);padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr) 14px repeat(2,1fr) 14px 1fr;gap:6px}
+.stepper li.gap{visibility:hidden}
+.sp{width:100%;min-height:3rem;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--indigo);background:#fff;color:var(--indigo);display:grid;place-items:center}
+.sp.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.sp.cur{background:var(--indigo);color:#fff;box-shadow:var(--shadow);cursor:default}
+.sp[disabled]{background:var(--bg);border-color:var(--line);color:#6E6A85;cursor:not-allowed}
+.sp:not([disabled]):not(.cur):hover{background:var(--pink-soft)}
+.phases{display:grid;grid-template-columns:repeat(3,1fr) 14px repeat(2,1fr) 14px 1fr;gap:6px;margin-bottom:var(--s3);font-size:1rem;color:var(--muted);text-align:center}
+.phases span:nth-of-type(1){grid-column:1 / 4}.phases span:nth-of-type(2){grid-column:5 / 7}.phases span:nth-of-type(3){grid-column:8 / 9}
+.phases span{border-top:3px solid var(--line);padding-top:2px}
+.phases span.on{border-top-color:var(--indigo);color:var(--indigo-dark);font-weight:700}
+.stepcount{font-size:1rem;color:var(--muted);display:block;margin-bottom:var(--s1)}
+
+/* ---------- Camera stage (from D6) ---------- */
 .stage{position:relative;width:100%;aspect-ratio:3/4;background:#30363D;border-radius:20px;overflow:hidden;margin-bottom:var(--s3);border:3px solid var(--indigo)}
 .stage video,.stage svg.machine{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage.placing{cursor:crosshair;touch-action:manipulation}
 .stage.placing .ring,.stage.placing .tag{pointer-events:none}
-.stage .mode{position:absolute;bottom:var(--s2);inset-inline-start:var(--s2);background:rgba(31,29,61,.82);color:#fff;font-size:16px;padding:2px var(--s2);border-radius:999px;z-index:3}
+.stage .mode{position:absolute;bottom:var(--s2);inset-inline-start:var(--s2);background:rgba(31,29,61,.82);color:#fff;font-size:1rem;padding:2px var(--s2);border-radius:999px;z-index:3}
 .ring{position:absolute;border:4px solid #fff;border-radius:14px;box-shadow:0 0 0 3px rgba(0,0,0,.65),inset 0 0 0 3px rgba(0,0,0,.35);z-index:2;transition:border-color .2s}
 .ring.searching{border-style:dashed;animation:pulse 1.2s infinite}
 .ring.found{border-color:#7CF29A}
@@ -105,19 +212,16 @@ main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);bord
 .ring.pick{cursor:pointer;background:rgba(255,255,255,.08)}
 .ring.pick:hover{background:rgba(255,255,255,.2)}
 @keyframes pulse{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.ring.searching{animation:none}.status.loading .ico{animation:none!important}}
 .fullline{position:absolute;border-top:5px dashed #fff;box-shadow:0 2px 0 rgba(0,0,0,.6),0 -2px 0 rgba(0,0,0,.6);z-index:2}
-.tag{position:absolute;z-index:3;background:#fff;color:var(--ink);border-radius:10px;padding:2px var(--s2);font-size:16px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.5);max-width:70%}
+.tag{position:absolute;z-index:3;background:#fff;color:var(--ink);border-radius:10px;padding:2px var(--s2);font-size:1rem;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.5);max-width:70%}
 .tag.normal{border-inline-start:6px solid var(--ok)}
 .tag.bad{border-inline-start:6px solid var(--err)}
 .tag.tap{background:var(--pink);color:var(--indigo-dark);border-inline-start:6px solid var(--indigo)}
-.jump{margin:0 0 var(--s4);padding:0;list-style:none;display:grid;gap:var(--s2)}
-.jump .btn{width:100%;justify-content:flex-start;text-align:start}
-.jumphead{font-size:var(--t2);color:var(--indigo-dark);margin:var(--s3) 0 var(--s1)}
+.toolrow{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
 
-/* Status / feedback messages: one style per meaning (similarity) */
+/* ---------- Status / feedback [HCI: feedback; similarity – one style per meaning] ---------- */
 .status{border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s3);border:2px solid transparent;display:flex;gap:var(--s2);align-items:flex-start}
-.status .ico{font-weight:800;flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:16px}
+.status .ico{font-weight:800;flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:1rem}
 .status.info{background:var(--pink-soft);border-color:var(--pink)}
 .status.info .ico{background:var(--indigo);color:#fff}
 .status.ok{background:var(--ok-bg);border-color:var(--ok)}
@@ -127,91 +231,240 @@ main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);bord
 .status.loading{background:var(--pink-soft);border-color:var(--line)}
 .status.loading .ico{border:3px solid var(--line);border-top-color:var(--indigo);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ring.searching,.status.loading .ico{animation:none!important}.toast{transition:none!important}}
 .status p{margin:0}
 .status .actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
 .caution{background:var(--warn-bg);border-inline-start:6px solid var(--warn);padding:var(--s2) var(--s3);border-radius:10px;margin-bottom:var(--s3);color:#3D2900}
 .caution strong{color:var(--warn)}
 .choice{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s3)}
-.check{display:flex;gap:var(--s2);align-items:center;min-height:48px;padding:var(--s2) var(--s3);border:2px solid var(--line);border-radius:var(--r);margin-bottom:var(--s2);cursor:pointer}
+.check{display:flex;gap:var(--s2);align-items:center;min-height:3.25rem;padding:var(--s2) var(--s3);border:2px solid var(--line);border-radius:var(--r);margin-bottom:var(--s2);cursor:pointer}
 .check:has(input:checked){border-color:var(--indigo);background:var(--pink-soft)}
 .check input{width:24px;height:24px;accent-color:var(--indigo)}
 
-/* Bottom action bar stays in view (visibility) */
+/* Sticky action bar [HCI: Fitts – primary action large and in the thumb zone; visibility] */
 .navrow{display:flex;gap:var(--s2);margin-top:var(--s3);position:sticky;bottom:0;background:var(--surface);padding:var(--s3) 0 var(--s2);z-index:5;border-top:1px solid var(--line)}
 .navrow .btn{flex:1}
+.navrow .btn.primary{flex:2}
+.navcol{display:grid;gap:var(--s2);margin-top:var(--s3);position:sticky;bottom:0;background:var(--surface);padding:var(--s3) 0 var(--s2);z-index:5;border-top:1px solid var(--line)}
 
-.bigcheck{width:96px;height:96px;border-radius:50%;margin:0 auto var(--s3);display:grid;place-items:center;font-size:48px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--ok),#2E8B4B)}
+.bigcheck{width:96px;height:96px;border-radius:50%;margin:var(--s3) auto var(--s3);display:grid;place-items:center;font-size:3rem;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--ok),#2E8B4B)}
+.center{text-align:center}
 
-/* Dialog: Is this normal? */
+/* ---------- Dialogs + toast ---------- */
 dialog{border:none;border-radius:24px;padding:0;max-width:480px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(31,29,61,.65)}
 .dlg{padding:var(--s4) var(--s3) var(--s3);border-top:8px solid var(--pink)}
 .dlg h2{margin-bottom:var(--s2)}
-.dlg .list button{margin-bottom:var(--s2)}
-.empty{border:2px dashed var(--mauve);border-radius:var(--r);padding:var(--s3);color:var(--muted);margin-bottom:var(--s3);background:var(--pink-soft)}
+.list .btn{margin-bottom:var(--s2);justify-content:space-between;text-align:start}
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,20px);opacity:0;pointer-events:none;width:min(488px,calc(100% - 32px));background:var(--ink);color:#fff;border-radius:16px;padding:var(--s2) var(--s3);display:flex;gap:var(--s2);align-items:center;z-index:50;transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast p{margin:0;flex:1}
+.toast .btn{background:var(--pink);border-color:var(--pink);color:var(--indigo-dark);box-shadow:none}
 
-/* Wizard-of-Oz facilitator panel (clearly separated, not part of the user UI) */
-.wizard{border-top:4px dashed #8A6D00;background:#FFFBEA;padding:var(--s3);font-size:16px}
-.wizard h3{font-size:16px;color:#5A4500;margin-bottom:var(--s2)}
-.wizard .row{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s2)}
-.wizard .btn{min-height:44px;font-size:16px;background:#5A4500;border-color:#5A4500;box-shadow:none}
+/* ---------- Facilitator (Wizard-of-Oz) ---------- */
+.wizard{border-top:4px dashed #8A6D00;background:#FFFBEA;padding:var(--s3);font-size:1rem}
+.wizard h3{font-size:1rem;color:#5A4500;margin-bottom:var(--s2)}
+.wizard .wrow{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s2)}
+.wizard .btn{min-height:2.75rem;font-size:1rem;background:#5A4500;border-color:#5A4500;box-shadow:none}
 .wizard .btn.secondary{background:#fff;color:#5A4500}
-footer.foot{padding:var(--s2) var(--s3);font-size:16px;color:var(--muted);background:var(--surface);border-top:1px solid var(--line);display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+footer.foot{padding:var(--s2) var(--s3);font-size:1rem;color:var(--muted);background:var(--surface);display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.rationale li{margin-bottom:var(--s2)}
+.rationale strong{color:var(--indigo-dark)}
+
+/* ---------- Manual reference [HCI: help & documentation in context; signifier: book icon + page + chevron] ---------- */
+.manref{width:100%;display:flex;align-items:center;gap:var(--s2);min-height:3.25rem;padding:var(--s2) var(--s3);margin-bottom:var(--s3);
+  font:inherit;font-size:1rem;font-weight:700;text-align:start;color:var(--indigo-dark);background:#F3F1FA;border:2px solid #C9C3E0;border-radius:12px;cursor:pointer}
+.manref:hover{background:var(--pink-soft);border-color:var(--indigo)}
+.manref .pg{flex:0 0 auto;background:var(--indigo);color:#fff;border-radius:8px;padding:2px 8px;font-size:1rem}
+.manref .grow{flex:1;min-width:0}
+.manref svg{flex:0 0 auto}
+.manref .chev{color:var(--indigo)}
+.mpage{border:2px solid var(--line);border-radius:var(--r);padding:var(--s3);margin-bottom:var(--s3);background:#FFFDF8;box-shadow:0 1px 0 var(--line),0 3px 0 #EEE9F4}
+.mpage .runhead{display:flex;justify-content:space-between;font-size:1rem;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:var(--s1);margin-bottom:var(--s2)}
+.mpage h3{margin-bottom:var(--s2)}
+.mpage ul{margin:0;padding-inline-start:22px}
+.mpage li{margin-bottom:var(--s2)}
+.mpage table{width:100%;border-collapse:collapse;margin:var(--s2) 0;font-size:1rem}
+.mpage th,.mpage td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.mpage th{background:var(--pink-soft);color:var(--indigo-dark)}
+.mnote{background:var(--warn-bg);border-inline-start:5px solid var(--warn);padding:var(--s2) var(--s3);border-radius:8px;margin:var(--s2) 0 0;color:#3D2900;font-size:1rem}
+.toc{list-style:none;margin:0 0 var(--s3);padding:0;border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.toc li + li{border-top:1px solid var(--line)}
+.toc a{display:flex;align-items:center;gap:var(--s3);min-height:3.75rem;padding:var(--s2) var(--s3);text-decoration:none;color:var(--ink);font-weight:400}
+.toc a:hover{background:var(--pink-soft)}
+.toc .pg{flex:0 0 auto;min-width:3.5rem;text-align:center;background:var(--pink-soft);color:var(--indigo-dark);border-radius:8px;padding:2px 6px;font-weight:700;font-size:1rem}
+.toc strong{display:block;color:var(--indigo-dark)}
+.toc .chev{margin-inline-start:auto;color:var(--brand)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s3)}
+.sample{font-size:1rem;background:#F3F1FA;border:2px dashed #C9C3E0;border-radius:10px;padding:var(--s2) var(--s3);margin-bottom:var(--s3);color:var(--muted)}
+
+/* ================= MOBILE APP SHELL =================
+   On a phone: full-screen app (no page chrome, safe-area aware).
+   On a laptop/desktop: the same app inside a phone frame (iPhone 14 shape, 390 x 844).
+   The frame scales down to the window height, so the whole phone is always visible on screen. */
+html,body{height:100%}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.desk{min-height:100%}
+.device{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--indigo)}
+.statusbar,.homebar{display:none}
+.app{max-width:none;flex:1;min-height:0;margin:0}
+.tabbar{padding-bottom:env(safe-area-inset-bottom)}
+header.top{padding-top:calc(var(--s3) + env(safe-area-inset-top))}
+.toast{position:fixed}
+@media (min-width:700px) and (min-height:480px){
+  body{background:radial-gradient(circle at 30% 20%,#FDEBED 0,#E9E4F5 45%,#D9D2E3 100%)}
+  .desk{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;padding:16px;min-height:100vh;min-height:100dvh}
+  /* The phone is always 390 x 844 inside (like a real iPhone 14) and the whole phone is scaled with --fit
+     (set from the window size in JS), so it always fits the laptop screen and looks exactly like a phone. */
+  .fitbox{flex:0 0 auto;width:calc(414px * var(--fit,1));height:calc(868px * var(--fit,1));position:relative}
+  .device{position:absolute;top:0;left:0;width:414px;height:868px;min-height:0;transform:scale(var(--fit,1));transform-origin:top left;
+    border-radius:56px;border:12px solid #15142B;box-shadow:0 0 0 2px #3A3860,0 24px 48px rgba(31,29,61,.35);overflow:hidden}
+  .statusbar{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 28px;color:#fff;font:600 16px/1 system-ui,sans-serif;background:var(--indigo);flex:0 0 auto;position:relative;z-index:8}
+  .statusbar .island{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:120px;height:32px;border-radius:20px;background:#000}
+  .sbicons{display:flex;gap:6px;align-items:center}
+  .app{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;flex:1 1 auto;height:auto;min-height:0}
+  .app::-webkit-scrollbar{display:none}
+  header.top{padding-top:var(--s2)}
+  .homebar{display:block;position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1F1D3D;z-index:20;pointer-events:none}
+  .tabbar{padding-bottom:18px}
+  .navrow,.navcol{padding-bottom:22px}
+  .toast{position:absolute;bottom:104px;width:calc(100% - 32px)}
+  dialog{max-width:360px}
+  .facpanel{width:340px;flex:0 0 auto;align-self:center}
+  .facpanel .foot{border-radius:16px 16px 0 0}
+  .facpanel .wizard{border-radius:0 0 16px 16px}
+}
+@media (max-width:699px),(max-height:479px){.facpanel{background:var(--surface)}.fitbox{display:contents}}
+[dir="rtl"] .desk{flex-direction:row-reverse}
+header.top.inapp .model{display:none}
+header.top.inapp .brandtext{font-size:1.125rem}
+.brand > span{min-width:0}
+dialog{max-height:calc(100dvh - 48px);overflow:auto}
+h1,h2,h3,p,li,td,th,label,legend,.btn,.tab,strong{overflow-wrap:break-word}
+img,svg,video,table{max-width:100%}
+/* short frames / heavy zoom: sticky bars become normal so they never cover the content */
+@media (max-height:600px){.navrow,.navcol{position:static}}
+@media (max-width:360px){.choice{grid-template-columns:1fr}.tab{font-size:.875rem}.navrow{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="top">
-    <h1 class="brandname"><span data-t="appname">Konnect</span><span class="model" data-t="model">Panasonic NA-F135A1 washing machine</span></h1>
-    <button class="btn secondary small" id="langBtn" type="button" lang="ur" title="Language">اردو</button>
-    <button class="btn small" id="normalBtn" type="button" data-t="isNormalBtn">Is this normal?</button>
-  </header>
+<div class="desk">
+<div class="fitbox" id="fitbox"><div class="device" id="device">
+ <div class="statusbar" aria-hidden="true"><span id="clock">9:41</span><span class="island"></span><span class="sbicons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#fff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#fff"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill="#fff"/></svg></span></div>
+<div class="app" id="app">
+  <a href="#main" class="visually-hidden" id="skip">Skip to content</a>
+  <header class="top" id="hdr"></header>
   <div class="stripe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <main id="main" tabindex="-1"></main>
 
-  <div id="live" class="visually-hidden" aria-live="polite"></div>
+  <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
 
-  <footer class="foot">
-    <button class="btn secondary small" type="button" id="wizToggle" aria-expanded="false" aria-controls="wizard" hidden>Facilitator controls (Wizard-of-Oz)</button>
-    <span>D6 prototype · Team 05 Konnect</span>
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><p id="toastMsg"></p><button class="btn small" type="button" id="toastBtn" hidden></button></div>
+<div class="homebar" aria-hidden="true"></div>
+</div></div>
+<aside class="facpanel" id="facpanel">
+  <footer class="foot" id="foot" hidden>
+    <button class="btn secondary small" type="button" id="wizToggle" aria-expanded="false" aria-controls="wizard">Facilitator controls</button>
+    <button class="btn secondary small" type="button" id="whyBtn">Design rationale (HCI)</button>
+    <span>Team B05 Konnect · CS3014</span>
   </footer>
   <section class="wizard" id="wizard" hidden aria-label="Facilitator controls">
     <h3>Facilitator (Wizard-of-Oz) — simulates part recognition. Not part of the user interface.</h3>
-    <div class="row">
-      <label><input type="checkbox" id="wizAuto" checked> Drawing mode: auto-recognise after 2 s (live camera: the user taps to place the marker). The lid click is confirmed by the user's own answer.</label>
-    </div>
-    <div class="row">
+    <div class="wrow"><label><input type="checkbox" id="wizAuto" checked> Drawing mode: auto-recognise after 2 s (live camera: the user taps to place the marker).</label></div>
+    <div class="wrow">
       <button class="btn small" type="button" id="wizFound">Recognised</button>
       <button class="btn small secondary" type="button" id="wizMiss">Not recognised</button>
       <button class="btn small secondary" type="button" id="wizClick">Lid click heard</button>
       <button class="btn small secondary" type="button" id="wizFail">Make next check fail</button>
     </div>
-    <div class="row">
+    <div class="wrow">
       <button class="btn small secondary" type="button" id="wizCam">Force drawing mode</button>
-      <button class="btn small secondary" type="button" id="wizReset">Reset to home</button>
+      <button class="btn small secondary" type="button" id="wizReset">Clear progress, go Home</button>
+      <button class="btn small secondary" type="button" id="wizWipe">Delete all test accounts</button>
       <button class="btn small secondary" type="button" id="wizLog">Download session log</button>
     </div>
   </section>
+</aside>
 </div>
 
-<dialog id="normalDlg" aria-labelledby="normalTitle">
-  <div class="dlg" id="normalBody"></div>
-</dialog>
+<dialog id="normalDlg" aria-labelledby="normalTitle"><div class="dlg" id="normalBody"></div></dialog>
+<dialog id="confirmDlg" aria-labelledby="confirmTitle"><div class="dlg" id="confirmBody"></div></dialog>
+<dialog id="manDlg" aria-labelledby="manDlgTitle"><div class="dlg" id="manBody"></div></dialog>
+<dialog id="whyDlg" aria-labelledby="whyTitle"><div class="dlg" id="whyBody"></div></dialog>
 
 <script>
-/* D6 changes are tagged in comments as [C01]..[C16]; each traces to a D5B finding or D5A issue (see the D6 Part A iteration log). */
-/* ================= TEXT (English / Urdu) ================= */
-const T = {
+/* ================================================================
+   TEXT (English / Urdu)
+   ================================================================ */
+const T={
  en:{
-  appname:"Konnect", model:"Panasonic NA-F135A1 washing machine", isNormalBtn:"Is this normal?",
-  homeTitle:"What do you want to do?", homeIntro:"Point your phone at the machine. Konnect names each part and shows one step at a time.",
-  taskFirst:"First wash", taskFirstSub:"Set up and start a heavy load (6 steps)",
+  appname:"Konnect", tagline:"Your machine, step by step", isNormalBtn:"Is this normal?", langName:"English",
+  skip:"Skip to content", mainNav:"Main",
+  tabHome:"Home", tabHelp:"Help", tabAccount:"Account",
+  // Landing
+  lTitle:"Your washing machine, explained one step at a time",
+  lSub:"Point your phone at the machine. Konnect marks each part and tells you what to press. No manual needed.",
+  lStart:"Get started", lSignin:"I already have an account", lGuest:"Try it without an account",
+  lHow:"How it works",
+  lH1t:"Point", lH1:"Aim your camera at the machine, or use a drawing of it.",
+  lH2t:"Follow", lH2:"One step at a time. The part you need is marked on screen.",
+  lH3t:"Check", lH3:"Heard a click or see a number? Tap “Is this normal?” at any time.",
+  lWorks:"Works with: Panasonic NA-F135A1 (top-load).",
+  lPriv:"Prototype: accounts are kept only on this device. Please don't use a real password.",
+  heroAlt:"A phone camera pointed at a washing machine, with the detergent tray marked.",
+  // Auth
+  suTitle:"Create your account", suSub:"Konnect will remember your machine and where you stopped.",
+  siTitle:"Welcome back", siSub:"Sign in to continue where you left off.",
+  fName:"Your name", fEmail:"Email", fEmailHint:"For example: name@example.com",
+  fPass:"Password", fPassHint:"At least 8 characters.", show:"Show", hide:"Hide",
+  showPw:"Show password", hidePw:"Hide password",
+  suBtn:"Create account", siBtn:"Sign in", haveAcc:"Already have an account?", signinLink:"Sign in",
+  noAcc:"New to Konnect?", signupLink:"Create an account", back:"Back",
+  errName:"Enter your name.", errEmail:"Enter an email like name@example.com.", errPass:"Use at least 8 characters.",
+  errExists:"There is already an account with this email on this device. Sign in instead.",
+  errLogin:"The email or password is not right. Check both and try again.",
+  pwCount:n=>`${n} of 8 characters`, pwOk:"Long enough ✓",
+  // Machine
+  mTitle:"Which machine do you have?", mSub:"Pick the one that looks like yours. You can change it later in Account.",
+  mPan:"Panasonic NA-F135A1", mPanSub:"Top-load · 13.5 kg · lid opens upward",
+  mFront:"Front-load machines", mOther:"Other top-load models", mSoon:"Coming soon",
+  mWhere:"Not sure? The model name is on a sticker on the back or side of the machine.",
+  mContinue:"Continue", mNeed:"Choose your machine first.", mSaved:"Machine saved.",
+  // Home
+  hello:n=>`Hi, ${n}`, helloGuest:"Hi there", homeSub:"What do you want to do?",
+  contTitle:"Continue where you left off", contStep:(n,ti)=>`Step ${n} of 6 · ${ti}`, contBtn:"Continue",
+  taskFirst:"First wash", taskFirstSub:"Set up and start a heavy load · 6 steps · about 5 min",
+  taskRestartSub:"Start again from Step 1",
   taskOther:"Other tasks", taskOtherSub:"Not in this prototype",
   jumpTitle:"Already started? Go to a step", jumpGo:n=>`Step ${n}: `,
-  modelCheck:"Your machine: Panasonic NA-F135A1 (top-load). Wrong machine? Not in this prototype.",
+  recent:"Recent", noRecent:"Nothing yet. Washes you finish will show here.",
+  finished:d=>`Finished ${d}`, histItem:"First wash",
+  guestNote:"You're a guest. Your progress is lost when you close this page.", createAcc:"Create account",
+  restartT:"Start over?", restartP:"Your place in the current wash will be cleared. Your machine and settings stay.",
+  restartYes:"Start over", cancel:"Cancel",
+  // Help
+  helpTitle:"Help", helpIntro:"Choose what you see or hear. You can also open this from the pink button at the top.",
+  manualT:"Printed manual", manualP:"Detergent amounts are on p. 36. For anything not listed here, use the troubleshooting pages.",
+  // Account
+  accTitle:"Account", profile:"Profile", edit:"Edit", myMachine:"My machine", change:"Change",
+  prefs:"Preferences", language:"Language", textSize:"Text size", tsStd:"Standard", tsLarge:"Large", tsXL:"Extra large",
+  startWith:"Start each step with", swCam:"Camera", swDraw:"Drawing",
+  activity:"Activity", washes:n=>n===1?"1 finished wash":`${n} finished washes`, clearHist:"Clear",
+  histCleared:"Activity cleared.", undo:"Undo", restored:"Restored.",
+  signOut:"Sign out", leaveGuest:"Leave guest mode", delAcc:"Delete account",
+  delT:"Delete your account?", delP:"This removes your account, machine, progress and activity from this device. It can't be undone.",
+  delYes:"Delete my account", deleted:"Your account was deleted.", signedOut:"You've signed out.",
+  guestAccT:"You're using Konnect as a guest", guestAccP:"Create an account to keep your machine, progress and settings.",
+  editTitle:"Edit profile", save:"Save changes", emailFixed:"Email can't be changed in this prototype.", saved:"Saved.",
+  noMachine:"No machine chosen",
+  // Task
+  exit:"Save & exit", exitToast:"Progress saved. Continue from Home any time.",
+  stepsNav:"Steps", phPrep:"Prepare", phSet:"Set", phStart:"Start", doneWord:"done", notYet:"not reached yet",
   stepOf:(n,t)=>`Step ${n} of ${t}`,
-  back:"Back", next:"Next", finish:"Finish", tryAgain:"Try again", useDrawing:"Show a drawing instead", useCamera:"Use camera",
+  next:"Next", finish:"Finish", tryAgain:"Try again", useDrawing:"Show a drawing instead", useCamera:"Use camera",
   camLoading:"Starting camera…", camOff:"Camera is off or blocked. Allow camera access in your browser settings, or use the drawing of your machine.",
   camOffShort:"Camera is off. Showing the drawing of your machine.",
   modeCam:"Live camera", modeDraw:"Drawing of NA-F135A1",
@@ -225,18 +478,17 @@ const T = {
   needMark:p=>`Mark the ${p} on the camera picture first.`,
   s1t:"Find the detergent tray", s1p:"detergent tray",
   s1i:"Lift the lid. The detergent tray is inside the lid, on the left. It is not a drawer at the front.",
-  s1c:"Do not pour detergent onto the clothes.",
-  s1tag:"Detergent tray (inside lid)",
+  s1c:"Do not pour detergent onto the clothes.", s1tag:"Detergent tray (inside lid)",
   s2t:"Pour detergent into MAIN WASH", s2p:"detergent tray",
   s2i:"The tray has two compartments. Tap the one you will pour detergent into.",
-  s2c:"Use the amount on your detergent bottle. The manual lists amounts on p. 36.",
+  s2c:"Use the amount on your detergent bottle, or the table on manual p. 6.",
   main:"MAIN WASH", soft:"SOFTENER",
   s2ok:"That is MAIN WASH. Now pour the detergent into it, then tap “I've poured it”. Put the phone down if you need both hands.",
   poured:"I've poured it", s2done:"Detergent is in MAIN WASH.",
   s2err:"That is SOFTENER (flower symbol). Detergent goes in MAIN WASH, the compartment on the left. Choose again.",
   need2:"Choose MAIN WASH, pour the detergent, then tap “I've poured it”.",
   s3t:"Load the drum, not above the mark", s3p:"drum",
-  s3i:"Put the laundry in. Look inside the drum for the machine's maximum-level mark and keep the top of the load below it. Put the phone down while you load. You don't need to weigh anything.",
+  s3i:"Put the laundry in. Look inside the drum for the maximum-level mark and keep the top of the load below it. Put the phone down while you load. You don't need to weigh anything.",
   s3c:"Maximum load is 13.5 kg. The mark inside the drum is the limit; the dashed line on screen only shows where to look.",
   s3tag:"Max mark: check it on your drum",
   s3q:"Is the top of the load below the mark inside the drum?", below:"Yes, below the mark", above:"No, above the mark",
@@ -261,26 +513,81 @@ const T = {
   s6tag:"Click = lid locked. Normal.",
   s6ok:"The click was the lid locking. That is normal. The display now counts down the wash time.",
   s6no:"No click yet. Check the lid is fully closed and press Start again. If the display is blank, press Power first, then Start.",
-  pressedAgain:"I pressed Start again",
-  need6:"Press Start on the machine, then say whether you heard a click.",
+  pressedAgain:"I pressed Start again", need6:"Press Start on the machine, then say whether you heard a click.",
   doneT:"Your wash has started", doneP:"You finished all six steps. The lid stays locked while washing and the display counts down the time left. Konnect only knows what you tapped, so check the machine if anything looks different.",
-  again:"Start again", home:"Home",
-  nTitle:"Is this normal?", nIntro:"Choose what you see or hear.", nEmpty:"Choose from the list below.",
+  goHome:"Back to Home", again:"Start another wash",
+  // Is this normal
+  nTitle:"Is this normal?", nIntro:"Choose what you see or hear.",
   n32:"The display shows a number", n32a:"Normal. The number is the wash time in minutes for the program that is set. It can change when you choose a program, and it counts down after Start.",
   nClick:"The lid made a click", nClicka:"Normal. The lid locks when the wash starts. It unlocks when the wash ends.",
   nCount:"The number is going down", nCounta:"Normal. That is the time left, in minutes.",
-  nOther:"Something else", nOthera:"This prototype only knows the three signals above. For anything else, look at the troubleshooting pages of the printed manual for your machine.",
-  close:"Close", backList:"Back to list", caution:"Caution: "
+  nOther:"Something else", nOthera:"This prototype only knows the three signals above. For anything else, see Troubleshooting on manual p. 15.",
+  close:"Close", backList:"Back to list", caution:"Caution: ",
+  manTitle:"Manual", manSub:"Panasonic NA-F135A1 · Operating instructions",
+  manSample:"Sample manual written for this prototype. It is not the official Panasonic manual.",
+  manContents:"Contents", manOpenFull:"Open full manual", manBackStep:n=>`Back to Step ${n}`, manGotIt:"Back to the step",
+  manPage:p=>`p. ${p}`, manPageOf:p=>`Page ${p} of 16`, prevPage:"Previous page", nextPage:"Next page",
+  manRefLbl:"Manual", manRefAria:(p,ti)=>`Open manual page ${p}: ${ti}`, helpManual:"Machine manual", helpManualSub:"All pages, with page numbers",
+  manTrouble:"Open Troubleshooting (p. 15)"
  },
  ur:{
-  appname:"Konnect", model:"پیناسونک NA-F135A1 واشنگ مشین", isNormalBtn:"کیا یہ نارمل ہے؟",
-  homeTitle:"آپ کیا کرنا چاہتے ہیں؟", homeIntro:"فون کو مشین کی طرف کریں۔ Konnect ہر پرزے کا نام بتاتا ہے اور ایک وقت میں ایک قدم دکھاتا ہے۔",
-  taskFirst:"پہلی دھلائی", taskFirstSub:"بھاری لوڈ تیار کریں اور شروع کریں (6 قدم)",
+  appname:"Konnect", tagline:"آپ کی مشین، قدم بہ قدم", isNormalBtn:"کیا یہ نارمل ہے؟", langName:"اردو",
+  skip:"مواد پر جائیں", mainNav:"مین",
+  tabHome:"ہوم", tabHelp:"مدد", tabAccount:"اکاؤنٹ",
+  lTitle:"آپ کی واشنگ مشین، ایک وقت میں ایک قدم",
+  lSub:"فون کو مشین کی طرف کریں۔ Konnect ہر پرزے پر نشان لگاتا ہے اور بتاتا ہے کیا دبانا ہے۔ مینوئل کی ضرورت نہیں۔",
+  lStart:"شروع کریں", lSignin:"میرا اکاؤنٹ پہلے سے ہے", lGuest:"اکاؤنٹ کے بغیر آزمائیں",
+  lHow:"یہ کیسے کام کرتا ہے",
+  lH1t:"رخ کریں", lH1:"کیمرا مشین کی طرف کریں، یا اس کی تصویر استعمال کریں۔",
+  lH2t:"پیروی کریں", lH2:"ایک وقت میں ایک قدم۔ جس پرزے کی ضرورت ہے اس پر اسکرین پر نشان ہوتا ہے۔",
+  lH3t:"چیک کریں", lH3:"کلک سنا یا کوئی نمبر نظر آیا؟ کسی بھی وقت “کیا یہ نارمل ہے؟” پر ٹیپ کریں۔",
+  lWorks:"اس کے ساتھ کام کرتا ہے: پیناسونک NA-F135A1 (ٹاپ لوڈ)۔",
+  lPriv:"پروٹوٹائپ: اکاؤنٹ صرف اسی ڈیوائس پر محفوظ ہوتے ہیں۔ اصلی پاس ورڈ استعمال نہ کریں۔",
+  heroAlt:"فون کا کیمرا واشنگ مشین کی طرف، ڈٹرجنٹ ٹرے پر نشان کے ساتھ۔",
+  suTitle:"اپنا اکاؤنٹ بنائیں", suSub:"Konnect آپ کی مشین اور آپ کہاں رکے تھے یاد رکھے گا۔",
+  siTitle:"خوش آمدید", siSub:"جہاں چھوڑا تھا وہیں سے جاری رکھنے کے لیے سائن ان کریں۔",
+  fName:"آپ کا نام", fEmail:"ای میل", fEmailHint:"مثال: name@example.com",
+  fPass:"پاس ورڈ", fPassHint:"کم از کم 8 حروف۔", show:"دکھائیں", hide:"چھپائیں",
+  showPw:"پاس ورڈ دکھائیں", hidePw:"پاس ورڈ چھپائیں",
+  suBtn:"اکاؤنٹ بنائیں", siBtn:"سائن ان", haveAcc:"اکاؤنٹ پہلے سے ہے؟", signinLink:"سائن ان کریں",
+  noAcc:"Konnect پر نئے ہیں؟", signupLink:"اکاؤنٹ بنائیں", back:"پیچھے",
+  errName:"اپنا نام لکھیں۔", errEmail:"name@example.com جیسی ای میل لکھیں۔", errPass:"کم از کم 8 حروف استعمال کریں۔",
+  errExists:"اس ای میل کا اکاؤنٹ اس ڈیوائس پر پہلے سے موجود ہے۔ سائن ان کریں۔",
+  errLogin:"ای میل یا پاس ورڈ درست نہیں۔ دونوں چیک کر کے دوبارہ کوشش کریں۔",
+  pwCount:n=>`8 میں سے ${n} حروف`, pwOk:"کافی لمبا ✓",
+  mTitle:"آپ کے پاس کون سی مشین ہے؟", mSub:"وہ چنیں جو آپ کی مشین جیسی لگتی ہے۔ بعد میں اکاؤنٹ میں بدل سکتے ہیں۔",
+  mPan:"پیناسونک NA-F135A1", mPanSub:"ٹاپ لوڈ · 13.5 کلو · ڈھکن اوپر کھلتا ہے",
+  mFront:"فرنٹ لوڈ مشینیں", mOther:"دوسرے ٹاپ لوڈ ماڈل", mSoon:"جلد آ رہا ہے",
+  mWhere:"یقین نہیں؟ ماڈل کا نام مشین کے پیچھے یا سائیڈ پر لگے اسٹیکر پر ہے۔",
+  mContinue:"جاری رکھیں", mNeed:"پہلے اپنی مشین منتخب کریں۔", mSaved:"مشین محفوظ ہو گئی۔",
+  hello:n=>`السلام علیکم، ${n}`, helloGuest:"خوش آمدید", homeSub:"آپ کیا کرنا چاہتے ہیں؟",
+  contTitle:"جہاں چھوڑا تھا وہیں سے جاری رکھیں", contStep:(n,ti)=>`قدم ${n} از 6 · ${ti}`, contBtn:"جاری رکھیں",
+  taskFirst:"پہلی دھلائی", taskFirstSub:"بھاری لوڈ تیار کریں اور شروع کریں · 6 قدم · تقریباً 5 منٹ",
+  taskRestartSub:"قدم 1 سے دوبارہ شروع کریں",
   taskOther:"دوسرے کام", taskOtherSub:"اس پروٹوٹائپ میں شامل نہیں",
   jumpTitle:"پہلے سے شروع کر چکے ہیں؟ کسی قدم پر جائیں", jumpGo:n=>`قدم ${n}: `,
-  modelCheck:"آپ کی مشین: پیناسونک NA-F135A1 (ٹاپ لوڈ)۔ کوئی اور مشین؟ اس پروٹوٹائپ میں شامل نہیں۔",
+  recent:"حالیہ", noRecent:"ابھی کچھ نہیں۔ مکمل کی گئی دھلائیاں یہاں نظر آئیں گی۔",
+  finished:d=>`مکمل: ${d}`, histItem:"پہلی دھلائی",
+  guestNote:"آپ مہمان ہیں۔ یہ صفحہ بند کرنے پر آپ کی پیش رفت ختم ہو جائے گی۔", createAcc:"اکاؤنٹ بنائیں",
+  restartT:"دوبارہ شروع کریں؟", restartP:"موجودہ دھلائی میں آپ کی جگہ مٹ جائے گی۔ آپ کی مشین اور سیٹنگز رہیں گی۔",
+  restartYes:"دوبارہ شروع کریں", cancel:"منسوخ کریں",
+  helpTitle:"مدد", helpIntro:"جو آپ دیکھ یا سن رہے ہیں اسے منتخب کریں۔ یہ اوپر والے گلابی بٹن سے بھی کھلتا ہے۔",
+  manualT:"چھپا ہوا مینوئل", manualP:"ڈٹرجنٹ کی مقدار صفحہ 36 پر ہے۔ جو یہاں نہیں ہے اس کے لیے ٹربل شوٹنگ صفحات دیکھیں۔",
+  accTitle:"اکاؤنٹ", profile:"پروفائل", edit:"تبدیل کریں", myMachine:"میری مشین", change:"بدلیں",
+  prefs:"ترجیحات", language:"زبان", textSize:"لکھائی کا سائز", tsStd:"عام", tsLarge:"بڑا", tsXL:"بہت بڑا",
+  startWith:"ہر قدم اس سے شروع کریں", swCam:"کیمرا", swDraw:"تصویر",
+  activity:"سرگرمی", washes:n=>n===1?"1 مکمل دھلائی":`${n} مکمل دھلائیاں`, clearHist:"مٹائیں",
+  histCleared:"سرگرمی مٹا دی گئی۔", undo:"واپس لائیں", restored:"واپس آ گیا۔",
+  signOut:"سائن آؤٹ", leaveGuest:"مہمان موڈ چھوڑیں", delAcc:"اکاؤنٹ حذف کریں",
+  delT:"اپنا اکاؤنٹ حذف کریں؟", delP:"اس سے آپ کا اکاؤنٹ، مشین، پیش رفت اور سرگرمی اس ڈیوائس سے ہٹ جائے گی۔ یہ واپس نہیں ہو سکتا۔",
+  delYes:"میرا اکاؤنٹ حذف کریں", deleted:"آپ کا اکاؤنٹ حذف ہو گیا۔", signedOut:"آپ سائن آؤٹ ہو گئے۔",
+  guestAccT:"آپ مہمان کے طور پر Konnect استعمال کر رہے ہیں", guestAccP:"اپنی مشین، پیش رفت اور سیٹنگز محفوظ رکھنے کے لیے اکاؤنٹ بنائیں۔",
+  editTitle:"پروفائل تبدیل کریں", save:"تبدیلیاں محفوظ کریں", emailFixed:"اس پروٹوٹائپ میں ای میل نہیں بدلی جا سکتی۔", saved:"محفوظ ہو گیا۔",
+  noMachine:"کوئی مشین منتخب نہیں",
+  exit:"محفوظ کر کے نکلیں", exitToast:"پیش رفت محفوظ ہو گئی۔ کسی بھی وقت ہوم سے جاری رکھیں۔",
+  stepsNav:"قدم", phPrep:"تیاری", phSet:"سیٹنگ", phStart:"شروع", doneWord:"مکمل", notYet:"ابھی نہیں پہنچے",
   stepOf:(n,t)=>`قدم ${n} از ${t}`,
-  back:"پیچھے", next:"آگے", finish:"مکمل", tryAgain:"دوبارہ کوشش کریں", useDrawing:"اس کی جگہ تصویر دکھائیں", useCamera:"کیمرا استعمال کریں",
+  next:"آگے", finish:"مکمل", tryAgain:"دوبارہ کوشش کریں", useDrawing:"اس کی جگہ تصویر دکھائیں", useCamera:"کیمرا استعمال کریں",
   camLoading:"کیمرا شروع ہو رہا ہے…", camOff:"کیمرا بند یا بلاک ہے۔ براؤزر کی سیٹنگز میں کیمرے کی اجازت دیں، یا اپنی مشین کی تصویر استعمال کریں۔",
   camOffShort:"کیمرا بند ہے۔ آپ کی مشین کی تصویر دکھائی جا رہی ہے۔",
   modeCam:"لائیو کیمرا", modeDraw:"NA-F135A1 کی تصویر",
@@ -294,18 +601,17 @@ const T = {
   needMark:p=>`پہلے کیمرا تصویر میں ${p} پر نشان لگائیں۔`,
   s1t:"ڈٹرجنٹ ٹرے تلاش کریں", s1p:"ڈٹرجنٹ ٹرے",
   s1i:"ڈھکن اٹھائیں۔ ڈٹرجنٹ ٹرے ڈھکن کے اندر بائیں طرف ہے۔ یہ سامنے والا دراز نہیں ہے۔",
-  s1c:"ڈٹرجنٹ کپڑوں پر نہ ڈالیں۔",
-  s1tag:"ڈٹرجنٹ ٹرے (ڈھکن کے اندر)",
+  s1c:"ڈٹرجنٹ کپڑوں پر نہ ڈالیں۔", s1tag:"ڈٹرجنٹ ٹرے (ڈھکن کے اندر)",
   s2t:"ڈٹرجنٹ MAIN WASH میں ڈالیں", s2p:"ڈٹرجنٹ ٹرے",
   s2i:"ٹرے کے دو خانے ہیں۔ جس خانے میں ڈٹرجنٹ ڈالیں گے اس پر ٹیپ کریں۔",
-  s2c:"ڈٹرجنٹ کی بوتل پر لکھی مقدار استعمال کریں۔ مینوئل میں مقداریں صفحہ 36 پر ہیں۔",
+  s2c:"ڈٹرجنٹ کی بوتل پر لکھی مقدار استعمال کریں، یا مینوئل کے صفحہ 6 کی ٹیبل دیکھیں۔",
   main:"MAIN WASH (مین واش)", soft:"SOFTENER (سافٹنر)",
   s2ok:"یہ MAIN WASH ہے۔ اب ڈٹرجنٹ اس میں ڈالیں، پھر “میں نے ڈال دیا” پر ٹیپ کریں۔ دونوں ہاتھ چاہئیں تو فون نیچے رکھ دیں۔",
   poured:"میں نے ڈال دیا", s2done:"ڈٹرجنٹ MAIN WASH میں ہے۔",
   s2err:"یہ SOFTENER ہے (پھول کا نشان)۔ ڈٹرجنٹ MAIN WASH میں جاتا ہے، بائیں طرف والا خانہ۔ دوبارہ منتخب کریں۔",
   need2:"MAIN WASH چنیں، ڈٹرجنٹ ڈالیں، پھر “میں نے ڈال دیا” پر ٹیپ کریں۔",
   s3t:"ڈرم بھریں، نشان سے اوپر نہیں", s3p:"ڈرم",
-  s3i:"کپڑے ڈالیں۔ ڈرم کے اندر مشین کا زیادہ سے زیادہ لیول کا نشان دیکھیں اور لوڈ کا اوپری حصہ اس سے نیچے رکھیں۔ کپڑے ڈالتے وقت فون نیچے رکھ دیں۔ وزن کرنے کی ضرورت نہیں۔",
+  s3i:"کپڑے ڈالیں۔ ڈرم کے اندر زیادہ سے زیادہ لیول کا نشان دیکھیں اور لوڈ کا اوپری حصہ اس سے نیچے رکھیں۔ کپڑے ڈالتے وقت فون نیچے رکھ دیں۔ وزن کرنے کی ضرورت نہیں۔",
   s3c:"زیادہ سے زیادہ لوڈ 13.5 کلو ہے۔ ڈرم کے اندر کا نشان ہی حد ہے؛ اسکرین پر ڈیش والی لائن صرف یہ بتاتی ہے کہ کہاں دیکھنا ہے۔",
   s3tag:"زیادہ سے زیادہ نشان: اپنے ڈرم پر دیکھیں",
   s3q:"کیا لوڈ کا اوپری حصہ ڈرم کے اندر والے نشان سے نیچے ہے؟", below:"ہاں، نشان سے نیچے", above:"نہیں، نشان سے اوپر",
@@ -330,36 +636,578 @@ const T = {
   s6tag:"کلک = ڈھکن لاک۔ نارمل۔",
   s6ok:"کلک ڈھکن کے لاک ہونے کی آواز تھی۔ یہ نارمل ہے۔ ڈسپلے اب دھلائی کا وقت الٹا گن رہا ہے۔",
   s6no:"ابھی کلک نہیں ہوا۔ چیک کریں کہ ڈھکن پوری طرح بند ہے اور اسٹارٹ دوبارہ دبائیں۔ اگر ڈسپلے خالی ہے تو پہلے پاور دبائیں، پھر اسٹارٹ۔",
-  pressedAgain:"میں نے اسٹارٹ دوبارہ دبایا",
-  need6:"مشین پر اسٹارٹ دبائیں، پھر بتائیں کہ کلک سنا یا نہیں۔",
+  pressedAgain:"میں نے اسٹارٹ دوبارہ دبایا", need6:"مشین پر اسٹارٹ دبائیں، پھر بتائیں کہ کلک سنا یا نہیں۔",
   doneT:"آپ کی دھلائی شروع ہو گئی", doneP:"آپ نے چھ قدم مکمل کر لیے۔ دھلائی کے دوران ڈھکن لاک رہتا ہے اور ڈسپلے باقی وقت الٹا گنتا ہے۔ Konnect صرف وہ جانتا ہے جو آپ نے ٹیپ کیا، اس لیے کچھ مختلف لگے تو مشین کو دیکھیں۔",
-  again:"دوبارہ شروع کریں", home:"ہوم",
-  nTitle:"کیا یہ نارمل ہے؟", nIntro:"جو آپ دیکھ یا سن رہے ہیں اسے منتخب کریں۔", nEmpty:"نیچے دی گئی فہرست سے منتخب کریں۔",
+  goHome:"ہوم پر واپس", again:"ایک اور دھلائی شروع کریں",
+  nTitle:"کیا یہ نارمل ہے؟", nIntro:"جو آپ دیکھ یا سن رہے ہیں اسے منتخب کریں۔",
   n32:"ڈسپلے پر ایک نمبر ہے", n32a:"نارمل۔ یہ نمبر لگے ہوئے پروگرام کا دھلائی کا وقت منٹوں میں ہے۔ پروگرام بدلنے پر یہ بدل سکتا ہے، اور اسٹارٹ کے بعد کم ہوتا ہے۔",
   nClick:"ڈھکن نے کلک کی آواز دی", nClicka:"نارمل۔ دھلائی شروع ہونے پر ڈھکن لاک ہو جاتا ہے، اور ختم ہونے پر کھل جاتا ہے۔",
   nCount:"نمبر کم ہو رہا ہے", nCounta:"نارمل۔ یہ باقی وقت ہے، منٹوں میں۔",
-  nOther:"کچھ اور", nOthera:"یہ پروٹوٹائپ صرف اوپر والے تین اشارے جانتا ہے۔ کسی اور چیز کے لیے اپنی مشین کے چھپے ہوئے مینوئل کے ٹربل شوٹنگ صفحات دیکھیں۔",
-  close:"بند کریں", backList:"فہرست پر واپس", caution:"احتیاط: "
+  nOther:"کچھ اور", nOthera:"یہ پروٹوٹائپ صرف اوپر والے تین اشارے جانتا ہے۔ کسی اور چیز کے لیے مینوئل کا صفحہ 15 (ٹربل شوٹنگ) دیکھیں۔",
+  close:"بند کریں", backList:"فہرست پر واپس", caution:"احتیاط: ",
+  manTitle:"مینوئل", manSub:"پیناسونک NA-F135A1 · استعمال کی ہدایات",
+  manSample:"یہ نمونے کا مینوئل اس پروٹوٹائپ کے لیے لکھا گیا ہے۔ یہ پیناسونک کا اصل مینوئل نہیں ہے۔",
+  manContents:"فہرست", manOpenFull:"پورا مینوئل کھولیں", manBackStep:n=>`قدم ${n} پر واپس`, manGotIt:"قدم پر واپس",
+  manPage:p=>`صفحہ ${p}`, manPageOf:p=>`صفحہ ${p} از 16`, prevPage:"پچھلا صفحہ", nextPage:"اگلا صفحہ",
+  manRefLbl:"مینوئل", manRefAria:(p,ti)=>`مینوئل کا صفحہ ${p} کھولیں: ${ti}`, helpManual:"مشین کا مینوئل", helpManualSub:"تمام صفحات، صفحہ نمبر کے ساتھ",
+  manTrouble:"ٹربل شوٹنگ کھولیں (صفحہ 15)"
  }
 };
 let lang="en";
 const t=(k,...a)=>{const v=T[lang][k]??T.en[k];return typeof v==="function"?v(...a):v;};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ================= GEOMETRY: overlay positions (% of a 3:4 stage) =================
-   [C02] Power and Start now have their own positions. The drawing is a labelled stand-in, not the real panel layout. */
-const G = {
+/* ================================================================
+   DESIGN RATIONALE – which HCI principle each screen applies
+   (shown to facilitators / markers; open the page with ?facilitator=1)
+   ================================================================ */
+const WHY={
+ landing:[
+  ["Hick's law","Only two buttons compete for attention (Get started / I already have an account). Guest mode is a quieter text link."],
+  ["Fitts's law","Primary actions are full-width, 56 px tall and pinned to the bottom of the screen, where the thumb rests."],
+  ["Visual hierarchy","One headline, one illustration, one sentence of value, then a 3-step 'How it works' list."],
+  ["Conceptual model","Point → Follow → Check tells users what the app does before they commit (Norman)."],
+  ["Signifiers","Raised filled pill = main action, outlined pill = second action, underlined text = link."]],
+ signup:[
+  ["Error prevention","Inline validation on leaving each field; live password counter shows progress to 8 characters before submit."],
+  ["Recognition over recall","Labels stay above fields (never placeholder-only); the example email format is shown under the label."],
+  ["Affordance","Fields have a clear 2 px border and 52 px height; Show/Hide password is a real button with state (aria-pressed)."],
+  ["Error recovery","Errors appear next to the field in words, with the field outlined in red, and focus moves to the first problem."],
+  ["Jakob's law","Standard sign-up layout and autocomplete attributes so the browser can fill name/email."]],
+ signin:[
+  ["Recognition over recall","The last email used on this device is pre-filled."],
+  ["Error messages (Nielsen #9)","Plain-language message that says what to do next, not an error code."],
+  ["User control","Back returns to the landing page; a link switches to sign-up without losing your place."]],
+ machine:[
+  ["Recognition over recall","Users pick their machine from labelled pictures instead of typing a model number."],
+  ["Hick's law","Only one machine is selectable; unsupported ones are visibly greyed and labelled 'Coming soon'."],
+  ["Constraints","Continue cannot proceed until a machine is chosen, and says why if pressed."],
+  ["Help","Where to find the model sticker is explained right on the screen."]],
+ home:[
+  ["Recognition over recall","'Continue where you left off' shows the exact step name and a progress bar — users don't need to remember where they stopped."],
+  ["Hick's law","One primary task card; the 6-step jump list is hidden behind a disclosure (progressive disclosure)."],
+  ["Flexibility & efficiency (Nielsen #7)","Experienced users can jump straight to a step; novices simply press First wash."],
+  ["Navigation","A 3-item bottom tab bar (Home, Help, Account) is always in the same place — consistent and thumb-reachable."],
+  ["Error prevention","Starting over when progress exists asks for confirmation first."]],
+ step:[
+  ["Visibility of system status","A 6-button stepper plus the 'Step n of 6 · phase' line always show where you are."],
+  ["Chunking (Miller)","The 6 steps are grouped into 3 phases: Prepare (1–3), Set (4–5), Start (6)."],
+  ["Constraints","Next stays greyed until the step is done; pressing it explains exactly what is missing. Future steps in the stepper are disabled."],
+  ["User control & freedom","'Save & exit' (top-left, where close usually is) keeps progress; finished steps can be revisited from the stepper; browser Back works."],
+  ["Signifiers & mapping","Dashed marker + 'Tap here' label show where to tap; each label sits under the part it names."],
+  ["Feedback","Every action produces a coloured status box and a screen-reader announcement."],
+  ["Fitts's law","Back / Next are large and pinned to the bottom; Next is wider because it is used most."],
+  ["Help in context","Each step shows a Manual + page reference that opens that page as a sheet without leaving the step."]],
+ done:[["Closure","Clear success screen with a large tick ends the task."],["Honesty","Reminds users the app only knows what they tapped."]],
+ manual:[["Help & documentation (Nielsen #10)","The manual is one tap away from every step and from the Help tab; each step names the exact page."],["Recognition over recall","Contents list shows page numbers and titles; each page has a running head (Page n of 16) like the printed book, so it maps to the physical manual."],["User control","From a step the manual opens as a sheet, so the camera view and answers stay; the full manual has a large Back to Step n button."],["Consistency","Previous / Next page buttons mirror turning pages."]],
+ help:[["Help & documentation (Nielsen #10)","Help is a top-level tab and also a pink button in the header on every screen."],["Recognition","Common signals are listed as choices instead of asking users to describe the problem."]],
+ account:[
+  ["Immediate feedback","Preferences apply instantly and announce 'Saved'."],
+  ["Adjustable text","Standard / Large / Extra large scale the whole interface (all sizes are rem), on top of browser zoom and the phone's own text size."],
+  ["Recognition","Segmented controls show every option at once; the selected one is filled."],
+  ["Undo (user control)","Clearing activity shows an Undo button for a few seconds."],
+  ["Error prevention / Fitts","Delete account is small, red, separated at the bottom, and needs confirmation in a dialog."]],
+ edit:[["Consistency","Same field style as sign-up; Cancel and Save sit together in the bottom bar."]]
+};
+
+/* ================================================================
+   STORAGE (mock backend – this device only)
+   ================================================================ */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const users=()=>store.get("konnect_users",{});
+function saveUser(){if(!S.user||S.user.guest)return;const U=users();U[S.user.email]=S.user;store.set("konnect_users",U);}
+async function hashPw(s){
+  try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("konnect:"+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+  catch(e){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return "x"+h;}
+}
+const FAC=new URLSearchParams(location.search).has("facilitator");
+function log(ev,d={}){if(!FAC)return;try{const L=JSON.parse(localStorage.getItem("konnect_log")||"[]");
+  L.push({t:new Date().toISOString(),ev,screen:S.screen,step:S.step,lang,cam:S.camera,...d});
+  localStorage.setItem("konnect_log",JSON.stringify(L.slice(-500)));}catch(e){}}
+
+/* ================================================================
+   STATE
+   ================================================================ */
+function freshAnswers(){return{pick:null,poured:false,load:null,powered:false,c1:false,c2:false,started:"no"};}
+const S={screen:"landing",step:0,user:null,camera:"unknown",stream:null,forceDraw:false,taskReady:false,
+  recog:"idle",timer:null,off:{},cursor:null,forceMiss:false,camNoteStep:null,...freshAnswers()};
+const STEPS=6, PHASE={1:"phPrep",2:"phPrep",3:"phPrep",4:"phSet",5:"phSet",6:"phStart"};
+const hdr=document.getElementById("hdr"), main=document.getElementById("main"), tabbar=document.getElementById("tabbar");
+const live=document.getElementById("live");
+const announce=m=>{live.textContent="";setTimeout(()=>live.textContent=m,50);};
+function showDlg(d){
+  d.showModal();
+  if(window.innerWidth>=700){const r=document.getElementById("app").getBoundingClientRect();
+    const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fit"))||1;
+    Object.assign(d.style,{margin:"0",position:"fixed",left:(r.left+12*k)+"px",top:(r.top+20*k)+"px",width:((r.width/k)-24)+"px",maxWidth:"none",
+      maxHeight:((r.height/k)-40)+"px",transform:`scale(${k})`,transformOrigin:"top left"});
+    const h=d.getBoundingClientRect().height; d.style.top=(r.top+Math.max(20*k,(r.height-h)/2))+"px";}
+  else d.removeAttribute("style");
+}
+function scrollTop(){document.getElementById("app").scrollTo(0,0);window.scrollTo(0,0);}
+function focusEl(sel){const e=document.querySelector(sel);if(e){e.focus({preventScroll:false});return true;}return false;}
+
+function newUser(o){return{name:"",email:"",pw:"",guest:false,machine:null,prefs:{lang,size:"std",start:"cam"},progress:null,history:[],...o};}
+function applyPrefs(){if(!S.user)return;lang=S.user.prefs.lang||lang;}
+
+/* ================================================================
+   ROUTER – hash based, so the browser Back button works  [HCI: user control & freedom]
+   ================================================================ */
+const PUBLIC=["landing","signin","signup"];
+const SCREENS=["landing","signin","signup","machine","home","task","done","help","account","edit","manual"];
+function parseHash(){const h=location.hash.replace(/^#\/?/,"");const [a,b]=h.split("/");return{name:a||"landing",param:b};}
+function go(p,replace){const h="#/"+p;
+  if(replace){history.replaceState(null,"",h);route();}
+  else if(location.hash===h)route(); else location.hash=h;}
+window.addEventListener("hashchange",route);
+
+function route(){
+  let {name,param}=parseHash();
+  if(!SCREENS.includes(name))name=S.user?"home":"landing";
+  if(S.screen==="step"&&name!=="task")leaveTask();
+  const authed=!!S.user;
+  if(!authed&&!PUBLIC.includes(name))return go("landing",true);
+  if(authed&&PUBLIC.includes(name))return go(S.user.machine?"home":"machine",true);
+  if(authed&&!S.user.machine&&!["machine","account","edit"].includes(name))return go("machine",true);
+  if(name==="task"){const n=Math.min(STEPS,Math.max(1,parseInt(param,10)||1));return goStep(n);}
+  if(name==="manual")S.manId=param&&manById(param)?param:null;
+  if(name!=="manual")S.manReturn=null;
+  S.screen=name; log("screen");
+  render(); scrollTop(); focusEl("#screenTitle");
+}
+
+/* ================================================================
+   RENDER SHELL: header, tab bar, screen
+   ================================================================ */
+const ICON={
+ home:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+ help:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="currentColor"/></svg>`,
+ account:`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+};
+const LOGO=`<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg>`;
+const TASK_ICON=`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg>`;
+
+function renderHeader(){
+  const authed=!!S.user, inApp=authed&&!PUBLIC.includes(S.screen);
+  const sub=inApp&&S.user.machine?t("mPan"):t("tagline");
+  const brandInner=`${LOGO}<span><span class="brandtext">${t("appname")}</span><span class="model">${esc(sub)}</span></span>`;
+  /* [HCI: consistency – the logo links Home, a convention users already know (Jakob's law)] */
+  hdr.classList.toggle("inapp",inApp);
+  hdr.innerHTML=`${inApp&&S.user.machine?`<a class="brand" href="#/home" aria-label="${t("appname")} – ${t("tabHome")}">${brandInner}</a>`:`<div class="brand">${brandInner}</div>`}
+    <button class="btn secondary small" id="langBtn" type="button" lang="${lang==="en"?"ur":"en"}">${lang==="en"?"اردو":"English"}</button>
+    ${inApp?`<button class="btn small help" id="normalBtn" type="button">${t("isNormalBtn")}</button>`:""}`;
+  document.getElementById("langBtn").onclick=toggleLang;
+  const nb=document.getElementById("normalBtn"); if(nb)nb.onclick=openNormal;
+}
+function renderTabs(){
+  const show=!!S.user&&["home","help","account","edit","done","manual"].includes(S.screen);
+  tabbar.hidden=!show; if(!show)return;
+  tabbar.setAttribute("aria-label",t("mainNav"));
+  const cur=S.screen==="edit"?"account":S.screen==="done"?"home":S.screen==="manual"?"help":S.screen;
+  tabbar.innerHTML=["home","help","account"].map(k=>`<a class="tab" href="#/${k}" ${cur===k?'aria-current="page"':""}>${ICON[k]}<span>${t("tab"+k[0].toUpperCase()+k.slice(1))}</span></a>`).join("");
+}
+function render(){
+  const vals={};main.querySelectorAll("input[id]").forEach(i=>{if(i.type!=="radio"&&i.type!=="checkbox")vals[i.id]=i.value;});
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+  document.documentElement.classList.toggle("large",S.user?.prefs?.size==="large");
+  document.documentElement.classList.toggle("xl",S.user?.prefs?.size==="xl");
+  document.getElementById("skip").textContent=t("skip");
+  renderHeader(); renderTabs();
+  ({landing:renderLanding,signin:renderSignin,signup:renderSignup,machine:renderMachine,home:renderHome,step:renderStep,
+    done:renderDone,help:renderHelp,account:renderAccount,edit:renderEdit,manual:renderManual})[S.screen]?.();
+  Object.entries(vals).forEach(([id,v])=>{const i=document.getElementById(id);if(i&&!i.readOnly)i.value=v;});
+}
+function toggleLang(){
+  lang=lang==="en"?"ur":"en";
+  if(S.user){S.user.prefs.lang=lang;saveUser();}
+  render(); if(document.getElementById("normalDlg").open)renderNormalList(dbody);
+  focusEl("#langBtn"); announce(t("langName")); log("lang",{to:lang});
+}
+
+/* ---------- toast with optional Undo  [HCI: feedback + user control] ---------- */
+let toastTimer=null;
+function toast(msg,actionLabel,action){
+  const el=document.getElementById("toast"),b=document.getElementById("toastBtn");
+  document.getElementById("toastMsg").textContent=msg;
+  b.hidden=!actionLabel; if(actionLabel){b.textContent=actionLabel;b.onclick=()=>{hideToast();action();};}
+  el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(hideToast,actionLabel?8000:4000);
+}
+function hideToast(){document.getElementById("toast").classList.remove("show");}
+
+/* ---------- confirm dialog  [HCI: error prevention for destructive actions] ---------- */
+function confirmBox(title,body,yesLabel,danger,onYes){
+  const d=document.getElementById("confirmDlg"),b=document.getElementById("confirmBody");
+  b.innerHTML=`<h2 id="confirmTitle" tabindex="-1">${title}</h2><p>${body}</p>
+   <div class="navrow" style="position:static;border:none;padding-bottom:0">
+    <button class="btn secondary" type="button" id="cNo">${t("cancel")}</button>
+    <button class="btn ${danger?"danger":""}" type="button" id="cYes">${yesLabel}</button></div>`;
+  const opener=document.activeElement;
+  b.querySelector("#cNo").onclick=()=>d.close();
+  b.querySelector("#cYes").onclick=()=>{d.close();onYes();};
+  d.onclose=()=>{if(opener&&document.contains(opener))opener.focus();};
+  showDlg(d); b.querySelector("#cNo").focus(); /* safe default focus */
+}
+
+/* ================================================================
+   LANDING
+   ================================================================ */
+const HERO_SVG=()=>`<svg viewBox="0 0 300 200" role="img" aria-label="${esc(t("heroAlt"))}">
+  <rect x="20" y="30" width="150" height="160" rx="14" fill="#fff" stroke="#3F3D8A" stroke-width="3"/>
+  <rect x="32" y="42" width="126" height="26" rx="6" fill="#E9E4F5"/>
+  <circle cx="46" cy="55" r="6" fill="#3F3D8A"/><rect x="64" y="49" width="30" height="12" rx="3" fill="#2E2C6B"/>
+  <rect x="34" y="78" width="54" height="24" rx="5" fill="#FDEBED" stroke="#AD7099" stroke-width="2"/>
+  <circle cx="95" cy="140" r="38" fill="#E9E4F5" stroke="#3F3D8A" stroke-width="3"/><circle cx="95" cy="140" r="24" fill="#fff" stroke="#8A6499" stroke-width="2"/>
+  <g transform="rotate(8 230 110)"><rect x="185" y="30" width="92" height="160" rx="16" fill="#2E2C6B"/>
+  <rect x="192" y="44" width="78" height="128" rx="8" fill="#9AA3AD"/>
+  <rect x="200" y="78" width="40" height="22" rx="5" fill="none" stroke="#7CF29A" stroke-width="3"/>
+  <rect x="200" y="106" width="58" height="16" rx="5" fill="#fff"/><rect x="200" y="106" width="5" height="16" fill="#14692F"/>
+  <circle cx="231" cy="181" r="4" fill="#fff"/></g>
+  <circle cx="61" cy="90" r="20" fill="none" stroke="#F9B1B6" stroke-width="4" stroke-dasharray="6 5"/>
+</svg>`;
+function renderLanding(){
+  main.innerHTML=`<section class="hero">${HERO_SVG()}
+     <h2 id="screenTitle" tabindex="-1">${t("lTitle")}</h2><p>${t("lSub")}</p></section>
+   <h3 class="sectionhead">${t("lHow")}</h3>
+   <ol class="how">
+     <li><span class="num" aria-hidden="true">1</span><div><strong>${t("lH1t")}</strong><p>${t("lH1")}</p></div></li>
+     <li><span class="num" aria-hidden="true">2</span><div><strong>${t("lH2t")}</strong><p>${t("lH2")}</p></div></li>
+     <li><span class="num" aria-hidden="true">3</span><div><strong>${t("lH3t")}</strong><p>${t("lH3")}</p></div></li>
+   </ol>
+   <p class="note">${t("lWorks")}</p>
+   <p class="note">${t("lPriv")}</p>
+   <p class="center"><button class="linkbtn" type="button" id="guestBtn">${t("lGuest")}</button></p>
+   <div class="navcol">
+     <a class="btn big block" href="#/signup">${t("lStart")} <span class="chev" aria-hidden="true">›</span></a>
+     <a class="btn secondary block" href="#/signin">${t("lSignin")}</a>
+   </div>`;
+  document.getElementById("guestBtn").onclick=()=>{S.user=newUser({guest:true});log("guest");go("machine");};
+}
+
+/* ================================================================
+   AUTH FORMS
+   ================================================================ */
+function field(id,label,type,o={}){
+  const desc=[o.hint?id+"-hint":"",o.counter?id+"-count":"",id+"-err"].filter(Boolean).join(" ");
+  return `<div class="field"><label for="${id}">${label}</label>${o.hint?`<p class="hint" id="${id}-hint">${o.hint}</p>`:""}
+   <div class="inwrap"><input id="${id}" name="${id}" type="${type}" autocomplete="${o.ac||"off"}" ${o.im?`inputmode="${o.im}"`:""} ${o.ro?"readonly":""}
+     dir="${o.ltr?"ltr":"auto"}" aria-describedby="${desc}" value="${esc(o.value||"")}" ${o.req!==false?'aria-required="true"':""}>
+   ${type==="password"?`<button type="button" class="btn small secondary" data-pw="${id}" aria-pressed="false" aria-label="${t("showPw")}">${t("show")}</button>`:""}</div>
+   ${o.counter?`<p class="hint" id="${id}-count" aria-live="polite" style="margin-top:4px"></p>`:""}
+   <p class="errtext" id="${id}-err"></p></div>`;
+}
+function setErr(id,msg){const i=document.getElementById(id),e=document.getElementById(id+"-err");if(!i)return;
+  i.setAttribute("aria-invalid",msg?"true":"false");e.textContent=msg||"";}
+const V={
+  name:v=>v.trim()?"":t("errName"),
+  email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())?"":t("errEmail"),
+  pass:v=>v.length>=8?"":t("errPass")
+};
+function wireForm(rules){
+  main.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.pw);const show=i.type==="password";
+    i.type=show?"text":"password";b.textContent=show?t("hide"):t("show");b.setAttribute("aria-pressed",String(show));b.setAttribute("aria-label",show?t("hidePw"):t("showPw"));});
+  Object.entries(rules).forEach(([id,fn])=>{const i=document.getElementById(id);if(!i)return;
+    i.addEventListener("blur",()=>{if(i.value)setErr(id,fn(i.value));});           /* validate when leaving a field, not while typing */
+    i.addEventListener("input",()=>{if(i.getAttribute("aria-invalid")==="true")setErr(id,fn(i.value));}); /* clear error as soon as it is fixed */
+  });
+  const pc=document.getElementById("su-pass-count");
+  if(pc){const i=document.getElementById("su-pass");const upd=()=>{pc.textContent=i.value.length>=8?t("pwOk"):t("pwCount",i.value.length);};i.addEventListener("input",upd);upd();}
+}
+function validateAll(rules){let first=null;
+  for(const [id,fn] of Object.entries(rules)){const m=fn(document.getElementById(id).value);setErr(id,m);if(m&&!first)first=id;}
+  if(first){document.getElementById(first).focus();announce(document.getElementById(first+"-err").textContent);}
+  return !first;}
+
+function renderSignup(){
+  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
+   <h2 id="screenTitle" tabindex="-1" style="margin:var(--s2) 0">${t("suTitle")}</h2><p class="muted">${t("suSub")}</p>
+   <form id="suForm" novalidate>
+    <div id="formMsg"></div>
+    ${field("su-name",t("fName"),"text",{ac:"name"})}
+    ${field("su-email",t("fEmail"),"email",{ac:"email",im:"email",hint:t("fEmailHint"),ltr:true})}
+    ${field("su-pass",t("fPass"),"password",{ac:"new-password",hint:t("fPassHint"),counter:true,ltr:true})}
+    <p class="note">${t("lPriv")}</p>
+    <div class="navcol"><button class="btn big block" type="submit">${t("suBtn")}</button></div>
+    <p class="formfoot">${t("haveAcc")} <a href="#/signin">${t("signinLink")}</a></p>
+   </form>`;
+  const rules={"su-name":V.name,"su-email":V.email,"su-pass":V.pass}; wireForm(rules);
+  document.getElementById("suForm").onsubmit=async e=>{e.preventDefault();
+    if(!validateAll(rules))return;
+    const email=document.getElementById("su-email").value.trim().toLowerCase();
+    if(users()[email]){document.getElementById("formMsg").innerHTML=statusBox("err",`${t("errExists")} <a href="#/signin">${t("signinLink")}</a>`,"","formErr");focusEl("#formErr");return;}
+    S.user=newUser({name:document.getElementById("su-name").value.trim(),email,pw:await hashPw(document.getElementById("su-pass").value)});
+    saveUser(); store.set("konnect_session",email); store.set("konnect_lastEmail",email); log("signup");
+    go("machine");
+  };
+}
+function renderSignin(){
+  const last=store.get("konnect_lastEmail","");
+  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
+   <h2 id="screenTitle" tabindex="-1" style="margin:var(--s2) 0">${t("siTitle")}</h2><p class="muted">${t("siSub")}</p>
+   <form id="siForm" novalidate>
+    <div id="formMsg"></div>
+    ${field("si-email",t("fEmail"),"email",{ac:"email",im:"email",hint:t("fEmailHint"),ltr:true,value:last})}
+    ${field("si-pass",t("fPass"),"password",{ac:"current-password",ltr:true})}
+    <div class="navcol"><button class="btn big block" type="submit">${t("siBtn")}</button></div>
+    <p class="formfoot">${t("noAcc")} <a href="#/signup">${t("signupLink")}</a></p>
+   </form>`;
+  const rules={"si-email":V.email,"si-pass":v=>v?"":t("errPass")}; wireForm(rules);
+  document.getElementById("siForm").onsubmit=async e=>{e.preventDefault();
+    if(!validateAll(rules))return;
+    const email=document.getElementById("si-email").value.trim().toLowerCase(), u=users()[email];
+    if(!u||u.pw!==await hashPw(document.getElementById("si-pass").value)){
+      document.getElementById("formMsg").innerHTML=statusBox("err",t("errLogin"),"","formErr");focusEl("#formErr");log("signin-fail");return;}
+    S.user=u; applyPrefs(); store.set("konnect_session",email); store.set("konnect_lastEmail",email); log("signin");
+    go(u.machine?"home":"machine");
+  };
+}
+
+/* ================================================================
+   MACHINE PICKER  [HCI: recognition over recall]
+   ================================================================ */
+const MINI=(c)=>`<svg width="56" height="64" viewBox="0 0 56 64" aria-hidden="true" focusable="false"><rect x="4" y="4" width="48" height="56" rx="6" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="10" y="10" width="36" height="8" rx="2" fill="${c}" opacity=".35"/><circle cx="28" cy="38" r="13" fill="none" stroke="${c}" stroke-width="3"/></svg>`;
+function renderMachine(){
+  const sel=S.user.machine;
+  main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s2)">${t("mTitle")}</h2><p class="muted">${t("mSub")}</p>
+   <fieldset style="border:none;margin:0;padding:0"><legend class="visually-hidden">${t("mTitle")}</legend>
+    <label class="pick">${MINI("#3F3D8A")}<span style="flex:1"><strong>${t("mPan")}</strong><span class="small muted">${t("mPanSub")}</span></span>
+      <input type="radio" name="machine" value="NA-F135A1" ${sel?"checked":""}></label>
+    <label class="pick">${MINI("#9A96AE")}<span style="flex:1"><strong>${t("mFront")}</strong><span class="small">${t("mSoon")}</span></span>
+      <input type="radio" name="machine" value="front" disabled></label>
+    <label class="pick">${MINI("#9A96AE")}<span style="flex:1"><strong>${t("mOther")}</strong><span class="small">${t("mSoon")}</span></span>
+      <input type="radio" name="machine" value="other" disabled></label>
+   </fieldset>
+   <p class="note" style="margin-top:var(--s3)">${t("mWhere")}</p>
+   <div id="needMsg"></div>
+   <div class="navcol"><button class="btn big block" type="button" id="mGo" ${sel?"":'aria-disabled="true"'}>${t("mContinue")} <span class="chev" aria-hidden="true">›</span></button></div>`;
+  main.querySelectorAll("input[name=machine]").forEach(r=>r.onchange=()=>{document.getElementById("mGo").removeAttribute("aria-disabled");document.getElementById("needMsg").innerHTML="";});
+  document.getElementById("mGo").onclick=()=>{
+    const r=main.querySelector("input[name=machine]:checked");
+    if(!r){document.getElementById("needMsg").innerHTML=statusBox("info",t("mNeed"),"","needBox");focusEl("#needBox");return;}
+    const wasSet=!!S.user.machine; S.user.machine=r.value; saveUser(); log("machine",{m:r.value});
+    if(wasSet){toast(t("mSaved"));go("account");}else go("home");
+  };
+}
+
+/* ================================================================
+   HOME
+   ================================================================ */
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString(lang==="ur"?"ur-PK":"en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return iso;}}
+function renderHome(){
+  const u=S.user,p=u.progress;
+  const greet=u.guest||!u.name?t("helloGuest"):t("hello",esc(u.name.split(" ")[0]));
+  const jump=[1,2,3,4,5,6].map(n=>`<li><button class="btn secondary" type="button" data-jump="${n}">${t("jumpGo",n)}${t("s"+n+"t")}</button></li>`).join("");
+  const hist=(u.history||[]).slice(-3).reverse();
+  main.innerHTML=`<h2 id="screenTitle" tabindex="-1">${greet}</h2><p class="lead">${t("homeSub")}</p>
+   ${u.guest?`<div class="banner"><p>${t("guestNote")}</p><a class="btn small" href="#/account">${t("createAcc")}</a></div>`:""}
+   ${p?`<section class="continue" aria-labelledby="contH"><h3 id="contH">${t("contTitle")}</h3>
+      <p>${t("contStep",p.step,t("s"+p.step+"t"))}</p>
+      <div class="bar" role="progressbar" aria-label="${t("taskFirst")}" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${p.step-1}"><i style="width:${((p.step-1)/6)*100}%"></i></div>
+      <button class="btn big block" type="button" id="contBtn">${t("contBtn")} <span class="chev" aria-hidden="true">›</span></button></section>`:""}
+   <button class="taskbtn" type="button" id="goFirst"><span class="taskico" aria-hidden="true">${TASK_ICON}</span>
+     <span><strong>${t("taskFirst")}</strong>${p?t("taskRestartSub"):t("taskFirstSub")}</span><span class="chev" aria-hidden="true">›</span></button>
+   <details class="jumpbox"><summary>${t("jumpTitle")}</summary><ul class="jump">${jump}</ul></details>
+   <button class="taskbtn" type="button" disabled><span class="taskico" aria-hidden="true"></span><span><strong>${t("taskOther")}</strong>${t("taskOtherSub")}</span></button>
+   <h3 class="sectionhead">${t("recent")}</h3>
+   ${hist.length?`<ul class="hist">${hist.map(h=>`<li><span class="dot" aria-hidden="true">✓</span><span><strong>${t("histItem")}</strong><br><span class="small muted">${t("finished",fmtDate(h.at))}</span></span></li>`).join("")}</ul>`
+     :`<p class="empty">${t("noRecent")}</p>`}`;
+  const cb=document.getElementById("contBtn"); if(cb)cb.onclick=continueTask;
+  document.getElementById("goFirst").onclick=()=>{
+    if(p)confirmBox(t("restartT"),t("restartP"),t("restartYes"),false,()=>startTask(1));
+    else startTask(1);
+  };
+  main.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{log("jump",{to:+b.dataset.jump});startTask(+b.dataset.jump);});
+}
+
+/* ================================================================
+   HELP (also the global "Is this normal?" dialog)
+   ================================================================ */
+const NKEYS=["32","Click","Count","Other"];
+function normalListHTML(withTitle){
+  return `${withTitle?`<h2 id="normalTitle" tabindex="-1">${t("nTitle")}</h2><p>${t("nIntro")}</p>`:""}
+   <div class="list">${NKEYS.map(k=>`<button class="btn secondary block" type="button" data-n="${k}">${t("n"+k)} <span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`;
+}
+function answerHTML(k,inDialog){
+  return `<h2 id="${inDialog?"normalTitle":"helpAns"}" tabindex="-1" style="font-size:var(--t2)">${t("n"+k)}</h2>
+   ${statusBox(k!=="Other"?"ok":"info",t("n"+k+"a"),k==="Other"?`<button class="btn small" type="button" data-man="trouble">${t("manTrouble")}</button>`:"","nMsg")}
+   <div class="navrow" style="position:static;border:none;padding-top:0">
+     <button class="btn secondary" type="button" data-back="1">${t("backList")}</button>
+     ${inDialog?`<button class="btn" type="button" data-close="1">${t("close")}</button>`:""}</div>`;
+}
+function renderNormalList(box){
+  box.innerHTML=normalListHTML(true)+`<button class="btn block" type="button" data-close="1">${t("close")}</button>`;
+  wireNormal(box,true);
+}
+function wireNormal(box,inDialog){
+  box.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const k=b.dataset.n;
+    if(inDialog){box.innerHTML=answerHTML(k,true);wireNormal(box,true);box.querySelector("h2").focus();}
+    else{const a=document.getElementById("helpAnswer");a.innerHTML=answerHTML(k,false);wireNormal(a,false);a.querySelector("h2").focus();}
+    announce(t("n"+k+"a")); log("normal-answer",{k});});
+  box.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{
+    if(inDialog){renderNormalList(box);box.querySelector("h2").focus();}
+    else{document.getElementById("helpAnswer").innerHTML="";main.querySelector("[data-n]").focus();}});
+  box.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>dlg.close());
+}
+function renderHelp(){
+  main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s2)">${t("helpTitle")}</h2><p class="muted">${t("helpIntro")}</p>
+   <h3 class="sectionhead">${t("nTitle")}</h3>
+   <div id="helpList">${normalListHTML(false)}</div>
+   <div id="helpAnswer"></div>
+   <h3 class="sectionhead">${t("manTitle")}</h3>
+   <a class="taskbtn" href="#/manual"><span class="taskico" aria-hidden="true" style="color:var(--indigo-dark)">${BOOK}</span><span><strong>${t("helpManual")}</strong>${t("helpManualSub")}</span><span class="chev" aria-hidden="true">›</span></a>
+   ${manRef("normal")}${manRef("trouble")}`;
+  wireNormal(document.getElementById("helpList"),false);
+}
+const dlg=document.getElementById("normalDlg"), dbody=document.getElementById("normalBody");
+let opener=null;
+function openNormal(){opener=document.activeElement;renderNormalList(dbody);showDlg(dlg);dbody.querySelector("h2").focus();log("normal-open");}
+dlg.addEventListener("close",()=>{if(opener&&document.contains(opener))opener.focus();});
+
+/* ================================================================
+   SAMPLE MANUAL (made up for the prototype; page numbers are fictional but consistent)
+   Each step links to one page  [HCI: help & documentation; recognition – page number + title shown]
+   ================================================================ */
+const MAN=[
+ {id:"safety",p:2,en:{t:"Safety first",b:["Do not let children play with or climb into the machine.","Do not open the lid while the drum is turning or the lid is locked.","Unplug the machine before cleaning it."]},
+                  ur:{t:"پہلے حفاظت",b:["بچوں کو مشین سے کھیلنے یا اس میں چڑھنے نہ دیں۔","ڈرم گھومتے وقت یا ڈھکن لاک ہونے پر ڈھکن نہ کھولیں۔","صفائی سے پہلے مشین کا پلگ نکالیں۔"]}},
+ {id:"parts",p:3,en:{t:"Part names",b:["<b>Lid</b>: opens upward. The detergent case is on the inside of the lid, on the left.","<b>Detergent case</b>: two compartments, <b>MAIN WASH</b> (left, square symbol ▢) and <b>SOFTENER</b> (right, flower symbol ✿).","<b>Drum</b>: where the laundry goes. A <b>maximum-level mark</b> is moulded on the inside wall.","<b>Control panel</b>: along the top edge, behind the lid (see p. 4)."],note:"The detergent case is not a drawer at the front."},
+                ur:{t:"پرزوں کے نام",b:["<b>ڈھکن</b>: اوپر کی طرف کھلتا ہے۔ ڈٹرجنٹ کیس ڈھکن کے اندر بائیں طرف ہے۔","<b>ڈٹرجنٹ کیس</b>: دو خانے، <b>MAIN WASH</b> (بائیں، چوکور نشان ▢) اور <b>SOFTENER</b> (دائیں، پھول کا نشان ✿)۔","<b>ڈرم</b>: جہاں کپڑے ڈالے جاتے ہیں۔ اندرونی دیوار پر <b>زیادہ سے زیادہ لیول کا نشان</b> بنا ہے۔","<b>کنٹرول پینل</b>: اوپر کے کنارے پر، ڈھکن کے پیچھے (صفحہ 4 دیکھیں)۔"],note:"ڈٹرجنٹ کیس سامنے والا دراز نہیں ہے۔"}},
+ {id:"panel",p:4,en:{t:"Operation panel",b:["<b>Power ⏻</b>: far left. Turns the machine on; the display lights up.","<b>Display</b>: shows the wash time in <b>minutes</b> for the program that is set, then counts down after Start.","<b>Program</b>: press to move through Normal, Speedy, Heavy/Bedding, Delicate, Soak. The chosen one lights up.","<b>Water level</b>: Auto (recommended) or 1–8.","<b>Start/Pause ▶‖</b>: far right."]},
+                ur:{t:"آپریشن پینل",b:["<b>پاور ⏻</b>: بالکل بائیں۔ مشین آن کرتا ہے؛ ڈسپلے روشن ہو جاتا ہے۔","<b>ڈسپلے</b>: لگے ہوئے پروگرام کا دھلائی کا وقت <b>منٹوں</b> میں دکھاتا ہے، اسٹارٹ کے بعد الٹا گنتا ہے۔","<b>پروگرام</b>: دبا کر Normal، Speedy، Heavy/Bedding، Delicate، Soak میں سے چنیں۔ چنا ہوا روشن ہوتا ہے۔","<b>پانی کا لیول</b>: Auto (تجویز کردہ) یا 1–8۔","<b>اسٹارٹ/پاز ▶‖</b>: بالکل دائیں۔"]}},
+ {id:"programs",p:5,en:{t:"Programs",table:[["Program","Use for","Max load"],["Normal","Everyday clothes","13.5 kg"],["Speedy","Lightly worn clothes","13.5 kg"],["Heavy/Bedding","Towels, jeans, bed sheets, blankets","13.5 kg"],["Delicate","Wool, silk, lace","5.0 kg"],["Soak","Heavily soiled items","13.5 kg"]],b:["To choose Heavy/Bedding, press Program until its light is on.","The display time changes when you change the program. This is normal."]},
+                   ur:{t:"پروگرام",table:[["پروگرام","کس کے لیے","زیادہ سے زیادہ لوڈ"],["Normal","روزمرہ کے کپڑے","13.5 کلو"],["Speedy","ہلکے استعمال شدہ کپڑے","13.5 کلو"],["Heavy/Bedding","تولیے، جینز، چادریں، کمبل","13.5 کلو"],["Delicate","اون، ریشم، لیس","5.0 کلو"],["Soak","بہت میلے کپڑے","13.5 کلو"]],b:["Heavy/Bedding چننے کے لیے پروگرام دبائیں جب تک اس کی لائٹ نہ جلے۔","پروگرام بدلنے پر ڈسپلے کا وقت بدل جاتا ہے۔ یہ نارمل ہے۔"]}},
+ {id:"detergent",p:6,en:{t:"Detergent and softener",b:["Pour detergent into <b>MAIN WASH</b> (left compartment) before you start.","Pour softener only into <b>SOFTENER</b> ✿. Never put detergent there.","Do not pour detergent directly onto the clothes."],table:[["Water level","Powder","Liquid"],["Auto / 7–8","1½ scoops (about 60 g)","60 ml"],["4–6","1 scoop (about 40 g)","40 ml"],["1–3","½ scoop (about 20 g)","20 ml"]],note:"If your detergent bottle gives a different amount, follow the bottle."},
+                    ur:{t:"ڈٹرجنٹ اور سافٹنر",b:["شروع کرنے سے پہلے ڈٹرجنٹ <b>MAIN WASH</b> (بائیں خانے) میں ڈالیں۔","سافٹنر صرف <b>SOFTENER</b> ✿ میں ڈالیں۔ وہاں ڈٹرجنٹ کبھی نہ ڈالیں۔","ڈٹرجنٹ براہ راست کپڑوں پر نہ ڈالیں۔"],table:[["پانی کا لیول","پاؤڈر","مائع"],["Auto / 7–8","ڈیڑھ اسکوپ (تقریباً 60 گرام)","60 ملی لیٹر"],["4–6","1 اسکوپ (تقریباً 40 گرام)","40 ملی لیٹر"],["1–3","آدھا اسکوپ (تقریباً 20 گرام)","20 ملی لیٹر"]],note:"اگر ڈٹرجنٹ کی بوتل پر مختلف مقدار لکھی ہے تو بوتل کی ہدایت پر عمل کریں۔"}},
+ {id:"loading",p:7,en:{t:"Loading the drum",b:["Maximum load: <b>13.5 kg</b> of dry laundry.","Keep the top of the load <b>below the maximum-level mark</b> inside the drum. You do not need to weigh the laundry.","Spread the laundry evenly around the centre post.","Close zips and empty pockets."]},
+                  ur:{t:"ڈرم بھرنا",b:["زیادہ سے زیادہ لوڈ: <b>13.5 کلو</b> خشک کپڑے۔","لوڈ کا اوپری حصہ ڈرم کے اندر <b>زیادہ سے زیادہ لیول کے نشان سے نیچے</b> رکھیں۔ وزن کرنے کی ضرورت نہیں۔","کپڑے درمیانی حصے کے گرد برابر پھیلائیں۔","زپ بند کریں اور جیبیں خالی کریں۔"]}},
+ {id:"start",p:9,en:{t:"Starting a wash",b:["1. Press <b>Power</b>. 2. Choose the program. 3. Leave water level on <b>Auto</b>. 4. Close the lid. 5. Press <b>Start/Pause</b>.","After a few seconds the <b>lid locks with a click</b>. This is normal.","The display counts down the time left in minutes.","If there is no click, check the lid is fully closed and press Start again."],note:"Do not try to open the lid while it is locked."},
+                ur:{t:"دھلائی شروع کرنا",b:["1. <b>پاور</b> دبائیں۔ 2. پروگرام چنیں۔ 3. پانی کا لیول <b>Auto</b> پر رہنے دیں۔ 4. ڈھکن بند کریں۔ 5. <b>اسٹارٹ/پاز</b> دبائیں۔","چند سیکنڈ بعد <b>ڈھکن کلک کے ساتھ لاک</b> ہو جاتا ہے۔ یہ نارمل ہے۔","ڈسپلے باقی وقت منٹوں میں الٹا گنتا ہے۔","اگر کلک نہ ہو تو چیک کریں کہ ڈھکن پوری طرح بند ہے اور اسٹارٹ دوبارہ دبائیں۔"],note:"لاک ہونے پر ڈھکن کھولنے کی کوشش نہ کریں۔"}},
+ {id:"normal",p:14,en:{t:"Sounds and displays that are normal",b:["<b>A click from the lid</b>: the lid is locking or unlocking.","<b>A number on the display</b>: wash time in minutes.","<b>The number goes down</b>: time left.","<b>Water running, then pauses</b>: the machine is filling and soaking."]},
+                 ur:{t:"نارمل آوازیں اور ڈسپلے",b:["<b>ڈھکن سے کلک</b>: ڈھکن لاک یا ان لاک ہو رہا ہے۔","<b>ڈسپلے پر نمبر</b>: دھلائی کا وقت منٹوں میں۔","<b>نمبر کم ہو رہا ہے</b>: باقی وقت۔","<b>پانی کی آواز، پھر وقفے</b>: مشین بھر رہی ہے اور بھگو رہی ہے۔"]}},
+ {id:"trouble",p:15,en:{t:"Troubleshooting",table:[["Problem","What to do"],["Display is blank","Press Power. Check the plug."],["No click after Start","Close the lid fully, press Start again."],["Display shows U11","Water is not draining. Check the drain hose is not bent."],["Display shows U12","The lid is open. Close it."],["Machine shakes a lot","Spread the laundry evenly; check the machine is level."]]},
+                  ur:{t:"ٹربل شوٹنگ",table:[["مسئلہ","کیا کریں"],["ڈسپلے خالی ہے","پاور دبائیں۔ پلگ چیک کریں۔"],["اسٹارٹ کے بعد کلک نہیں","ڈھکن پوری طرح بند کریں، اسٹارٹ دوبارہ دبائیں۔"],["ڈسپلے پر U11","پانی نہیں نکل رہا۔ دیکھیں کہ ڈرین پائپ مڑا ہوا نہ ہو۔"],["ڈسپلے پر U12","ڈھکن کھلا ہے۔ بند کریں۔"],["مشین بہت ہلتی ہے","کپڑے برابر پھیلائیں؛ دیکھیں مشین سیدھی کھڑی ہے۔"]]}}
+];
+const STEP_MAN={1:"parts",2:"detergent",3:"loading",4:"panel",5:"programs",6:"start"};
+const manById=id=>MAN.find(m=>m.id===id);
+const mt=m=>m[lang]||m.en;
+const BOOK=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5zM20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function manRef(id){const m=manById(id),c=mt(m);
+  return `<button type="button" class="manref" data-man="${id}" aria-label="${esc(t("manRefAria",m.p,c.t))}">${BOOK}<span class="grow">${t("manRefLbl")} · ${c.t}</span><span class="pg">${t("manPage",m.p)}</span><span class="chev" aria-hidden="true">›</span></button>`;}
+function manPageHTML(m,headId){const c=mt(m);
+  const list=c.b?`<ul>${c.b.map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+  const table=c.table?`<table><thead><tr>${c.table[0].map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${c.table.slice(1).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table>`:"";
+  return `<article class="mpage"><div class="runhead"><span>NA-F135A1</span><span>${t("manPageOf",m.p)}</span></div>
+   <h3 ${headId?`id="${headId}" tabindex="-1"`:""}>${c.t}</h3>
+   ${c.table&&m.id!=="detergent"?table+list:list+table}
+   ${c.note?`<p class="mnote"><span aria-hidden="true">⚠ </span>${c.note}</p>`:""}</article>`;}
+/* In a step the manual opens as a sheet, so the step, camera and answers stay put  [HCI: user control; keep context] */
+const manDlg=document.getElementById("manDlg"), manBody=document.getElementById("manBody");
+let manOpener=null;
+function openManSheet(id){const m=manById(id);manOpener=document.activeElement;
+  manBody.innerHTML=`<p class="small muted" style="margin-bottom:4px">${t("manTitle")} · ${t("manSub")}</p>
+   ${manPageHTML(m,"manDlgTitle")}
+   <p class="sample">${t("manSample")}</p>
+   <div class="navrow" style="position:static;border:none;padding-top:0">
+     <button class="btn secondary" type="button" id="manFull">${t("manOpenFull")}</button>
+     <button class="btn" type="button" id="manClose">${t("manGotIt")}</button></div>`;
+  manBody.querySelector("#manClose").onclick=()=>manDlg.close();
+  manBody.querySelector("#manFull").onclick=()=>{const r=S.screen==="step"?"task/"+S.step:null;manDlg.close();go("manual/"+id);S.manReturn=r;render();};
+  showDlg(manDlg); manBody.querySelector("h3").focus(); log("manual-sheet",{id});}
+manDlg.addEventListener("close",()=>{if(manOpener&&document.contains(manOpener))manOpener.focus();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-man]");if(!b)return;e.preventDefault();
+  const id=b.dataset.man;
+  if(S.screen==="step"&&!b.closest("#normalDlg"))return openManSheet(id);
+  if(dlg.open)dlg.close();
+  const r=S.screen==="step"?"task/"+S.step:(S.screen==="manual"?S.manReturn:null);
+  go("manual/"+id); S.manReturn=r; render();});
+function renderManual(){
+  const m=S.manId&&manById(S.manId);
+  const back=S.manReturn?`<div class="navcol"><button class="btn big block" type="button" id="manBack"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span> ${t("manBackStep",S.manReturn.split("/")[1])}</button></div>`:"";
+  if(!m){
+    main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:4px">${t("manTitle")}</h2><p class="muted">${t("manSub")}</p>
+     <p class="sample">${t("manSample")}</p>
+     <h3 class="sectionhead">${t("manContents")}</h3>
+     <ul class="toc">${MAN.map(x=>`<li><a href="#/manual/${x.id}"><span class="pg">${t("manPage",x.p)}</span><span><strong>${mt(x).t}</strong></span><span class="chev" aria-hidden="true">›</span></a></li>`).join("")}</ul>${back}`;
+  }else{
+    const i=MAN.indexOf(m), prev=MAN[i-1], next=MAN[i+1];
+    main.innerHTML=`<a class="linkbtn" href="#/manual" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("manContents")}</a>
+     <h2 id="screenTitle" tabindex="-1" class="visually-hidden">${t("manTitle")}: ${mt(m).t}</h2>
+     ${manPageHTML(m)}
+     <nav class="pager" aria-label="${t("manTitle")}">
+       ${prev?`<a class="btn secondary small" href="#/manual/${prev.id}">${t("prevPage")}</a>`:"<span></span>"}
+       ${next?`<a class="btn secondary small" href="#/manual/${next.id}">${t("nextPage")}</a>`:"<span></span>"}</nav>
+     <p class="sample">${t("manSample")}</p>${back}`;
+  }
+  const mb=document.getElementById("manBack"); if(mb)mb.onclick=()=>{const r=S.manReturn;S.manReturn=null;go(r);};
+}
+
+/* ================================================================
+   ACCOUNT
+   ================================================================ */
+function seg(name,legend,opts,cur){
+  return `<fieldset class="seg"><legend>${legend}</legend><div class="opts">${opts.map(([v,l,lg])=>
+    `<label ${lg?`lang="${lg}"`:""}><input type="radio" name="${name}" value="${v}" ${cur===v?"checked":""}>${l}</label>`).join("")}</div></fieldset>`;
+}
+function renderAccount(){
+  const u=S.user, n=(u.history||[]).length;
+  const top=u.guest
+   ?`<div class="softcard"><h3 style="margin-bottom:var(--s1)">${t("guestAccT")}</h3><p>${t("guestAccP")}</p><button class="btn block" type="button" id="gCreate">${t("createAcc")}</button></div>`
+   :`<div class="rows"><div class="row"><span class="avatar" aria-hidden="true">${esc((u.name||"?").trim()[0]||"?").toUpperCase()}</span>
+      <span class="grow"><strong>${esc(u.name)}</strong><span dir="ltr">${esc(u.email)}</span></span>
+      <a class="btn small secondary" href="#/edit" aria-label="${t("edit")} ${t("profile")}">${t("edit")}</a></div></div>`;
+  main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s3)">${t("accTitle")}</h2>
+   ${top}
+   <h3 class="sectionhead">${t("myMachine")}</h3>
+   <div class="rows"><div class="row">${MINI("#3F3D8A")}<span class="grow"><strong>${u.machine?t("mPan"):t("noMachine")}</strong><span>${u.machine?t("mPanSub"):""}</span></span>
+     <a class="btn small secondary" href="#/machine" aria-label="${t("change")} ${t("myMachine")}">${t("change")}</a></div></div>
+   <h3 class="sectionhead">${t("prefs")}</h3>
+   ${seg("pLang",t("language"),[["en","English","en"],["ur","اردو","ur"]],lang)}
+   ${seg("pSize",t("textSize"),[["std",t("tsStd")],["large",t("tsLarge")],["xl",t("tsXL")]],u.prefs.size)}
+   ${seg("pStart",t("startWith"),[["cam",t("swCam")],["draw",t("swDraw")]],u.prefs.start)}
+   <h3 class="sectionhead">${t("activity")}</h3>
+   <div class="rows"><div class="row"><span class="grow"><strong>${t("washes",n)}</strong></span>
+     ${n?`<button class="btn small secondary" type="button" id="clearH">${t("clearHist")}</button>`:""}</div></div>
+   <button class="btn secondary block" type="button" id="soBtn">${u.guest?t("leaveGuest"):t("signOut")}</button>
+   ${u.guest?"":`<div class="dangerzone"><button class="linkbtn danger" type="button" id="delBtn">${t("delAcc")}</button></div>`}`;
+  const g=document.getElementById("gCreate"); if(g)g.onclick=()=>{S.user=null;go("signup");};
+  main.querySelectorAll("input[name=pLang]").forEach(r=>r.onchange=()=>{if(r.value!==lang){toggleLang();focusEl(`input[name=pLang][value=${lang}]`);}});
+  main.querySelectorAll("input[name=pSize]").forEach(r=>r.onchange=()=>{u.prefs.size=r.value;saveUser();render();focusEl(`input[name=pSize][value=${r.value}]`);announce(t("saved"));});
+  main.querySelectorAll("input[name=pStart]").forEach(r=>r.onchange=()=>{u.prefs.start=r.value;saveUser();announce(t("saved"));toast(t("saved"));});
+  const ch=document.getElementById("clearH");
+  if(ch)ch.onclick=()=>{const old=u.history;u.history=[];saveUser();render();focusEl("#soBtn");
+    toast(t("histCleared"),t("undo"),()=>{u.history=old;saveUser();if(S.screen==="account")render();announce(t("restored"));});};
+  document.getElementById("soBtn").onclick=()=>signOut(t("signedOut"));
+  const db=document.getElementById("delBtn");
+  if(db)db.onclick=()=>confirmBox(t("delT"),t("delP"),t("delYes"),true,()=>{const U=users();delete U[u.email];store.set("konnect_users",U);
+    if(store.get("konnect_lastEmail","")===u.email)store.del("konnect_lastEmail");log("delete-account");signOut(t("deleted"));});
+}
+function signOut(msg){stopCam();S.user=null;store.del("konnect_session");Object.assign(S,freshAnswers());S.off={};S.taskReady=false;log("signout");go("landing");toast(msg);}
+function renderEdit(){
+  const u=S.user;
+  if(u.guest)return go("account",true);
+  main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s3)">${t("editTitle")}</h2>
+   <form id="edForm" novalidate>
+    ${field("ed-name",t("fName"),"text",{ac:"name",value:u.name})}
+    ${field("ed-email",t("fEmail"),"email",{ro:true,value:u.email,ltr:true,hint:t("emailFixed"),req:false})}
+    <div class="navrow"><a class="btn secondary" href="#/account">${t("cancel")}</a><button class="btn primary" type="submit">${t("save")}</button></div>
+   </form>`;
+  const rules={"ed-name":V.name}; wireForm(rules);
+  document.getElementById("edForm").onsubmit=e=>{e.preventDefault();if(!validateAll(rules))return;
+    u.name=document.getElementById("ed-name").value.trim();saveUser();toast(t("saved"));go("account");};
+}
+
+/* ================================================================
+   TASK FLOW (camera guide, kept from D6 with navigation upgrades)
+   ================================================================ */
+const G={
   tray:{x:8,y:20,w:42,h:17}, main:{x:8,y:20,w:21,h:17}, soft:{x:30,y:20,w:20,h:17},
   drum:{x:14,y:42,w:72,h:54}, line:{x:16,y:55,w:68},
   power:{x:3,y:4,w:14,h:10}, display:{x:31,y:4,w:20,h:10},
   program:{x:52,y:4,w:15,h:10}, water:{x:68,y:4,w:15,h:10}, start:{x:83,y:4,w:15,h:10},
   panel:{x:2,y:2,w:96,h:14}
 };
-const box=(g)=>`left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%`;
-
-/* Tap-to-place: on the live camera the user marks the real part once; the other overlay items of that
-   group move with it. In drawing mode offsets are 0. */
-const ANCH={tray:"tray",main:"tray",soft:"tray",drum:"drum",line:"drum",power:"power",display:"display",
-            panel:"panel",program:"panel",water:"panel",start:"start"};
+const box=g=>`left:${g.x}%;top:${g.y}%;width:${g.w}%;height:${g.h}%`;
+const ANCH={tray:"tray",main:"tray",soft:"tray",drum:"drum",line:"drum",power:"power",display:"display",panel:"panel",program:"panel",water:"panel",start:"start"};
 const STEP_ANCH={1:"tray",2:"tray",3:"drum",4:"power",5:"panel",6:"start"};
 const ctr=a=>({x:G[a].x+G[a].w/2,y:G[a].y+(G[a].h||0)/2});
 const clampD=(a,dx,dy)=>{const g=G[a];return{dx:Math.max(-g.x,Math.min(100-g.x-g.w,dx)),dy:Math.max(-g.y,Math.min(100-g.y-g.h,dy))};};
@@ -369,18 +1217,9 @@ function offFor(a){
   return S.off[a]||{dx:0,dy:0};
 }
 function Gs(k){const g=G[k],o=offFor(ANCH[k]);return{...g,x:g.x+o.dx,y:g.y+o.dy};}
-
-/* Mock backend (static, runs in the page): event log in localStorage + simulated recognition service.
-   The log holds UI events only (no camera images, no names). */
-/* [C17] the event log is kept only in facilitator mode, so an ordinary user's phone stores nothing (impact analysis RD-03) */
-const FAC=new URLSearchParams(location.search).has("facilitator");
-function log(ev,d={}){if(!FAC)return;try{const L=JSON.parse(localStorage.getItem("konnect_log")||"[]");
-  L.push({t:new Date().toISOString(),ev,step:S.step,lang,cam:S.camera,...d});
-  localStorage.setItem("konnect_log",JSON.stringify(L.slice(-300)));}catch(e){}}
 function mockRecognise(){return new Promise(res=>setTimeout(()=>{const ok=!S.forceMiss;S.forceMiss=false;res({ok});},700));}
 
-/* Grayscale stand-in drawing of the NA-F135A1 seen from above, lid up (labelled, not a photo or the real panel layout) */
-const MACHINE_SVG = `<svg class="machine" viewBox="0 0 300 400" preserveAspectRatio="none" role="img" aria-label="Drawing of the washing machine seen from above, lid open: control panel at the top with Power, display, program, water level and Start; detergent tray inside the lid on the left; drum below.">
+const MACHINE_SVG=`<svg class="machine" viewBox="0 0 300 400" preserveAspectRatio="none" role="img" aria-label="Drawing of the washing machine seen from above, lid open: control panel at the top with Power, display, program, water level and Start; detergent tray inside the lid on the left; drum below.">
  <rect width="300" height="400" fill="#9AA3AD"/>
  <rect x="6" y="8" width="288" height="56" rx="6" fill="#E9ECEF" stroke="#3B4148" stroke-width="2"/>
  <rect x="12" y="20" width="36" height="28" rx="5" fill="#fff" stroke="#3B4148"/><text aria-hidden="true" x="30" y="38" font-size="11" text-anchor="middle" fill="#222">⏻</text>
@@ -398,184 +1237,149 @@ const MACHINE_SVG = `<svg class="machine" viewBox="0 0 300 400" preserveAspectRa
  <ellipse cx="150" cy="276" rx="22" ry="22" fill="#8C949C" stroke="#3B4148"/>
 </svg>`;
 
-/* ================= STATE ================= */
-function freshAnswers(){return{pick:null,poured:false,load:null,powered:false,c1:false,c2:false,started:"no"};}
-const S = {screen:"home", step:0, camera:"unknown", stream:null, forceDraw:false,
-           recog:"idle", timer:null, off:{}, cursor:null, forceMiss:false, camNoteStep:null, ...freshAnswers()};
-const STEPS=6;
-const main=document.getElementById("main");
-const live=document.getElementById("live");
-const announce=(m)=>{live.textContent="";setTimeout(()=>live.textContent=m,50);};
+/* ---------- task lifecycle ---------- */
+const answers=()=>({pick:S.pick,poured:S.poured,load:S.load,powered:S.powered,c1:S.c1,c2:S.c2,started:S.started});
+function saveProgress(){if(!S.user)return;const prev=S.user.progress;
+  S.user.progress={step:S.step,max:Math.max(prev?.max||0,S.step),answers:answers()};saveUser();}
+function initTask(){S.forceDraw=S.user.prefs.start==="draw";S.camNoteStep=null;S.taskReady=true;}
+function startTask(n){Object.assign(S,freshAnswers());S.off={};S.user.progress={step:n,max:n,answers:answers()};saveUser();initTask();log("task-start",{from:n});go("task/"+n);}
+function continueTask(){const p=S.user.progress;Object.assign(S,freshAnswers(),p.answers||{});initTask();log("task-continue",{at:p.step});go("task/"+p.step);}
+function leaveTask(){clearTimeout(S.timer);stopCam();S.camera="unknown";S.recog="idle";}
+function finishTask(){S.user.history=[...(S.user.history||[]),{task:"first",at:new Date().toISOString(),machine:S.user.machine}].slice(-20);
+  S.user.progress=null;saveUser();S.taskReady=false;log("done");go("done");announce(t("doneT"));}
 
-/* ================= CAMERA (genuinely built) ================= */
 async function ensureCamera(){
   if(S.forceDraw){S.camera="draw";return;}
   if(S.stream){S.camera="live";return;}
   if(!navigator.mediaDevices?.getUserMedia){S.camera="off";return;}
   S.camera="loading"; render();
-  try{
-    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
-    S.camera="live";
-  }catch(e){S.camera="off";}
+  try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});S.camera="live";}
+  catch(e){S.camera="off";}
+  if(S.screen!=="step"){stopCam();return;}
   render();
 }
+function stopCam(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null;}}
+async function goStep(n){
+  clearTimeout(S.timer);
+  if(!S.taskReady){ /* arrived by URL / reload: restore saved answers */
+    const p=S.user.progress; Object.assign(S,freshAnswers(),p?.answers||{});
+    if(!p)S.user.progress={step:n,max:n,answers:answers()};
+    initTask();
+  }
+  S.screen="step"; S.step=n; S.recog="idle";
+  await ensureCamera();
+  if(S.screen!=="step"||S.step!==n)return;
+  log("step",{n});
+  if(S.camera==="live"&&S.off[STEP_ANCH[n]]){S.recog="found";render();}
+  else startRecog();
+  scrollTop(); focusEl("#screenTitle");
+}
 function stageHTML(overlay){
-  const isLive=S.camera==="live";
-  const bg = isLive ? `<video id="vid" autoplay playsinline muted aria-hidden="true"></video>` : MACHINE_SVG;
-  const placing=isLive&&S.recog==="searching";
-  /* [C01] the keyboard sentence is only in the camera view's accessible name, not shown to touch users (D5-28) */
+  const isLive=S.camera==="live", placing=isLive&&S.recog==="searching";
+  const bg=isLive?`<video id="vid" autoplay playsinline muted aria-hidden="true"></video>`:MACHINE_SVG;
   return `<div class="stage${placing?" placing":""}" role="group" ${placing?'tabindex="0"':""} aria-label="${placing?t("place",partName())+" "+t("placeKb"):isLive?t("modeCam"):t("modeDraw")}">
     ${bg}<span class="mode" aria-hidden="true">${isLive?"● "+t("modeCam"):t("modeDraw")}</span>${overlay||""}</div>`;
 }
-function attachVideo(){const v=document.getElementById("vid");if(v&&S.stream){v.srcObject=S.stream;}}
+function attachVideo(){const v=document.getElementById("vid");if(v&&S.stream)v.srcObject=S.stream;}
 
-/* ================= RECOGNITION (Wizard-of-Oz) ================= */
+/* ---------- recognition (Wizard-of-Oz) ---------- */
 function startRecog(){
   clearTimeout(S.timer); S.recog="searching";
   const isLive=S.camera==="live", a=STEP_ANCH[S.step];
   if(isLive){const c=ctr(a),o=S.off[a];S.cursor=o?{x:c.x+o.dx,y:c.y+o.dy}:c;}
-  render();
-  announce(isLive?t("place",partName()):t("looking",partName()));
-  /* Drawing mode: positions are exact, so recognition is simulated by a timer. Live mode: the user places the marker. */
-  if(!isLive && document.getElementById("wizAuto").checked){S.timer=setTimeout(()=>setRecog("found"),2000);}
+  render(); announce(isLive?t("place",partName()):t("looking",partName()));
+  if(!isLive&&document.getElementById("wizAuto").checked)S.timer=setTimeout(()=>setRecog("found"),2000);
 }
 function placeAt(pt){
   if(S.screen!=="step"||S.recog!=="searching"||S.camera!=="live")return;
   const a=STEP_ANCH[S.step],c=ctr(a);
   S.off[a]=clampD(a,pt.x-c.x,pt.y-c.y);
-  S.recog="checking"; log("place",{anchor:a}); render(); focusEl("#statusMsg");
-  announce(t("checking",partName()));
+  S.recog="checking"; log("place",{anchor:a}); render(); focusEl("#statusMsg"); announce(t("checking",partName()));
   mockRecognise().then(r=>{if(S.recog==="checking")setRecog(r.ok?"found":"miss");});
 }
 function moveCursorRing(){
   const a=STEP_ANCH[S.step],c=ctr(a),o=clampD(a,S.cursor.x-c.x,S.cursor.y-c.y);
   S.cursor={x:c.x+o.dx,y:c.y+o.dy};
-  const r=main.querySelector(".stage .ring.searching"), tg=document.getElementById("tapTag");
+  const r=main.querySelector(".stage .ring.searching"),tg=document.getElementById("tapTag");
   if(r){r.style.left=(G[a].x+o.dx)+"%";r.style.top=(G[a].y+o.dy)+"%";}
   if(tg){tg.style.left=(G[a].x+o.dx)+"%";tg.style.top=`calc(${G[a].y+o.dy+G[a].h}% + 4px)`;}
 }
 function setRecog(v){
-  clearTimeout(S.timer);
-  if(S.screen!=="step")return;
-  if(S.camera==="live"&&S.recog==="searching"&&v==="found"&&S.cursor){
-    const a=STEP_ANCH[S.step],c=ctr(a);S.off[a]=clampD(a,S.cursor.x-c.x,S.cursor.y-c.y);}
+  clearTimeout(S.timer); if(S.screen!=="step")return;
+  if(S.camera==="live"&&S.recog==="searching"&&v==="found"&&S.cursor){const a=STEP_ANCH[S.step],c=ctr(a);S.off[a]=clampD(a,S.cursor.x-c.x,S.cursor.y-c.y);}
   S.recog=v; log("recog",{result:v}); render();
   announce(v==="found"?foundMsg():t("notFound",partName()));
   if(v==="miss")focusEl("#statusMsg");
 }
-function partName(){return t("s"+S.step+"p");}
+const partName=()=>t("s"+S.step+"p");
 const foundMsg=()=>S.camera==="live"?t("placed",partName()):t("found",partName());
 
-/* ================= RENDER ================= */
+/* ---------- step render helpers ---------- */
 function statusBox(kind,text,actions="",id="statusMsg"){
   const ico={ok:"✓",err:"!",info:"i",loading:""}[kind];
   return `<div class="status ${kind}" id="${id}" tabindex="-1" ${kind==="err"?'role="alert"':''}>
     <span class="ico" aria-hidden="true">${ico}</span><div><p>${text}</p>${actions?`<div class="actions">${actions}</div>`:""}</div></div>`;
 }
-function progress(){
-  const C=2*Math.PI*26, d=C*(S.step/STEPS);
-  return `<svg class="ringprog" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-    <circle cx="32" cy="32" r="26" fill="#fff" stroke="#F9B1B6" stroke-width="7"/>
-    <circle cx="32" cy="32" r="26" fill="none" stroke="#3F3D8A" stroke-width="7" stroke-linecap="round" stroke-dasharray="${d} ${C}" transform="rotate(-90 32 32)"/>
-    <text x="32" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#2E2C6B" font-family="system-ui,sans-serif">${S.step}/${STEPS}</text></svg>`;
-}
-function render(){
-  document.documentElement.lang=lang; document.documentElement.dir=lang==="ur"?"rtl":"ltr";
-  document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
-  /* [C15] no aria-label: the accessible name is the visible text, marked with its own language (D5-37) */
-  const lb=document.getElementById("langBtn");
-  lb.textContent=lang==="en"?"اردو":"English"; lb.lang=lang==="en"?"ur":"en";
-  if(S.screen==="home")return renderHome();
-  if(S.screen==="done")return renderDone();
-  renderStep();
-}
-const TASK_ICON=`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg>`;
-function renderHome(){
-  /* [C06] "Go to a step" list under First wash (D5B rec. R5; D5-03) */
-  const jump=[1,2,3,4,5,6].map(n=>`<li><button class="btn secondary" type="button" data-jump="${n}">${t("jumpGo",n)}${t("s"+n+"t")}</button></li>`).join("");
-  main.innerHTML=`<div class="homecard"><span class="homeicon" aria-hidden="true">${TASK_ICON}</span>
-   <div><h2 id="screenTitle" tabindex="-1">${t("homeTitle")}</h2></div></div>
-   <p>${t("homeIntro")}</p>
-   <button class="taskbtn" type="button" id="goFirst"><span class="taskico" aria-hidden="true">${TASK_ICON}</span><span><strong>${t("taskFirst")}</strong>${t("taskFirstSub")}</span><span class="go" aria-hidden="true">›</span></button>
-   <h3 class="jumphead" id="jumpHead">${t("jumpTitle")}</h3>
-   <ul class="jump" aria-labelledby="jumpHead">${jump}</ul>
-   <button class="taskbtn" type="button" disabled><span class="taskico" aria-hidden="true"></span><span><strong>${t("taskOther")}</strong>${t("taskOtherSub")}</span></button>
-   <p style="color:var(--muted);font-size:16px;margin-top:var(--s3)">${t("modelCheck")}</p>`;
-  document.getElementById("goFirst").onclick=()=>startTask(1);
-  main.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{log("jump",{to:+b.dataset.jump});startTask(+b.dataset.jump);});
-}
-function navRow(canNext,last){
-  return `<div class="navrow">
-    <button class="btn secondary" type="button" id="backBtn">${t("back")}</button>
-    <button class="btn" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true"'}>${last?t("finish"):t("next")}</button></div>`;
+/* Stepper: 6 buttons in 3 phase chunks. Done/visited = tappable, current = filled, not reached = disabled.  */
+function stepper(){
+  const max=S.user.progress?.max||S.step;
+  const cell=i=>{const st=i===S.step?"cur":i<S.step?"done":i<=max?"seen":"up";
+    const lbl=`${t("stepOf",i,STEPS)}: ${t("s"+i+"t")}${st==="done"?" ("+t("doneWord")+")":st==="up"?" ("+t("notYet")+")":""}`;
+    return `<li><button type="button" class="sp ${st==="seen"?"":st}" data-goto="${i}" aria-label="${esc(lbl)}" ${st==="cur"?'aria-current="step"':""} ${st==="up"?"disabled":""}>
+      <span aria-hidden="true">${st==="done"?"✓":i}</span></button></li>`;};
+  const ph=PHASE[S.step];
+  return `<nav aria-label="${t("stepsNav")}"><ol class="stepper">${cell(1)}${cell(2)}${cell(3)}<li class="gap" aria-hidden="true"></li>${cell(4)}${cell(5)}<li class="gap" aria-hidden="true"></li>${cell(6)}</ol></nav>
+    <div class="phases" aria-hidden="true"><span class="${ph==="phPrep"?"on":""}">${t("phPrep")}</span><span class="${ph==="phSet"?"on":""}">${t("phSet")}</span><span class="${ph==="phStart"?"on":""}">${t("phStart")}</span></div>`;
 }
 function camStatus(){
   if(S.camera==="loading")return statusBox("loading",t("camLoading"),"","camMsg");
-  /* [C12] the full camera-blocked box shows once; later steps get one short line (D5-06). Own id (D5-38). */
   if(S.camera==="off"){
     if(S.camNoteStep===null)S.camNoteStep=S.step;
     if(S.camNoteStep===S.step)return statusBox("err",t("camOff"),`<button class="btn small" type="button" data-act="draw">${t("useDrawing")}</button>`,"camMsg");
-    return `<p id="camMsg" style="color:var(--muted);font-size:16px">${t("camOffShort")}</p>`;
+    return `<p id="camMsg" class="small muted">${t("camOffShort")}</p>`;
   }
   return "";
 }
 function recogStatus(){
-  if(S.recog==="searching"&&S.camera==="live")return statusBox("info",t("place",partName()),
-     `<button class="btn small" type="button" data-act="placehere">${t("placeHere")}</button>`);
+  if(S.recog==="searching"&&S.camera==="live")return statusBox("info",t("place",partName()),`<button class="btn small" type="button" data-act="placehere">${t("placeHere")}</button>`);
   if(S.recog==="searching")return statusBox("loading",t("looking",partName()));
   if(S.recog==="checking")return statusBox("loading",t("checking",partName()));
-  /* [C16] one "Show a drawing instead" only (D5-32): the error box keeps it, the button below the view is hidden on this state */
   if(S.recog==="miss")return statusBox("err",t("notFound",partName()),
-     `<button class="btn small" type="button" data-act="retry">${t("tryAgain")}</button>
-      <button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`);
+     `<button class="btn small" type="button" data-act="retry">${t("tryAgain")}</button><button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`);
   return "";
 }
 function ring(g,cls,label,extra=""){
   return `<div class="ring ${cls}" style="${box(g)}" ${extra}></div>`+(label?`<span class="tag ${cls==="bad"?"bad":"normal"}" style="left:${g.x}%;top:calc(${g.y+g.h}% + 4px)">${label}</span>`:"");
 }
-/* [C01] while the marker is dashed on the live camera, a "Tap here" label sits on the camera view (D5B rec. R1) */
 function tapRing(k){const g=Gs(k);return `<div class="ring searching" style="${box(g)}"></div><span class="tag tap" id="tapTag" aria-hidden="true" style="left:${g.x}%;top:calc(${g.y+g.h}% + 4px)">${t("tapHere")}</span>`;}
-/* [C10] the greyed Next says exactly what is missing on this step (D5-08) */
-function needMsg(){
-  const n=S.step;
-  if(S.recog!=="found")return t("needMark",partName());
-  return {1:"",2:t("need2"),3:t("need3"),4:t("need4"),5:t("s5hint"),6:t("need6")}[n];
-}
+function needMsg(){if(S.recog!=="found")return t("needMark",partName());return {1:"",2:t("need2"),3:t("need3"),4:t("need4"),5:t("s5hint"),6:t("need6")}[S.step];}
+
 function renderStep(){
-  const n=S.step, found=S.recog==="found", isLive=S.camera==="live";
-  const placing=isLive&&S.recog==="searching";
-  const rc = S.recog==="searching"?"searching":found?"found":S.recog==="miss"?"bad":"searching";
-  let overlay="", body="", canNext=false, caution="";
-  const anchorKey=STEP_ANCH[n];
-  const cam=camStatus();
-  const rs=recogStatus();
-  if(placing)overlay=tapRing(anchorKey==="panel"?"panel":anchorKey);
-  if(n===1){
-    if(!placing)overlay=ring(Gs("tray"),rc,found?t("s1tag"):"");
-    body=found?statusBox("ok",foundMsg()):"";
-    caution=t("s1c"); canNext=found;
-  }
+  const n=S.step, found=S.recog==="found", isLive=S.camera==="live", placing=isLive&&S.recog==="searching";
+  const rc=S.recog==="searching"?"searching":found?"found":S.recog==="miss"?"bad":"searching";
+  let overlay="",body="",canNext=false,caution="";
+  const cam=camStatus(), rs=recogStatus();
+  if(placing)overlay=tapRing(STEP_ANCH[n]);
+  if(n===1){ if(!placing)overlay=ring(Gs("tray"),rc,found?t("s1tag"):""); body=found?statusBox("ok",foundMsg()):""; caution=t("s1c"); canNext=found; }
   if(n===2){
     if(found){
       const mc=S.pick==="main"?"found":S.pick==="soft"?"":"pick", sc=S.pick==="soft"?"bad":"pick";
       overlay=`<button class="ring ${mc} pick" style="${box(Gs("main"))}" data-pick="main" aria-hidden="true" tabindex="-1"></button>
-               <button class="ring ${sc} pick" style="${box(Gs("soft"))}" data-pick="soft" aria-hidden="true" tabindex="-1"></button>
-               <span class="tag normal" style="left:${Gs("main").x}%;top:${Gs("main").y+Gs("main").h+1}%">${t("main")}</span>
-               <span class="tag ${S.pick==="soft"?"bad":"normal"}" style="left:${Gs("soft").x+2}%;top:${Gs("soft").y+Gs("soft").h+8}%">${t("soft")}</span>`;
+        <button class="ring ${sc} pick" style="${box(Gs("soft"))}" data-pick="soft" aria-hidden="true" tabindex="-1"></button>
+        <span class="tag normal" style="left:${Gs("main").x}%;top:${Gs("main").y+Gs("main").h+1}%">${t("main")}</span>
+        <span class="tag ${S.pick==="soft"?"bad":"normal"}" style="left:${Gs("soft").x+2}%;top:${Gs("soft").y+Gs("soft").h+8}%">${t("soft")}</span>`;
       body=`<div class="choice" role="group" aria-label="${t("s2t")}">
         <button class="btn ${S.pick==="main"?"":"secondary"}" type="button" data-pick="main" aria-pressed="${S.pick==="main"}">${t("main")}</button>
         <button class="btn ${S.pick==="soft"?"wrong":"secondary"}" type="button" data-pick="soft" aria-pressed="${S.pick==="soft"}">${t("soft")} ✿</button></div>`;
-      /* [C03] choosing MAIN WASH is not the same as pouring: an explicit "I've poured it" unlocks Next (D5B rec. R2; D5-05) */
       if(S.pick==="main"&&!S.poured)body+=statusBox("info",t("s2ok"),`<button class="btn small" type="button" data-act="poured">${t("poured")}</button>`);
       if(S.pick==="main"&&S.poured)body+=statusBox("ok",t("s2done"));
       if(S.pick==="soft")body+=statusBox("err",t("s2err"));
-    }else if(!placing){overlay=ring(Gs("tray"),rc,"");}
+    }else if(!placing)overlay=ring(Gs("tray"),rc,"");
     caution=t("s2c"); canNext=S.pick==="main"&&S.poured;
   }
   if(n===3){
     if(!placing)overlay=ring(Gs("drum"),rc,"")+(found?`<div class="fullline" style="left:${Gs("line").x}%;top:${Gs("line").y}%;width:${Gs("line").w}%"></div>
       <span class="tag normal" style="left:${Gs("line").x}%;top:calc(${Gs("line").y}% - 34px)">${t("s3tag")}</span>`:"");
-    /* [C05] the question refers to the mark inside the real drum, not to the line on screen (D5B rec. R4; D5-09) */
     if(found){
       body=`<h3 style="margin-bottom:8px">${t("s3q")}</h3><div class="choice">
         <button class="btn ${S.load==="below"?"":"secondary"}" type="button" data-load="below" aria-pressed="${S.load==="below"}">${t("below")}</button>
@@ -586,8 +1390,6 @@ function renderStep(){
     caution=t("s3c"); canNext=found&&S.load==="below";
   }
   if(n===4){
-    /* [C02] Power is marked and named before the user is asked to press it (D5B rec. R2; D5-04)
-       [C04] the display number is explained without a hard-coded "32" (D5B rec. R3; D5-07) */
     if(!placing)overlay=ring(Gs("power"),rc,found?t("s4tag"):"")+(S.powered&&!isLive?ring(G.display,"found",t("s4dispTag")):"");
     if(found&&!S.powered)body=statusBox("ok",foundMsg(),`<button class="btn small" type="button" data-act="powered">${t("pressedPower")}</button>`);
     if(found&&S.powered)body=statusBox("ok",t("s4ok"));
@@ -600,18 +1402,13 @@ function renderStep(){
          <span class="tag normal" style="left:52%;top:${Gs("program").y+Gs("program").h+11}%">${t("s5tagB")}</span>`;
       body=`<label class="check"><input type="checkbox" id="c1" ${S.c1?"checked":""}> ${t("s5c1")}</label>
             <label class="check"><input type="checkbox" id="c2" ${S.c2?"checked":""}> ${t("s5c2")}</label>
-            ${S.c1&&S.c2?statusBox("ok",t("s5ok")):`<p id="hint" style="color:var(--muted)">${t("s5hint")}</p>`}`;
-    }else if(!placing){overlay=ring(Gs("panel"),rc,"");}
+            ${S.c1&&S.c2?statusBox("ok",t("s5ok")):`<p id="hint" class="muted">${t("s5hint")}</p>`}`;
+    }else if(!placing)overlay=ring(Gs("panel"),rc,"");
     canNext=found&&S.c1&&S.c2;
   }
   if(n===6){
     caution=t("s6c");
-    /* [C02] Start is marked before "press Start"; [C04] the click is confirmed by the user's own answer, with a
-       recovery path if there is no click (D5B rec. R3; D5-02, D5-35, I-WAIT) */
-    if(!placing){
-      const doneTags=S.started==="done"?`<span class="tag normal" style="left:4%;top:20%">${t("s6tag")}</span>`:"";
-      overlay=ring(Gs("start"),rc,found?t("s6tagStart"):"")+doneTags;
-    }
+    if(!placing){const dt=S.started==="done"?`<span class="tag normal" style="left:4%;top:20%">${t("s6tag")}</span>`:"";overlay=ring(Gs("start"),rc,found?t("s6tagStart"):"")+dt;}
     if(found){
       if(S.started==="no")body=`<button class="btn block" type="button" data-act="pressed">${t("pressed")}</button>`;
       if(S.started==="asking")body=`<h3 style="margin-bottom:8px" id="askClick" tabindex="-1">${t("askClick")}</h3><div class="choice">
@@ -622,34 +1419,41 @@ function renderStep(){
     }
     canNext=found&&S.started==="done";
   }
-  /* [C01] while placing, the tap instruction and its button sit above the camera view (D5B rec. R1; D5-01) */
-  const above = placing ? rs : "";
-  const below = placing ? "" : rs;
-  const showDrawBtn = isLive && S.recog!=="miss";
-  main.innerHTML=`<div class="stephead">${progress()}<div><span class="stepcount">${t("stepOf",n,STEPS)}</span>
-    <h2 id="screenTitle" tabindex="-1">${t("s"+n+"t")}</h2></div></div>
+  const showDrawBtn=isLive&&S.recog!=="miss";
+  const tools=[
+    isLive&&found?`<button class="btn small secondary" type="button" data-act="move">${t("moveRing")}</button>`:"",
+    showDrawBtn?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`:(S.forceDraw?`<button class="btn small secondary" type="button" data-act="cam">${t("useCamera")}</button>`:"")
+  ].join("");
+  main.innerHTML=`<div class="tasktop">
+      <button class="btn small secondary" type="button" id="exitBtn"><span aria-hidden="true">✕</span> ${t("exit")}</button><span class="grow"></span></div>
+    ${stepper()}
+    <span class="stepcount">${t("stepOf",n,STEPS)} · ${t(PHASE[n])}</span>
+    <h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s2)">${t("s"+n+"t")}</h2>
     <p>${t("s"+n+"i")}</p>
+    ${manRef(STEP_MAN[n])}
     ${cam}
-    ${above}
+    ${placing?rs:""}
     ${S.camera==="loading"?"":stageHTML(overlay)}
     ${caution?`<div class="caution"><strong><span aria-hidden="true">⚠ </span>${t("caution")}</strong>${caution}</div>`:""}
-    ${below}
+    ${placing?"":rs}
     ${body}
-    ${isLive&&found&&n<=6?`<button class="btn small secondary" type="button" data-act="move">${t("moveRing")}</button> `:""}
-    ${showDrawBtn?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`:
-      (S.forceDraw?`<button class="btn small secondary" type="button" data-act="cam">${t("useCamera")}</button>`:"")}
+    ${tools?`<div class="toolrow">${tools}</div>`:""}
     <div id="needMsg"></div>
-    ${navRow(canNext,n===STEPS)}`;
-  attachVideo();
-  wireStep(canNext);
+    <div class="navrow">
+      <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
+      <button class="btn primary" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true"'}>${n===STEPS?t("finish"):t("next")} <span class="chev" aria-hidden="true">›</span></button></div>`;
+  attachVideo(); wireStep(canNext); saveProgress();
 }
 function wireStep(canNext){
-  document.getElementById("backBtn").onclick=()=>S.step===1?goHome():goStep(S.step-1);
+  document.getElementById("exitBtn").onclick=()=>{saveProgress();log("exit");go("home");toast(t("exitToast"));};
+  document.getElementById("backBtn").onclick=()=>S.step===1?go("home"):go("task/"+(S.step-1));
   document.getElementById("nextBtn").onclick=()=>{
-    if(!canNext){const m=needMsg();const box=document.getElementById("needMsg");
-      box.innerHTML=statusBox("info",m,"","needBox");focusEl("#needBox");announce(m);log("next-blocked");return;}
-    S.step===STEPS?goDone():goStep(S.step+1);
+    if(!canNext){const m=needMsg();document.getElementById("needMsg").innerHTML=statusBox("info",m,"","needBox");focusEl("#needBox");announce(m);log("next-blocked");return;}
+    if(S.step===STEPS)return finishTask();
+    S.user.progress.max=Math.max(S.user.progress.max||0,S.step+1); saveUser();
+    go("task/"+(S.step+1));
   };
+  main.querySelectorAll("[data-goto]").forEach(b=>b.onclick=()=>{const i=+b.dataset.goto;if(i!==S.step&&!b.disabled){log("stepper",{to:i});go("task/"+i);}});
   main.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
     const a=b.dataset.act;
     if(a==="retry"||a==="move")startRecog();
@@ -666,101 +1470,66 @@ function wireStep(canNext){
   const st=main.querySelector(".stage.placing");
   if(st){
     st.onclick=e=>{const r=st.getBoundingClientRect();placeAt({x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100});};
-    st.onkeydown=e=>{
-      const d={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
+    st.onkeydown=e=>{const d={ArrowLeft:[-3,0],ArrowRight:[3,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[e.key];
       if(d){e.preventDefault();S.cursor={x:S.cursor.x+d[0],y:S.cursor.y+d[1]};moveCursorRing();}
-      else if(e.key==="Enter"||e.key===" "){e.preventDefault();placeAt(S.cursor);}
-    };
+      else if(e.key==="Enter"||e.key===" "){e.preventDefault();placeAt(S.cursor);}};
   }
-  main.querySelectorAll("button.btn[data-pick]").forEach(b=>b.onclick=()=>pick(b.dataset.pick));
-  main.querySelectorAll(".ring[data-pick]").forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+  main.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>pick(b.dataset.pick));
   main.querySelectorAll("[data-load]").forEach(b=>b.onclick=()=>{S.load=b.dataset.load;log("load",{v:S.load});render();
     announce(S.load==="below"?t("s3ok"):t("s3err"));focusEl(S.load==="above"?"#statusMsg":"#nextBtn");});
-  ["c1","c2"].forEach(id=>{const c=document.getElementById(id);if(c)c.onchange=()=>{S[id]=c.checked;render();focusEl("#"+id);
-    if(S.c1&&S.c2)announce(t("s5ok"));};});
+  ["c1","c2"].forEach(id=>{const c=document.getElementById(id);if(c)c.onchange=()=>{S[id]=c.checked;render();focusEl("#"+id);if(S.c1&&S.c2)announce(t("s5ok"));};});
 }
 function pick(v){S.pick=v;if(v!=="main")S.poured=false;log("pick",{v});render();announce(v==="main"?t("s2ok"):t("s2err"));focusEl("#statusMsg");}
 function heardClick(){clearTimeout(S.timer);if(S.step!==6||S.recog!=="found")return;S.started="done";log("lidclick");render();announce(t("s6ok"));focusEl("#statusMsg");}
+
 function renderDone(){
-  /* [C04] the Done screen no longer claims "everything you did matches the steps" (D5-15) */
   main.innerHTML=`<div class="bigcheck" aria-hidden="true">✓</div>
-   <h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s3)">${t("doneT")}</h2>
+   <h2 id="screenTitle" tabindex="-1" class="center" style="margin-bottom:var(--s3)">${t("doneT")}</h2>
    <p>${t("doneP")}</p>
-   <div class="navrow"><button class="btn" type="button" id="againBtn">${t("again")}</button>
-   <button class="btn secondary" type="button" id="homeBtn">${t("home")}</button></div>`;
+   <div class="navcol"><a class="btn big block" href="#/home">${t("goHome")}</a>
+   <button class="btn secondary block" type="button" id="againBtn">${t("again")}</button></div>`;
   document.getElementById("againBtn").onclick=()=>startTask(1);
-  document.getElementById("homeBtn").onclick=goHome;
 }
-function focusEl(sel){const e=document.querySelector(sel);if(e){e.focus();return true;}return false;}
 
-/* ================= NAVIGATION ================= */
-/* [C07] answers are kept when going Back or Next; they reset only when a task is started again (D5B rec. R5; D5-10)
-   [C08] starting a task also clears marker positions from an earlier run (D5-18) */
-function startTask(n){Object.assign(S,freshAnswers());S.off={};S.camNoteStep=null;log("task-start",{from:n});goStep(n);}
-async function goStep(n){
-  clearTimeout(S.timer);
-  S.screen="step"; S.step=n; S.recog="idle";
-  await ensureCamera();
-  log("step",{n});
-  /* Live camera: if this part group was already marked (e.g. tray for step 2), keep it instead of asking again.
-     In drawing mode a step that was already passed keeps its "found" state too. */
-  if(S.camera==="live"&&S.off[STEP_ANCH[n]]){S.recog="found";render();}
-  else startRecog();
-  focusEl("#screenTitle");
-}
-/* [C09] the camera is switched off on Home and Done (D5-36) */
-function releaseCam(){stopCam();if(!S.forceDraw)S.camera="unknown";}
-function goHome(){clearTimeout(S.timer);releaseCam();S.screen="home";S.step=0;render();focusEl("#screenTitle");}
-function goDone(){releaseCam();S.screen="done";log("done");render();announce(t("doneT"));focusEl("#screenTitle");}
-function stopCam(){if(S.stream){S.stream.getTracks().forEach(x=>x.stop());S.stream=null;}}
-
-/* ================= IS THIS NORMAL? (global dialog) ================= */
-/* [C11] the dialog no longer asks the user to point the camera (it has none) (D5-12, I-POINT);
-   "Something else" points to the manual's troubleshooting pages instead of a dead end (D5-23) */
-const dlg=document.getElementById("normalDlg"), dbody=document.getElementById("normalBody");
-let opener=null;
-function openNormal(){opener=document.activeElement;renderNormalList();dlg.showModal();dbody.querySelector("h2").focus();log("normal-open");}
-function renderNormalList(){
-  dbody.innerHTML=`<h2 id="normalTitle" tabindex="-1">${t("nTitle")}</h2><p>${t("nIntro")}</p>
-   <div class="list">
-    <button class="btn secondary block" type="button" data-n="32">${t("n32")}</button>
-    <button class="btn secondary block" type="button" data-n="Click">${t("nClick")}</button>
-    <button class="btn secondary block" type="button" data-n="Count">${t("nCount")}</button>
-    <button class="btn secondary block" type="button" data-n="Other">${t("nOther")}</button></div>
-   <button class="btn block" type="button" id="dlgClose">${t("close")}</button>`;
-  dbody.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>showAnswer(b.dataset.n));
-  document.getElementById("dlgClose").onclick=()=>dlg.close();
-}
-function showAnswer(k){
-  const ok=k!=="Other";
-  dbody.innerHTML=`<h2 id="normalTitle" tabindex="-1">${t("n"+k)}</h2>
-   ${statusBox(ok?"ok":"info",t("n"+k+"a"),"","dlgMsg")}
-   <div class="navrow"><button class="btn secondary" type="button" id="dlgBack">${t("backList")}</button>
-   <button class="btn" type="button" id="dlgClose">${t("close")}</button></div>`;
-  document.getElementById("dlgBack").onclick=()=>{renderNormalList();dbody.querySelector("h2").focus();};
-  document.getElementById("dlgClose").onclick=()=>dlg.close();
-  dbody.querySelector("h2").focus(); announce(t("n"+k+"a")); log("normal-answer",{k});
-}
-dlg.addEventListener("close",()=>{if(opener)opener.focus();});
-document.getElementById("normalBtn").onclick=openNormal;
-
-/* ================= LANGUAGE + WIZARD ================= */
-document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ur":"en";render();if(dlg.open)renderNormalList();
-  document.getElementById("langBtn").focus();announce(lang==="ur"?"اردو":"English");};
-/* [C13] the facilitator panel is hidden from participants; open the page with ?facilitator=1 to show it (D5-13) */
-const wiz=document.getElementById("wizard"), wt=document.getElementById("wizToggle");
-wt.hidden=!FAC;
+/* ================================================================
+   FACILITATOR (Wizard-of-Oz) + DESIGN RATIONALE
+   ================================================================ */
+const wiz=document.getElementById("wizard"),wt=document.getElementById("wizToggle");
+document.getElementById("foot").hidden=!FAC;
 wt.onclick=()=>{wiz.hidden=!wiz.hidden;wt.setAttribute("aria-expanded",String(!wiz.hidden));};
 document.getElementById("wizFound").onclick=()=>setRecog("found");
 document.getElementById("wizMiss").onclick=()=>setRecog("miss");
 document.getElementById("wizClick").onclick=()=>{if(S.step===6&&S.recog==="found")heardClick();};
 document.getElementById("wizCam").onclick=()=>{stopCam();S.forceDraw=true;S.camera="draw";if(S.screen==="step"){S.recog==="found"?render():startRecog();}};
-document.getElementById("wizReset").onclick=()=>{stopCam();S.forceDraw=false;S.camera="unknown";S.off={};Object.assign(S,freshAnswers());goHome();};
+document.getElementById("wizReset").onclick=()=>{if(!S.user)return;stopCam();S.user.progress=null;saveUser();Object.assign(S,freshAnswers());S.off={};S.taskReady=false;go("home");};
+document.getElementById("wizWipe").onclick=()=>{store.del("konnect_users");store.del("konnect_session");store.del("konnect_lastEmail");stopCam();S.user=null;S.taskReady=false;go("landing");toast("All test accounts deleted.");};
 document.getElementById("wizFail").onclick=()=>{S.forceMiss=true;announce("Next recognition will fail");};
 document.getElementById("wizLog").onclick=()=>{const b=new Blob([localStorage.getItem("konnect_log")||"[]"],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="konnect-session-log.json";a.click();};
+const whyDlg=document.getElementById("whyDlg");
+document.getElementById("whyBtn").onclick=()=>{
+  const k=S.screen, list=WHY[k]||[];
+  document.getElementById("whyBody").innerHTML=`<h2 id="whyTitle" tabindex="-1">Design rationale: ${k}</h2>
+    <ul class="rationale">${list.map(([p,d])=>`<li><strong>${p}.</strong> ${d}</li>`).join("")}</ul>
+    <button class="btn block" type="button" id="whyClose">Close</button>`;
+  document.getElementById("whyClose").onclick=()=>whyDlg.close();
+  showDlg(whyDlg); document.getElementById("whyTitle").focus();
+};
 
-render();
+/* ================================================================
+   BOOT: restore session (recognition – returning users land where they were)
+   ================================================================ */
+(function clock(){const c=document.getElementById("clock");const f=()=>{const d=new Date();c.textContent=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");};f();setInterval(f,30000);})();
+(function fitPhone(){
+  const f=()=>{const k=Math.min(1,(innerHeight-32)/868,(innerWidth-32)/414);document.documentElement.style.setProperty("--fit",Math.max(.4,k).toFixed(3));};
+  f(); addEventListener("resize",f);
+})();
+(function boot(){
+  const em=store.get("konnect_session",null), U=users();
+  if(em&&U[em]){S.user=U[em];applyPrefs();}
+  if(!location.hash)history.replaceState(null,"",S.user?"#/home":"#/landing");
+  route();
+})();
 </script>
 </body>
 </html>
