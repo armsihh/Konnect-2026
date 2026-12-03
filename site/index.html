@@ -329,12 +329,14 @@ footer.foot{padding:var(--s2) var(--s3);font-size:1rem;color:var(--muted);backgr
 .sample{font-size:1rem;background:#F3F1FA;border:2px dashed #C9C3E0;border-radius:10px;padding:var(--s2) var(--s3);margin-bottom:var(--s3);color:var(--muted)}
 
 /* ---------- Bubbles chat [HCI: help on demand; Fitts – labelled pill in the thumb zone; recognition – tappable questions] ---------- */
-.fab{position:fixed;inset-inline-end:16px;bottom:88px;z-index:7;display:inline-flex;align-items:center;gap:8px;min-height:3.25rem;padding-block:4px;padding-inline:6px 18px;
-  border-radius:999px;border:2px solid #fff;background:var(--indigo);color:#fff;font:inherit;font-size:1rem;font-weight:700;box-shadow:0 4px 14px rgba(31,29,61,.35);cursor:pointer}
-.fab svg{width:40px;height:40px;flex:0 0 auto}
-.fab:hover{background:var(--indigo-dark)}
+.fab{position:fixed;inset-inline-end:16px;bottom:88px;z-index:7;display:grid;place-items:center;width:3.75rem;height:3.75rem;padding:0;
+  border-radius:50%;border:3px solid #fff;background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(31,29,61,.35);cursor:pointer}
+.fab svg{width:32px;height:32px}
+.fab:hover{background:var(--indigo-dark);transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){.fab:hover{transform:none}}
 .fab:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
-#chatDlg{height:calc(100dvh - 48px);max-height:720px}
+/* the chat box itself never scrolls: only the messages do; the header and the type-and-send bar stay put */
+#chatDlg{height:calc(100dvh - 48px);max-height:720px;overflow:hidden}
 .chatwrap{display:flex;flex-direction:column;height:100%;border-top:8px solid var(--pink)}
 .chathead{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
 .chathead > svg{width:48px;height:48px;flex:0 0 auto}
@@ -359,6 +361,16 @@ footer.foot{padding:var(--s2) var(--s3);font-size:1rem;color:var(--muted);backgr
 .chatform{display:flex;gap:var(--s2);padding:var(--s2) var(--s3) var(--s3);border-top:1px solid var(--line);background:#fff}
 .chatform input{flex:1;min-width:0;font:inherit;min-height:3rem;padding:var(--s2) var(--s3);border:2px solid #8C87A6;border-radius:999px;color:var(--ink)}
 .chatform input:focus{border-color:var(--indigo);outline:3px solid var(--pink);outline-offset:0}
+
+/* ---------- Idle alert during the first wash [HCI: multimodal feedback – sound + vibration + light, so it reaches users who
+   cannot hear (light/flash, vibration) or cannot see the screen well (sound, vibration); safe flashing – a slow 1 s fade,
+   well under 3 flashes per second (WCAG 2.3.1), and none with reduced motion; one large "I'm here" button, or tap anywhere] ---------- */
+.idlealert{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:#F9B1B6;animation:idleflash 1s ease-in-out infinite alternate}
+@keyframes idleflash{from{background:#F9B1B6}to{background:#FFFFFF}}
+.idlebox{width:100%;max-width:340px;background:var(--surface);color:var(--ink);border:4px solid var(--indigo);border-radius:24px;padding:var(--s4) var(--s3);text-align:center;box-shadow:0 12px 32px rgba(31,29,61,.35)}
+.idleico{font-size:3rem;line-height:1;margin-bottom:var(--s2)}
+.idlebox h2{margin-bottom:var(--s2)}
+@media (prefers-reduced-motion:reduce){.idlealert{animation:none}}
 
 /* ================= MOBILE APP SHELL =================
    On a phone: full-screen app (no page chrome, safe-area aware).
@@ -392,6 +404,7 @@ header.top{padding-top:calc(var(--s3) + env(safe-area-inset-top))}
   .navrow,.navcol{padding-bottom:22px}
   .toast{position:absolute;bottom:104px;width:calc(100% - 32px)}
   .fab{position:absolute}
+  .idlealert{position:absolute}
   dialog{max-width:360px}
   .facpanel{width:340px;flex:0 0 auto;align-self:center}
   .facpanel .foot{border-radius:16px 16px 0 0}
@@ -408,6 +421,46 @@ img,svg,video,table{max-width:100%}
 /* short frames / heavy zoom: sticky bars become normal so they never cover the content */
 @media (max-height:600px){.navrow,.navcol{position:static}}
 @media (max-width:360px){.choice{grid-template-columns:1fr}.tab{font-size:.875rem}.navrow{flex-wrap:wrap}}
+/* ================= DARK MODE (Account → Preferences → Screen colour) =================
+   [HCI: user control & personalisation; comfort in low light. Brand colours stay; text/borders that used dark indigo
+    switch to light lavender so every pair keeps at least 4.5:1 (text) / 3:1 (borders, focus) contrast] */
+html.dark{color-scheme:dark;
+  --ink:#ECEAF6; --muted:#BDB8D6; --line:#3D3A5C; --surface:#1C1B30; --bg:#141326; --pink-soft:#33283F;
+  --brand:#B7B2FF; --brand-ink:#16152A; --brand-dark:#D6D2FF; --focus:#B7B2FF; --hl:#D9D4FF;
+  --ok:#5FD27F; --ok-bg:#15301F; --warn:#F2C14E; --warn-bg:#332A10; --err:#FF8A80; --err-bg:#3A1C1C;
+  --shadow:0 2px 0 rgba(0,0,0,.45),0 6px 14px rgba(0,0,0,.4)}
+html.dark body{background:#0F0E1E}
+html.dark :is(h2,h3,.how strong,.field label,.fieldlabel,.seg legend,.seg label,.pick strong,.taskbtn strong,.row .grow strong,.phases span.on,
+  .manref,.manref .chev,.toc .pg,.toc strong,.rationale strong,.mpage th,details.jumpbox summary,.cblist li[aria-selected="true"],.tab[aria-current="page"],.chip,.cbbtn,.sp){color:var(--hl)}
+html.dark .continue h3{color:#fff}
+html.dark .tag{color:#1F1D3D}
+html.dark .tag.tap{color:#2E2C6B}
+html.dark .wizard{color:#1F1D3D}
+html.dark :is(.seg .opts,.seg label + label,.chip,.cblist,.sp,.cbrow input:focus,.field input:focus,.chatform input:focus){border-color:var(--brand)}
+html.dark .tab[aria-current="page"]::before{background:var(--brand)}
+html.dark .seg label:has(input:checked){background:var(--brand);color:var(--brand-ink)}
+html.dark :is(.field input,.cbrow input,.cblist,.msg.bot,.chip,.chatform,.chatform input,.sp){background:var(--surface);color:var(--ink)}
+html.dark .chip{color:var(--hl)}
+html.dark .stepper .sp.cur{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+html.dark .stepper .sp.done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+html.dark .field input[aria-invalid="true"]{background:var(--err-bg)}
+html.dark :is(.machedit,.scroller){background:var(--bg)}
+html.dark :is(.manref,.sample){background:#24223A;border-color:var(--line)}
+html.dark .mpage{background:#201F33;box-shadow:0 1px 0 var(--line),0 3px 0 #2A2840}
+html.dark :is(.btn[disabled],.btn[aria-disabled="true"]){background:#2A2840;border-color:#2A2840;color:#9A95B5}
+html.dark :is(.sp[disabled],.taskbtn[disabled],.taskbtn[disabled] strong,.pick:has(input:disabled),.pick:has(input:disabled) strong,.cblist li[aria-disabled="true"]){color:#9A95B5}
+html.dark .stepper .sp[disabled]{border-color:var(--line);background:var(--bg);color:#9A95B5}
+html.dark .taskbtn[disabled] .taskico{background:#2A2840}
+html.dark :is(.banner,.caution,.mnote){color:var(--ink)}
+html.dark :is(.btn.danger,.status.ok .ico,.status.err .ico,.hist .dot){color:#16152A}
+html.dark .btn:active{background:var(--brand-dark)}
+html.dark .bigcheck{background:#2E8B4B}
+html.dark .toast{background:#2E2C4F;color:#fff;border:1px solid var(--line)}
+html.dark dialog{background:var(--surface);color:var(--ink)}
+html.dark .homebar{background:#ECEAF6}
+@media (min-width:700px) and (min-height:480px){html.dark body{background:radial-gradient(circle at 30% 20%,#2A2540 0,#1A1830 45%,#0F0E1E 100%)}}
+/* Account: the language row is hidden in the header there, because Preferences → Language is on the same screen */
+header.top.noLang .langbar{display:none}
 </style>
 </head>
 <body>
@@ -427,6 +480,9 @@ img,svg,video,table{max-width:100%}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><p id="toastMsg"></p><button class="btn small" type="button" id="toastBtn" hidden></button></div>
 <button class="fab" id="chatFab" type="button" aria-haspopup="dialog" hidden></button>
+<div class="idlealert" id="idleAlert" hidden><div class="idlebox" role="alertdialog" aria-modal="true" aria-labelledby="idleT" aria-describedby="idleP">
+  <div class="idleico" aria-hidden="true">🔔</div><h2 id="idleT" tabindex="-1"></h2><p id="idleP"></p>
+  <button class="btn big block" type="button" id="idleBtn"></button></div></div>
 <div class="homebar" aria-hidden="true"></div>
 </div></div>
 <aside class="facpanel" id="facpanel">
@@ -443,6 +499,7 @@ img,svg,video,table{max-width:100%}
       <button class="btn small secondary" type="button" id="wizMiss">Not recognised</button>
       <button class="btn small secondary" type="button" id="wizClick">Lid click heard</button>
       <button class="btn small secondary" type="button" id="wizFail">Make next check fail</button>
+      <button class="btn small secondary" type="button" id="wizIdle">Idle alert now (on a step)</button>
     </div>
     <div class="wrow">
       <button class="btn small secondary" type="button" id="wizCam">Force drawing mode</button>
@@ -475,7 +532,7 @@ const T={
   lHow:"How it works",
   lH1t:"Point", lH1:"Aim your camera at the machine, or use a drawing of it.",
   lH2t:"Follow", lH2:"One step at a time. The part you need is marked on screen.",
-  lH3t:"Check", lH3:"Heard a click or see a number? Tap “Ask Bubbles” at any time to check it is normal.",
+  lH3t:"Check", lH3:"Heard a click or see a number? Tap the round chat button 💬 at any time and ask Bubbles if it is normal.",
   lWorks:"Works with: Panasonic NA-F135A1 (top-load).",
   lPriv:"Prototype: accounts are kept only on this device. Please don't use a real password.",
   heroAlt:"A phone camera pointed at a washing machine, with the detergent tray marked.",
@@ -521,7 +578,8 @@ const T={
   // Account
   accTitle:"Account", profile:"Profile", edit:"Edit", myMachine:"My machine", change:"Change",
   prefs:"Preferences", language:"Language", textSize:"Text size", tsStd:"Standard", tsLarge:"Large", tsXL:"Extra large",
-  startWith:"Start each step with", swCam:"Camera", swDraw:"Drawing",
+  startWith:"Start each step with", swCam:"Camera", swDraw:"Drawing", idleLbl:"Alert me if I stop tapping during a wash", idleOn:"On", idleOff:"Off",
+  idleT:"Still there?", idleP:n=>`You're on Step ${n}. Tap anywhere to carry on.`, idleBtn:"I'm here", themeLbl:"Screen colour", thLight:"Light", thDark:"Dark",
   activity:"Activity", washes:n=>n===1?"1 finished wash":`${n} finished washes`, clearHist:"Clear",
   histCleared:"Activity cleared.", undo:"Undo", restored:"Restored.",
   signOut:"Sign out", leaveGuest:"Leave guest mode", delAcc:"Delete account",
@@ -599,7 +657,7 @@ const T={
   manTrouble:"Open Troubleshooting (p. 15)",
   chatOpen:"Ask Bubbles", chatName:"Bubbles", chatSub:"Your washing helper", chatClose:"Close chat", chatYou:"You",
   chatNote:"Prototype: Bubbles answers from this app's guide and sample manual. It is not a live AI and cannot see your machine.",
-  chatHi:"Hi! I'm Bubbles. Ask me about your washing machine, or whether something you see or hear is normal. You can also tap a question below.",
+  chatHiAgain:"Hi again! 👋 What can I help you with?", chatHi:"Hi! 👋 I'm Bubbles. Ask me about your washing machine, or whether something you see or hear is normal. You can also tap a question below.",
   chatPh:"Type your question…", chatSend:"Send", chatTyping:"Bubbles is typing…", chatInput:"Your question", chatSuggest:"Questions you can tap",
   qStep:"Help with this step", qTray:"Where is the detergent tray?", qSoft:"MAIN WASH or SOFTENER?", qAmount:"How much detergent?",
   qLoad:"How much can I load?", qNum:"What is the number on the display?", qClick:"I heard a click. Is that OK?", qNoClick:"It won't start",
@@ -625,7 +683,7 @@ const T={
   lHow:"یہ کیسے کام کرتا ہے",
   lH1t:"رخ کریں", lH1:"کیمرا مشین کی طرف کریں، یا اس کی تصویر استعمال کریں۔",
   lH2t:"پیروی کریں", lH2:"ایک وقت میں ایک قدم۔ جس پرزے کی ضرورت ہے اس پر اسکرین پر نشان ہوتا ہے۔",
-  lH3t:"چیک کریں", lH3:"کلک سنا یا کوئی نمبر نظر آیا؟ کسی بھی وقت “ببلز سے پوچھیں” پر ٹیپ کریں اور جانیں کہ کیا یہ نارمل ہے۔",
+  lH3t:"چیک کریں", lH3:"کلک سنا یا کوئی نمبر نظر آیا؟ کسی بھی وقت گول چیٹ بٹن 💬 ٹیپ کریں اور ببلز سے پوچھیں کہ کیا یہ نارمل ہے۔",
   lWorks:"اس کے ساتھ کام کرتا ہے: پیناسونک NA-F135A1 (ٹاپ لوڈ)۔",
   lPriv:"پروٹوٹائپ: اکاؤنٹ صرف اسی ڈیوائس پر محفوظ ہوتے ہیں۔ اصلی پاس ورڈ استعمال نہ کریں۔",
   heroAlt:"فون کا کیمرا واشنگ مشین کی طرف، ڈٹرجنٹ ٹرے پر نشان کے ساتھ۔",
@@ -666,7 +724,8 @@ const T={
   manualT:"چھپا ہوا مینوئل", manualP:"ڈٹرجنٹ کی مقدار صفحہ 36 پر ہے۔ جو یہاں نہیں ہے اس کے لیے ٹربل شوٹنگ صفحات دیکھیں۔",
   accTitle:"اکاؤنٹ", profile:"پروفائل", edit:"تبدیل کریں", myMachine:"میری مشین", change:"بدلیں",
   prefs:"ترجیحات", language:"زبان", textSize:"لکھائی کا سائز", tsStd:"عام", tsLarge:"بڑا", tsXL:"بہت بڑا",
-  startWith:"ہر قدم اس سے شروع کریں", swCam:"کیمرا", swDraw:"تصویر",
+  startWith:"ہر قدم اس سے شروع کریں", swCam:"کیمرا", swDraw:"تصویر", idleLbl:"دھلائی کے دوران ٹیپ نہ کروں تو الرٹ کریں", idleOn:"آن", idleOff:"آف",
+  idleT:"کیا آپ ابھی یہاں ہیں؟", idleP:n=>`آپ قدم ${n} پر ہیں۔ جاری رکھنے کے لیے کہیں بھی ٹیپ کریں۔`, idleBtn:"میں یہاں ہوں", themeLbl:"اسکرین کا رنگ", thLight:"روشن", thDark:"گہرا",
   activity:"سرگرمی", washes:n=>n===1?"1 مکمل دھلائی":`${n} مکمل دھلائیاں`, clearHist:"مٹائیں",
   histCleared:"سرگرمی مٹا دی گئی۔", undo:"واپس لائیں", restored:"واپس آ گیا۔",
   signOut:"سائن آؤٹ", leaveGuest:"مہمان موڈ چھوڑیں", delAcc:"اکاؤنٹ حذف کریں",
@@ -742,7 +801,7 @@ const T={
   manTrouble:"ٹربل شوٹنگ کھولیں (صفحہ 15)",
   chatOpen:"ببلز سے پوچھیں", chatName:"ببلز", chatSub:"آپ کا دھلائی کا مددگار", chatClose:"چیٹ بند کریں", chatYou:"آپ",
   chatNote:"پروٹوٹائپ: ببلز اس ایپ کی گائیڈ اور نمونے کے مینوئل سے جواب دیتا ہے۔ یہ لائیو AI نہیں ہے اور آپ کی مشین نہیں دیکھ سکتا۔",
-  chatHi:"السلام علیکم! میں ببلز ہوں۔ اپنی واشنگ مشین کے بارے میں پوچھیں، یا یہ کہ جو آپ دیکھ یا سن رہے ہیں کیا وہ نارمل ہے۔ نیچے کوئی سوال بھی ٹیپ کر سکتے ہیں۔",
+  chatHiAgain:"پھر سے السلام علیکم! 👋 میں کیا مدد کر سکتا ہوں؟", chatHi:"السلام علیکم! 👋 میں ببلز ہوں۔ اپنی واشنگ مشین کے بارے میں پوچھیں، یا یہ کہ جو آپ دیکھ یا سن رہے ہیں کیا وہ نارمل ہے۔ نیچے کوئی سوال بھی ٹیپ کر سکتے ہیں۔",
   chatPh:"اپنا سوال لکھیں…", chatSend:"بھیجیں", chatTyping:"ببلز لکھ رہا ہے…", chatInput:"آپ کا سوال", chatSuggest:"سوال جو آپ ٹیپ کر سکتے ہیں",
   qStep:"اس قدم میں مدد", qTray:"ڈٹرجنٹ ٹرے کہاں ہے؟", qSoft:"MAIN WASH یا SOFTENER؟", qAmount:"کتنا ڈٹرجنٹ ڈالوں؟",
   qLoad:"کتنے کپڑے ڈال سکتا ہوں؟", qNum:"ڈسپلے پر نمبر کیا ہے؟", qClick:"کلک کی آواز آئی، کیا یہ ٹھیک ہے؟", qNoClick:"مشین شروع نہیں ہو رہی",
@@ -769,7 +828,7 @@ const T={
   lHow:"Yeh kaise kaam karta hai",
   lH1t:"Rukh karein", lH1:"Camera machine ki taraf karein, ya us ki drawing istemal karein.",
   lH2t:"Pairvi karein", lH2:"Aik waqt mein aik qadam. Jis purze ki zaroorat hai us par screen par nishan hota hai.",
-  lH3t:"Check karein", lH3:"Click suna ya koi number nazar aaya? Kisi bhi waqt “Bubbles se poochein” par tap karein aur jaanein kya yeh normal hai.",
+  lH3t:"Check karein", lH3:"Click suna ya koi number nazar aaya? Kisi bhi waqt gol chat button 💬 tap karein aur Bubbles se poochein kya yeh normal hai.",
   lWorks:"Is ke saath kaam karta hai: Panasonic NA-F135A1 (top-load).",
   lPriv:"Prototype: accounts sirf isi device par mehfooz hote hain. Asli password istemal na karein.",
   heroAlt:"Phone ka camera washing machine ki taraf, detergent tray par nishan ke saath.",
@@ -809,7 +868,8 @@ const T={
   helpTitle:"Madad", helpIntro:"Koi awaaz suni ya display par kuch nazar aaya? Bubbles se poochein, ya manual kholein.", helpAskSub:"Kya yeh normal hai? Click, number, kam hota waqt…",
   accTitle:"Account", profile:"Profile", edit:"Tabdeel karein", myMachine:"Meri machine", change:"Badlein",
   prefs:"Tarjeehat", language:"Zabaan", textSize:"Likhai ka size", tsStd:"Aam", tsLarge:"Bara", tsXL:"Bohat bara",
-  startWith:"Har qadam is se shuru karein", swCam:"Camera", swDraw:"Drawing",
+  startWith:"Har qadam is se shuru karein", swCam:"Camera", swDraw:"Drawing", idleLbl:"Dhulai ke dauran tap na karoon to alert karein", idleOn:"On", idleOff:"Off",
+  idleT:"Kya aap abhi yahan hain?", idleP:n=>`Aap qadam ${n} par hain. Jaari rakhne ke liye kahin bhi tap karein.`, idleBtn:"Main yahan hoon", themeLbl:"Screen ka rang", thLight:"Roshan", thDark:"Gehra",
   activity:"Activity", washes:n=>n===1?"1 mukammal dhulai":`${n} mukammal dhulaiyan`, clearHist:"Mitayein",
   histCleared:"Activity mita di gayi.", undo:"Wapas layein", restored:"Wapas aa gaya.",
   signOut:"Sign out", leaveGuest:"Mehmaan mode chhorein", delAcc:"Account delete karein",
@@ -885,7 +945,7 @@ const T={
   manTrouble:"Troubleshooting kholein (safha 15)",
   chatOpen:"Bubbles se poochein", chatName:"Bubbles", chatSub:"Aap ka dhulai ka madadgar", chatClose:"Chat band karein", chatYou:"Aap",
   chatNote:"Prototype: Bubbles is app ki guide aur namoone ke manual se jawab deta hai. Yeh live AI nahin hai aur aap ki machine nahin dekh sakta.",
-  chatHi:"Assalam-o-Alaikum! Main Bubbles hoon. Apni washing machine ke baare mein poochein, ya yeh ke jo aap dekh ya sun rahe hain kya woh normal hai. Neeche koi sawal bhi tap kar sakte hain.",
+  chatHiAgain:"Phir se salam! 👋 Main kya madad kar sakta hoon?", chatHi:"Assalam-o-Alaikum! 👋 Main Bubbles hoon. Apni washing machine ke baare mein poochein, ya yeh ke jo aap dekh ya sun rahe hain kya woh normal hai. Neeche koi sawal bhi tap kar sakte hain.",
   chatPh:"Apna sawal likhein…", chatSend:"Bhejein", chatTyping:"Bubbles likh raha hai…", chatInput:"Aap ka sawal", chatSuggest:"Sawal jo aap tap kar sakte hain",
   qStep:"Is qadam mein madad", qTray:"Detergent tray kahan hai?", qSoft:"MAIN WASH ya SOFTENER?", qAmount:"Kitna detergent daaloon?",
   qLoad:"Kitne kapre daal sakta hoon?", qNum:"Display par number kya hai?", qClick:"Click ki awaaz aayi, kya yeh theek hai?", qNoClick:"Machine shuru nahin ho rahi",
@@ -943,8 +1003,9 @@ const WHY={
   ["Flexibility & efficiency (Nielsen #7)","Experienced users can jump straight to a step; novices simply press First wash."],
   ["Navigation","A 3-item bottom tab bar (Home, Help, Account) is always in the same place — consistent and thumb-reachable."],
   ["Error prevention","Starting over when progress exists asks for confirmation first."],
-  ["Help on demand","The 'Ask Bubbles' button (bottom right, above the tab bar) opens a chat. Tappable questions mean users never have to type; answers reuse the guide's own wording and link to the manual page. The chat states that it is a prototype with set answers, not a live AI."]],
+  ["Help on demand","A round chat button (speech-bubble icon, the sign people know from messaging apps; 60 px, bottom right above the tab bar; its spoken name is 'Ask Bubbles') opens a chat, and Bubbles says hi every time it opens. Tappable questions mean users never have to type; answers reuse the guide's own wording and link to the manual page. The chat states that it is a prototype with set answers, not a live AI."]],
  step:[
+  ["Multimodal alert (accessibility)","If nobody taps for 1 minute during the first wash, the phone vibrates, buzzes, turns on the flashlight (live camera, where allowed) and slowly flashes the screen for 5 s with 'Still there?'. Deaf users get light and vibration, low-vision users get sound and vibration. Slow 1 s flash (WCAG 2.3.1), stops on any tap, at most 3 times, can be turned off in Account."],
   ["Visibility of system status","A 6-button stepper plus the 'Step n of 6 · phase' line always show where you are."],
   ["Chunking (Miller)","The 6 steps are grouped into 3 phases: Prepare (1–3), Set (4–5), Start (6)."],
   ["Constraints","Next stays greyed until the step is done; pressing it explains exactly what is missing. Future steps in the stepper are disabled."],
@@ -957,6 +1018,8 @@ const WHY={
  manual:[["Help & documentation (Nielsen #10)","The manual is one tap away from every step and from the Help tab; each step names the exact page."],["Recognition over recall","Contents list shows page numbers and titles; each page has a running head (Page n of 16) like the printed book, so it maps to the physical manual."],["User control","From a step the manual opens as a sheet, so the camera view and answers stay; the full manual has a large Back to Step n button."],["Consistency","Previous / Next page buttons mirror turning pages."]],
  help:[["Help & documentation (Nielsen #10)","Help is a top-level tab, and the Ask Bubbles button is on every in-app screen. The old header button 'Is this normal?' was removed: one place to ask (Bubbles) instead of two buttons that did similar things (Hick's law)."],["Recognition","Common signals (a click, a number, the time going down) are tappable questions in the chat, so users never have to describe the problem."]],
  account:[
+  ["No duplicates","The header language row is hidden on Account, because Preferences → Language is on the same screen (one control per setting)."],
+  ["Personalisation","Screen colour: Light or Dark, shown with ☀ / ☾ and words. The first visit follows the phone's own setting; the choice is remembered. Dark colours keep 4.5:1 text contrast."],
   ["Flexible dropdowns","Changing the machine uses two dropdowns you can type in (machine type: washing machine, air fryer, fridge; then model). Typing filters the list, ▾ shows everything, arrow keys and Enter work. The model list follows the type; things Konnect cannot guide yet are listed but cannot be picked, and Save explains why."],
   ["Immediate feedback","Preferences apply instantly and announce 'Saved'."],
   ["Adjustable text","Standard / Large / Extra large scale the whole interface (all sizes are rem), on top of browser zoom and the phone's own text size."],
@@ -994,18 +1057,25 @@ const live=document.getElementById("live");
 const announce=m=>{live.textContent="";setTimeout(()=>live.textContent=m,50);};
 function showDlg(d){
   d.showModal();
-  if(window.innerWidth>=700){const r=document.getElementById("app").getBoundingClientRect();
+  /* same test as the CSS phone-frame media query, so dialogs are framed only when the phone frame is shown */
+  if(matchMedia("(min-width:700px) and (min-height:480px)").matches){const r=document.getElementById("app").getBoundingClientRect();
     const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fit"))||1;
     Object.assign(d.style,{margin:"0",position:"fixed",left:(r.left+12*k)+"px",top:(r.top+20*k)+"px",width:((r.width/k)-24)+"px",maxWidth:"none",
       maxHeight:((r.height/k)-40)+"px",transform:`scale(${k})`,transformOrigin:"top left"});
+    if(d.id==="chatDlg")d.style.height=Math.min(720,(r.height/k)-40)+"px";   /* fill the phone frame, not the laptop window */
     const h=d.getBoundingClientRect().height; d.style.top=(r.top+Math.max(20*k,(r.height-h)/2))+"px";}
   else d.removeAttribute("style");
 }
 function scrollTop(){document.getElementById("app").scrollTo(0,0);window.scrollTo(0,0);}
 function focusEl(sel){const e=document.querySelector(sel);if(e){e.focus({preventScroll:false});return true;}return false;}
 
-function newUser(o){return{name:"",email:"",pw:"",guest:false,machine:null,prefs:{lang,size:"std",start:"cam"},progress:null,history:[],...o};}
-function applyPrefs(){if(!S.user)return;if(T[S.user.prefs.lang])lang=S.user.prefs.lang;}
+function newUser(o){return{name:"",email:"",pw:"",guest:false,machine:null,prefs:{lang,size:"std",start:"cam",theme},progress:null,history:[],...o};}
+function applyPrefs(){if(!S.user)return;if(T[S.user.prefs.lang])lang=S.user.prefs.lang;if(THEMES.includes(S.user.prefs.theme))theme=S.user.prefs.theme;}
+/* Screen colour: light or dark. Remembered on this device (also before sign-in) and in the user's preferences.
+   First visit follows the phone's own setting (prefers-color-scheme). */
+const THEMES=["light","dark"];
+let theme=(()=>{const v=store.get("konnect_theme",null);return THEMES.includes(v)?v:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();
+function setTheme(v){if(!THEMES.includes(v))return;theme=v;store.set("konnect_theme",v);if(S.user){S.user.prefs.theme=v;saveUser();}render();log("theme",{to:v});}
 
 /* ================================================================
    ROUTER – hash based, so the browser Back button works  [HCI: user control & freedom]
@@ -1051,6 +1121,7 @@ function renderHeader(){
   const brandInner=`${LOGO}<span><span class="brandtext">${t("appname")}</span><span class="model">${esc(sub)}</span></span>`;
   /* [HCI: consistency – the logo links Home, a convention users already know (Jakob's law)] */
   hdr.classList.toggle("inapp",inApp);
+  hdr.classList.toggle("noLang",S.screen==="account");
   hdr.innerHTML=`${inApp&&S.user.machine?`<a class="brand" href="#/home" aria-label="${t("appname")} – ${t("tabHome")}">${brandInner}</a>`:`<div class="brand">${brandInner}</div>`}
     <div class="langbar" role="group" aria-labelledby="langLbl"><span class="langlbl" id="langLbl">${t("language")}</span>
     <div class="langseg">${LANGS.map(([v,n,h])=>`<button type="button" class="lopt" data-setlang="${v}" lang="${h}" aria-pressed="${v===lang}">${v===lang?'<span aria-hidden="true">✓</span>':""}${n}</button>`).join("")}</div></div>`;
@@ -1068,18 +1139,19 @@ function render(){
   document.documentElement.lang=langInfo(lang)[2]; document.documentElement.dir=rtl()?"rtl":"ltr";
   document.documentElement.classList.toggle("large",S.user?.prefs?.size==="large");
   document.documentElement.classList.toggle("xl",S.user?.prefs?.size==="xl");
+  document.documentElement.classList.toggle("dark",theme==="dark");
   document.getElementById("skip").textContent=t("skip");
   renderHeader(); renderTabs();
   ({landing:renderLanding,signin:renderSignin,signup:renderSignup,machine:renderMachine,home:renderHome,step:renderStep,
     done:renderDone,help:renderHelp,account:renderAccount,edit:renderEdit,manual:renderManual})[S.screen]?.();
   Object.entries(vals).forEach(([id,v])=>{const i=document.getElementById(id);if(i&&!i.readOnly)i.value=v;});
-  placeFab();
+  placeFab(); idleSync();
 }
 function setLang(l){
   if(!T[l]||l===lang)return;
   lang=l; store.set("konnect_lang",lang);
   if(S.user){S.user.prefs.lang=lang;saveUser();}
-  render(); if(chatDlg.open)openChat();
+  render(); if(chatDlg.open)openChat(true);
   focusEl(`[data-setlang="${lang}"]`); announce(t("langName")); log("lang",{to:lang});
 }
 
@@ -1297,7 +1369,7 @@ function renderHelp(){
    <h3 class="sectionhead">${t("manTitle")}</h3>
    <a class="taskbtn" href="#/manual"><span class="taskico" aria-hidden="true" style="color:var(--indigo-dark)">${BOOK}</span><span><strong>${t("helpManual")}</strong>${t("helpManualSub")}</span><span class="chev" aria-hidden="true">›</span></a>
    ${manRef("normal")}${manRef("trouble")}`;
-  document.getElementById("helpAsk").onclick=openChat;
+  document.getElementById("helpAsk").onclick=()=>openChat();
 }
 
 /* ================================================================
@@ -1412,7 +1484,9 @@ function renderAccount(){
    <h3 class="sectionhead">${t("prefs")}</h3>
    ${seg("pLang",t("language"),LANGS.map(([v,n,h])=>[v,n,h]),lang)}
    ${seg("pSize",t("textSize"),[["std",t("tsStd")],["large",t("tsLarge")],["xl",t("tsXL")]],u.prefs.size)}
+   ${seg("pTheme",t("themeLbl"),[["light",`<span><span aria-hidden="true">☀ </span>${t("thLight")}</span>`],["dark",`<span><span aria-hidden="true">☾ </span>${t("thDark")}</span>`]],theme)}
    ${seg("pStart",t("startWith"),[["cam",t("swCam")],["draw",t("swDraw")]],u.prefs.start)}
+   ${seg("pIdle",t("idleLbl"),[["on",t("idleOn")],["off",t("idleOff")]],u.prefs.idle==="off"?"off":"on")}
    <h3 class="sectionhead">${t("activity")}</h3>
    <div class="rows"><div class="row"><span class="grow"><strong>${t("washes",n)}</strong></span>
      ${n?`<button class="btn small secondary" type="button" id="clearH">${t("clearHist")}</button>`:""}</div></div>
@@ -1422,6 +1496,8 @@ function renderAccount(){
   wireMachEdit();
   main.querySelectorAll("input[name=pLang]").forEach(r=>r.onchange=()=>{if(r.value!==lang){setLang(r.value);focusEl(`input[name=pLang][value=${lang}]`);}});
   main.querySelectorAll("input[name=pSize]").forEach(r=>r.onchange=()=>{u.prefs.size=r.value;saveUser();render();focusEl(`input[name=pSize][value=${r.value}]`);announce(t("saved"));});
+  main.querySelectorAll("input[name=pTheme]").forEach(r=>r.onchange=()=>{setTheme(r.value);focusEl(`input[name=pTheme][value=${r.value}]`);announce(t("saved"));});
+  main.querySelectorAll("input[name=pIdle]").forEach(r=>r.onchange=()=>{u.prefs.idle=r.value;saveUser();announce(t("saved"));toast(t("saved"));log("idle-pref",{v:r.value});});
   main.querySelectorAll("input[name=pStart]").forEach(r=>r.onchange=()=>{u.prefs.start=r.value;saveUser();announce(t("saved"));toast(t("saved"));});
   const ch=document.getElementById("clearH");
   if(ch)ch.onclick=()=>{const old=u.history;u.history=[];saveUser();render();focusEl("#soBtn");
@@ -1748,6 +1824,7 @@ function renderStep(){
     canNext=found&&S.started==="done";
   }
   const showDrawBtn=isLive&&S.recog!=="miss";
+  /* camera / drawing switch sits above the picture, so it is seen before the picture and the step's answers [HCI: visibility; user control] */
   const tools=[
     isLive&&found?`<button class="btn small secondary" type="button" data-act="move">${t("moveRing")}</button>`:"",
     showDrawBtn?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`:(S.forceDraw?`<button class="btn small secondary" type="button" data-act="cam">${t("useCamera")}</button>`:"")
@@ -1759,13 +1836,13 @@ function renderStep(){
     <h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s2)">${t("s"+n+"t")}</h2>
     <p>${t("s"+n+"i")}</p>
     ${manRef(STEP_MAN[n])}
+    ${tools?`<div class="toolrow">${tools}</div>`:""}
     ${cam}
     ${placing?rs:""}
     ${S.camera==="loading"?"":stageHTML(overlay)}
     ${caution?`<div class="caution"><strong><span aria-hidden="true">⚠ </span>${t("caution")}</strong>${caution}</div>`:""}
     ${placing?"":rs}
     ${body}
-    ${tools?`<div class="toolrow">${tools}</div>`:""}
     <div id="needMsg"></div>
     <div class="navrow">
       <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
@@ -1827,6 +1904,8 @@ function renderDone(){
     Fitts – large labelled button in the thumb zone; honesty/transparency – limits stated in the chat;
     privacy – the facilitator log stores only the matched topic, never the typed text]
    ================================================================ */
+/* round chat button icon: a speech bubble with three dots (the familiar "chat" sign, as in messaging apps) */
+const CHAT_ICON=`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M6 5h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H14l-6 5v-5H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="10.5" cy="14" r="2" fill="#AD7099"/><circle cx="16" cy="14" r="2" fill="#AD7099"/><circle cx="21.5" cy="14" r="2" fill="#AD7099"/></svg>`;
 const BUBBLE=`<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="21" r="16" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2.5"/><circle cx="32.5" cy="7.5" r="4" fill="#fff" stroke="#2E2C6B" stroke-width="1.5"/><ellipse cx="12.5" cy="13" rx="3.5" ry="2" fill="#fff" opacity=".85" transform="rotate(-35 12.5 13)"/><circle cx="15" cy="20" r="2.2" fill="#2E2C6B"/><circle cx="25" cy="20" r="2.2" fill="#2E2C6B"/><path d="M14.5 26c3 3 8 3 11 0" fill="none" stroke="#2E2C6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="25" r="1.9" fill="#AD7099" opacity=".55"/><circle cx="29" cy="25" r="1.9" fill="#AD7099" opacity=".55"/></svg>`;
 /* tappable questions -> topic */
 const CHAT_Q={step:"qStep",num:"qNum",click:"qClick",count:"nCount",tray:"qTray",soft:"qSoft",amount:"qAmount",load:"qLoad",noclick:"qNoClick"};
@@ -1853,7 +1932,7 @@ const BOT_KW=[
 /* topic -> [answer text key, manual page id] (answers reuse the app's own wording where it exists) */
 const BOT_A={tray:["s1i","parts"],soft:["aSoft","detergent"],amount:["aAmount","detergent"],load:["aLoad","loading"],num:["n32a","panel"],
   click:["nClicka","normal"],noclick:["s6no","trouble"],count:["nCounta","normal"],program:["s5i","programs"],power:["s4i","panel"],start:["s6i","start"],
-  camera:["aCamera",null],error:["aError","trouble"],who:["aWho",null],thanks:["aThanks",null],hi:["chatHi",null],unknown:["aUnknown","trouble"]};
+  camera:["aCamera",null],error:["aError","trouble"],who:["aWho",null],thanks:["aThanks",null],hi:["chatHi",null],hiAgain:["chatHiAgain",null],unknown:["aUnknown","trouble"]};
 function botIntent(q){
   const s=" "+q.toLowerCase().replace(/[?!.,؟،۔]/g," ")+" ";
   for(const [id,kws] of BOT_KW)for(const k of kws){
@@ -1894,8 +1973,10 @@ function ask(q,fromChip){
   chatBusy=true; setChips([]); document.getElementById("typing").hidden=false; chatScroll();
   setTimeout(()=>{chatBusy=false;if(!chatDlg.open)return;document.getElementById("typing").hidden=true;addMsg({who:"bot",intent,step});setChips(nextChips());chatScroll();},700);
 }
-function openChat(){
-  if(!chatLog.length)chatLog.push({who:"bot",intent:"hi"});
+/* Every time the chat opens, Bubbles says hi (after a short "typing…"): the full greeting the first time, a short one after that.
+   again=true only re-draws the open chat (language change) without a new greeting. */
+function openChat(again){
+  const greet=!again;
   chatBusy=false;
   chatBody.innerHTML=`<div class="chathead">${BUBBLE}<div class="grow"><h2 id="chatTitle" tabindex="-1">${t("chatName")}</h2><p>${t("chatSub")}</p></div>
      <button class="btn small secondary" type="button" id="chatX" aria-label="${t("chatClose")}"><span aria-hidden="true">✕</span></button></div>
@@ -1909,17 +1990,24 @@ function openChat(){
      <button class="btn" type="submit">${t("chatSend")}</button></form>`;
   chatBody.querySelector("#chatX").onclick=()=>chatDlg.close();
   chatBody.querySelector("#chatForm").onsubmit=e=>{e.preventDefault();const i=document.getElementById("chatIn"),v=i.value.trim();if(!v||chatBusy)return;i.value="";ask(v,false);};
-  setChips(nextChips());
-  showDlg(chatDlg); document.getElementById("chatTitle").focus(); chatScroll(); log("chat-open");
+  if(greet){
+    const intent=chatLog.length?"hiAgain":"hi"; chatBusy=true; document.getElementById("typing").hidden=false;
+    setTimeout(()=>{chatBusy=false;if(!chatDlg.open)return;document.getElementById("typing").hidden=true;addMsg({who:"bot",intent});setChips(nextChips());
+      /* show the greeting from its first line ("Hi! 👋"), not scrolled past it */
+      const sc=document.getElementById("chatScroll"),el=document.getElementById("msgs").lastElementChild;
+      sc.scrollTop+=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;},600);
+  } else setChips(nextChips());
+  if(!again){showDlg(chatDlg); document.getElementById("chatTitle").focus(); log("chat-open");}
+  chatScroll();
 }
 chatBody.addEventListener("click",e=>{const b=e.target.closest("[data-chatman]");if(!b)return;const id=b.dataset.chatman;chatDlg.close();
   if(S.screen==="step")openManSheet(id); else {const r=S.screen==="manual"?S.manReturn:null;go("manual/"+id);S.manReturn=r;render();}});
 chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();});
-chatFab.onclick=openChat;
+chatFab.onclick=()=>openChat();
 /* keep the button above the tab bar or the sticky Back/Next bar, and leave room so it never hides the last item */
 function placeFab(){
   chatFab.hidden=!["machine","home","task","step","done","help","account","manual"].includes(S.screen);
-  chatFab.innerHTML=`${BUBBLE}<span>${t("chatOpen")}</span>`;
+  chatFab.innerHTML=CHAT_ICON; chatFab.setAttribute("aria-label",t("chatOpen")); chatFab.title=t("chatOpen");
   let h=0;
   if(!tabbar.hidden)h=tabbar.offsetHeight;
   else{const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];if(bar&&getComputedStyle(bar).position==="sticky")h=bar.offsetHeight;}
@@ -1927,6 +2015,83 @@ function placeFab(){
   main.style.paddingBottom=!tabbar.hidden&&!chatFab.hidden?"5rem":"";
 }
 addEventListener("resize",()=>placeFab());
+
+/* ================================================================
+   IDLE ALERT – first wash only (the step screens). No tap or key press for 1 minute →
+   5 s of: vibration, a buzzer sound, the phone's flashlight (if the live camera is on and the phone allows it)
+   and a slowly flashing bright screen with "Still there?". Any tap or key stops it at once.
+   While a step is open the screen is kept awake (Screen Wake Lock), so the light alert can be seen.
+   Repeats after another minute of no taps, at most 3 times; then waits for the next tap. Off switch in Account → Preferences.
+   Pauses while the manual sheet or the chat is open, and when the app is in the background.
+   Browser limits: iPhones (Safari) have no web vibration or flashlight control; sound needs one earlier tap (the user tapped
+   "First wash", so it is unlocked). A web page cannot wake a screen that has already gone off; the wake lock stops it going off.
+   ================================================================ */
+const IDLE_MS=60000 /* 1 minute: long enough for pouring detergent or loading clothes */, ALERT_MS=5000, IDLE_MAX=3;
+let idleT=null, alertT=null, alertOn=false, idleCount=0, actx=null, osc=null, wakeLock=null, idleScreen=null;
+const idleAl=document.getElementById("idleAlert");
+const idleWanted=()=>S.screen==="step"&&!!S.user&&S.user.prefs.idle!=="off"&&document.visibilityState==="visible";
+const dlgOpen=()=>[...document.querySelectorAll("dialog")].some(d=>d.open);
+function idleArm(){clearTimeout(idleT);idleT=null;if(idleWanted()&&idleCount<IDLE_MAX)idleT=setTimeout(idleFire,IDLE_MS);}
+function idleFire(){
+  if(!idleWanted())return;
+  if(dlgOpen()){idleArm();return;}            /* reading the manual or chatting counts as busy */
+  idleCount++; alertOn=true; log("idle-alert",{step:S.step,n:idleCount});
+  document.getElementById("idleT").textContent=t("idleT");
+  document.getElementById("idleP").textContent=t("idleP",S.step);
+  document.getElementById("idleBtn").textContent=t("idleBtn");
+  idleAl.hidden=false; document.getElementById("idleT").focus(); announce(t("idleT")+" "+t("idleP",S.step));
+  if(navigator.vibrate)navigator.vibrate([700,300,700,300,700,300,700,300,700]);   /* 5 s */
+  buzz(true); torch(true);
+  alertT=setTimeout(()=>{idleStop(false);idleArm();},ALERT_MS);
+}
+function idleStop(byUser){
+  clearTimeout(alertT); if(!alertOn)return; alertOn=false;
+  const hadFocus=idleAl.contains(document.activeElement);
+  idleAl.hidden=true; if(navigator.vibrate)navigator.vibrate(0); buzz(false); torch(false);
+  if(byUser)log("idle-answered",{step:S.step});
+  if(byUser||hadFocus)focusEl("#screenTitle");
+}
+/* buzzer: 5 short two-tone beeps over 5 s (Web Audio, no sound file needed) */
+function buzz(on){
+  if(osc){try{osc.stop();}catch(e){}osc=null;}
+  if(!on||!actx)return;
+  const g=actx.createGain(), o=actx.createOscillator(), t0=actx.currentTime;
+  o.type="square"; g.gain.setValueAtTime(0,t0);
+  for(let i=0;i<5;i++){const a=t0+i;o.frequency.setValueAtTime(880,a);o.frequency.setValueAtTime(660,a+.35);
+    g.gain.setValueAtTime(.18,a);g.gain.setValueAtTime(0,a+.7);}
+  o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0+ALERT_MS/1000); osc=o;
+}
+/* flashlight: only with the live back camera on, and only where the browser offers "torch" (mostly Android Chrome) */
+async function torch(on){
+  const tr=S.stream?.getVideoTracks?.()[0]; if(!tr)return;
+  try{if(tr.getCapabilities?.().torch)await tr.applyConstraints({advanced:[{torch:on}]});}catch(e){}
+}
+async function wake(on){
+  try{
+    if(on&&!wakeLock&&navigator.wakeLock&&document.visibilityState==="visible"){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;});}
+    if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}
+  }catch(e){wakeLock=null;}
+}
+/* called after every render: start on entering a step, stop on leaving the task */
+function idleSync(){
+  const inStep=S.screen==="step";
+  if(inStep&&idleScreen!=="step"){idleCount=0;idleArm();wake(true);}
+  if(!inStep&&idleScreen==="step"){clearTimeout(idleT);idleT=null;idleStop(false);wake(false);}
+  idleScreen=S.screen;
+}
+/* any tap, click or key press = the user is here: stop the alert and start counting again */
+function userActive(e){
+  if(!actx&&(window.AudioContext||window.webkitAudioContext)){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(actx&&actx.state==="suspended")actx.resume();
+  /* a tap on the alert closes it on "click", so the same tap cannot also press a button underneath */
+  if(alertOn&&!(e.type==="pointerdown"&&idleAl.contains(e.target)))idleStop(true);
+  idleCount=0; if(S.screen==="step")idleArm();
+}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,userActive,true));
+idleAl.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();idleStop(true);});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){if(S.screen==="step"){wake(true);idleArm();}}
+  else{clearTimeout(idleT);idleT=null;idleStop(false);}});
 
 /* ================================================================
    FACILITATOR (Wizard-of-Oz) + DESIGN RATIONALE
@@ -1937,6 +2102,7 @@ wt.onclick=()=>{wiz.hidden=!wiz.hidden;wt.setAttribute("aria-expanded",String(!w
 document.getElementById("wizFound").onclick=()=>setRecog("found");
 document.getElementById("wizMiss").onclick=()=>setRecog("miss");
 document.getElementById("wizClick").onclick=()=>{if(S.step===6&&S.recog==="found")heardClick();};
+document.getElementById("wizIdle").onclick=()=>{if(S.screen==="step"){idleCount=0;clearTimeout(idleT);idleFire();}else toast("Open a step first.");};
 document.getElementById("wizCam").onclick=()=>{stopCam();S.forceDraw=true;S.camera="draw";if(S.screen==="step"){S.recog==="found"?render():startRecog();}};
 document.getElementById("wizReset").onclick=()=>{if(!S.user)return;stopCam();S.user.progress=null;saveUser();Object.assign(S,freshAnswers());S.off={};S.taskReady=false;go("home");};
 document.getElementById("wizWipe").onclick=()=>{store.del("konnect_users");store.del("konnect_session");store.del("konnect_lastEmail");stopCam();S.user=null;S.taskReady=false;go("landing");toast("All test accounts deleted.");};

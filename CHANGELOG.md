@@ -2,6 +2,52 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-03 (D7): Idle alert after 1 minute
+
+- The first-wash idle alert now starts after **1 minute** with no tap or key press (was 15 seconds), so it doesn't go off while someone is pouring detergent or loading clothes. It still lasts 5 seconds, repeats after another minute, at most 3 times. Design-rationale note updated.
+- Checked in headless Edge (virtual clock): no alert at 59 s, alert with vibration at 61 s.
+
+## 2026-12-03 (D7): Bubbles chat: the type-and-send bar no longer scrolls away
+
+- Fixed: when the conversation got long, the whole chat box scrolled, so the question box and **Send** button moved up with the messages. Now only the messages scroll; the Bubbles header and the type-and-send bar stay fixed. Cause: on a laptop the chat box took its height from the browser window instead of the phone frame. The chat box now fills the phone frame (max 720 px) and cannot scroll itself.
+- Also fixed (it was there before this change): on a wide but short window (under 480 px tall, e.g. a phone held sideways) dialogs were sized as if inside the phone frame while the page showed the full-screen app. Dialogs now use the same size rule as the page.
+- Checked in headless Edge at 390×760, 1400×900, 1400×700 and 1400×560 after a few questions: the bar's bottom lines up with the chat box's bottom and the messages scroll on their own. Not checked on a phone.
+
+## 2026-12-03 (D7): Camera / drawing switch moved above the picture
+
+- On the first-wash step screens, the **Use camera** button (and **Show a drawing instead** / **Move the marker** when the live camera is on) now sits just **above** the camera picture or drawing, under the manual link, instead of below the step's answers.
+- Checked in headless Edge at 390 px: Step 2 in English and Step 1 in Urdu, button is before the picture. Not checked on a phone or with the live camera.
+
+## 2026-12-03 (D7): Idle alert during the first wash
+
+- On the step screens of the first wash, if nobody taps the screen or presses a key for **15 seconds**, a **5-second alert** starts:
+  - **vibration** (5 pulses);
+  - a **buzzer sound** (5 two-tone beeps, made with Web Audio; no sound file);
+  - the **flashlight** turns on, when the live back camera is in use and the browser allows it (mostly Android Chrome);
+  - the **screen flashes** slowly between pink and white (1 s fade, under the WCAG 3-flashes-per-second limit; steady pink with reduced motion), with a 🔔 card "Still there? You're on Step n. Tap anywhere to carry on." and a big **I'm here** button.
+- Any tap or key stops it at once. A tap on the alert closes it on release, so the same tap can't press a button underneath. Focus returns to the step title. It repeats after another 15 s with no taps, at most 3 times, then waits for the next tap.
+- While a step is open the app asks the browser to keep the screen awake (Screen Wake Lock), so the light alert can be seen. A web page can't switch a screen back on once it has gone off.
+- It pauses while the manual sheet or the chat is open, and while the app is in the background. **Account → Preferences → "Alert me if I stop tapping during a wash": On | Off** (default On).
+- Browser limits: iPhone Safari has no web vibration or flashlight control; there the sound and the flashing screen still work. Sound is unlocked by the user's earlier tap.
+- The facilitator panel has an "Idle alert now" button for test sessions; the log records alert shown and answered (step and count only).
+- New strings in EN/UR/Roman Urdu (**Urdu and Roman Urdu need a native-reader check**); design-rationale note added for the step screen.
+- Checked in headless Edge (virtual clock): no alert at 14 s, alert at 15 s with vibration and sound started, it ends by itself at 20 s, the tap on "I'm here" closes it without passing through, Off setting means no alert, stops after 3 alerts; screenshots in light, dark and Urdu. **Not checked on a real phone**: vibration, the buzzer's loudness, the flashlight and the wake lock all need a test on an Android phone and an iPhone.
+
+## 2026-12-03 (D7): Bubbles button is now a round chat icon; Bubbles says hi
+
+- The "Ask Bubbles" pill is now a **round 60 px button with a chat icon** (white speech bubble with three dots, on indigo with a white ring), same place (bottom right, bottom left in Urdu, above the tab bar or Back/Next bar). Screen readers still hear "Ask Bubbles" (aria-label), and it has a tooltip on desktop.
+- **Bubbles says hi every time the chat opens:** after a short "Bubbles is typing…", the first open shows the full greeting (now starting "Hi! 👋"), later opens show "Hi again! 👋 What can I help you with?". The chat scrolls to the top of the greeting so "Hi" is visible. Changing language with the chat open does not add another greeting.
+- Landing step 3 now says "Tap the round chat button 💬…" instead of naming the old label. Design-rationale note updated. New strings in EN/UR/Roman Urdu (**Urdu and Roman Urdu need a native-reader check**).
+- Trade-off: the button no longer has a visible word on it; the speech-bubble icon is the common chat sign, and the Help tab still has a labelled "Ask Bubbles" row.
+- Checked in headless Edge at 390 px: the button on Home in light and dark mode, first open (English, and Urdu in dark mode) and reopen ("Hi again"). No script errors. Not checked on a phone.
+
+## 2026-12-03 (D7): Dark mode; no duplicate language row on Account
+
+- **Account:** the language row in the header is hidden on the Account screen, because Preferences → Language is right there. It still shows on every other screen.
+- **Dark mode:** new preference **Screen colour: ☀ Light | ☾ Dark** (Account → Preferences, after Text size). It switches at once and is remembered on this device (`konnect_theme`) and in the user's preferences; on the first visit it follows the phone's own light/dark setting. The header, buttons and brand colours stay; backgrounds go dark navy and text/borders that used dark indigo switch to light lavender. Aimed at 4.5:1 text contrast, not measured with a tool. The camera tags and machine drawings keep their light colours.
+- New strings in EN/UR/Roman Urdu (Urdu روشن / گہرا and Roman Roshan / Gehra **need a native-reader check**); design-rationale notes added under Account.
+- Checked in headless Edge at 390 px, dark mode: Account (no language row, Screen colour control, machine dropdowns), Account in Urdu, Home, Step 2, the Bubbles chat, Help; light mode unchanged. Fixed two dark-mode problems found that way (stepper current step and the "Go to a step" label were too faint). No script errors. Not checked on a phone, and contrast not measured.
+
 ## 2026-12-03 (D7): Change machine with two typable dropdowns
 
 - Account → My machine → **Change** opens a panel in place (instead of going back to the picture cards) with two dropdowns you can **type in or pick from**: **Machine type** (Washing machine, Air fryer, Fridge) and **Model**. Typing filters the list; ▾ shows every option; ↑ ↓ Enter Esc work; a typed name that exactly matches an option is accepted. Built as an ARIA combobox + listbox; results count is announced to screen readers. Search also matches the English and Roman Urdu names, so typing "fridge" finds فریج in Urdu.
