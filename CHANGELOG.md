@@ -2,6 +2,29 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-03 (D7): "Bubbles" chat helper
+
+- New **"Ask Bubbles"** button (bubble-face icon + label, bottom right, mirrored to bottom left in Urdu) on every screen except the sign-in, sign-up and edit-profile forms. It sits above the tab bar or the sticky Back/Next bar, and Home/Help/Account get extra bottom space so it never hides the last item.
+- Tapping it opens a chat sheet: Bubbles greets the user, offers tappable questions (Help with this step, detergent tray, MAIN WASH or SOFTENER, how much detergent, how much to load, the display number, the lid click, "it won't start"), and accepts typed questions. Answers come with an "Open manual p. X" button; from a step the manual opens as a sheet so the step is kept.
+- **Not a live AI.** Answers are fixed and picked by keyword matching (English, Urdu, Roman Urdu) from the app's own wording (step text, "Is this normal?" answers, sample manual). The chat says so at the top and when asked "who are you". A real AI would need a server to hold the API key; it can't go in this static page.
+- Privacy: in facilitator mode the log stores only the matched topic, never what the user typed. The conversation is kept only until sign-out or page close.
+- New strings in English, Urdu and Roman Urdu; **the Urdu and Roman Urdu are AI-drafted and need a native-reader check.**
+- Checked in headless Edge at 390 px: button placement on Home, an English chat (typed question, tapped question, unknown question), an Urdu chat opened from Step 4; keyword matching on 26 sample questions in the three languages (all correct after fixing two). Not checked on a phone or with a screen reader.
+
+## 2026-12-03 (D7): Roman Urdu
+
+- Added **Roman Urdu** (Urdu in English letters, left to right, `lang="ur-Latn"`) as a third language: every app string and the sample manual.
+- Language choice in the header: a row under the Konnect name reads "Language" followed by **English | اردو | Roman Urdu**, each in its own script; the current one is filled white and ticked ✓. One tap switches, there is no hidden menu. (A first version used a globe icon with "EN" that opened a dialog; it was replaced because household users may not read a globe icon or "EN" as "language".) Buttons are 44 px tall. In Urdu the row is mirrored. Account → Language has the same three options.
+- The chosen language is remembered on this device (`konnect_lang`), also before sign-in. Arrow direction now follows the text direction, not the language.
+- **The Roman Urdu is AI-drafted and needs a native-reader check.**
+- Checked in headless Edge: page loads in Roman Urdu, the dialog lists the three languages, switching to Urdu turns the page right to left, the sign-up checklist and password error appear in Roman Urdu, no script errors. Not checked on a phone or by eye.
+
+## 2026-12-03 (D7): password rules
+
+- Sign-up password must be 8–32 characters with an uppercase letter, a lowercase letter, a number and a symbol (spaces don't count as a symbol). A checklist under the field ticks each rule as the user types (with "done"/"not yet" for screen readers); the error names only the rules still missing. English and Urdu strings added; **the Urdu is AI-drafted and needs a native-reader check.**
+- Sign-in only checks that a password was entered, so accounts made before this rule still work.
+- Not browser-tested (no Node or headless browser on this machine).
+
 ## 2026-12-03 (D7): rebuilt app shell
 
 - Replaced `konnect-prototype.html` (and `site/index.html`) with the team's D7 build (`B05-D7-Konnect.html`): landing page, sign-up/sign-in and guest mode (accounts kept in `localStorage` on this device only), machine picker, Home with "Continue where you left off" and a step list, bottom tab bar (Home, Help, Account), Account preferences (language, text size, camera or drawing), a 6-button stepper grouped into Prepare / Set / Start, hash routing so browser Back works, a phone frame on desktop, and an in-app sample manual with a page link on every step.

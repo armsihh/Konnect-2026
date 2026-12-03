@@ -61,6 +61,18 @@ header.top .btn.secondary:hover{background:rgba(255,255,255,.18)}
 header.top .btn.help{background:var(--pink);border-color:var(--pink);color:var(--indigo-dark);box-shadow:none}
 header.top .btn.help:hover{background:#FFC9CD;border-color:#FFC9CD}
 header.top :focus-visible{outline-color:#fff}
+/* Language row [HCI: recognition over recall – every language is shown by its own name in its own script, so a reader
+   recognises "اردو" or "English" without knowing an icon; one tap, no hidden menu; selected = filled + ✓ (not colour alone);
+   44 px targets (Fitts)] */
+header.top{flex-wrap:wrap}
+.langbar{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s1) var(--s2);margin-top:var(--s2)}
+.langlbl{font-size:1rem;font-weight:700;color:#E9E4F5}
+.langseg{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden}
+.lopt{font:inherit;font-size:1rem;font-weight:700;min-height:2.75rem;padding:0 .625rem;background:transparent;color:#fff;border:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.lopt + .lopt{border-inline-start:2px solid #fff}
+.lopt:hover{background:rgba(255,255,255,.18)}
+.lopt[aria-pressed="true"]{background:#fff;color:var(--indigo-dark);cursor:default}
+header.top .lopt:focus-visible{outline:3px solid var(--pink);outline-offset:-5px}
 .stripe{display:flex;height:8px;background:var(--indigo)}
 .stripe i{flex:1}.stripe i:nth-child(1){background:var(--pink)}.stripe i:nth-child(2){background:var(--mauve)}
 .stripe i:nth-child(3){background:var(--violet)}.stripe i:nth-child(4){background:var(--indigo-dark)}
@@ -113,6 +125,10 @@ main{flex:1;padding:var(--s4) var(--s3) var(--s3);background:var(--surface);bord
 .field input[readonly]{background:var(--bg);border-style:dashed}
 .errtext{color:var(--err);font-weight:700;font-size:1rem;margin:var(--s1) 0 0;min-height:0}
 .errtext:empty{display:none}
+.pwrules{list-style:none;margin:var(--s1) 0 0;padding:0;font-size:1rem;color:var(--muted)}
+.pwrules li{display:flex;gap:var(--s2);align-items:baseline}
+.pwrules .mk{flex:0 0 1.25rem;text-align:center;font-weight:800}
+.pwrules li.met{color:var(--ok);font-weight:700}
 .errtext::before{content:"! ";}
 .formfoot{text-align:center;margin-top:var(--s3)}
 
@@ -298,6 +314,38 @@ footer.foot{padding:var(--s2) var(--s3);font-size:1rem;color:var(--muted);backgr
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s3)}
 .sample{font-size:1rem;background:#F3F1FA;border:2px dashed #C9C3E0;border-radius:10px;padding:var(--s2) var(--s3);margin-bottom:var(--s3);color:var(--muted)}
 
+/* ---------- Bubbles chat [HCI: help on demand; Fitts – labelled pill in the thumb zone; recognition – tappable questions] ---------- */
+.fab{position:fixed;inset-inline-end:16px;bottom:88px;z-index:7;display:inline-flex;align-items:center;gap:8px;min-height:3.25rem;padding-block:4px;padding-inline:6px 18px;
+  border-radius:999px;border:2px solid #fff;background:var(--indigo);color:#fff;font:inherit;font-size:1rem;font-weight:700;box-shadow:0 4px 14px rgba(31,29,61,.35);cursor:pointer}
+.fab svg{width:40px;height:40px;flex:0 0 auto}
+.fab:hover{background:var(--indigo-dark)}
+.fab:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+#chatDlg{height:calc(100dvh - 48px);max-height:720px}
+.chatwrap{display:flex;flex-direction:column;height:100%;border-top:8px solid var(--pink)}
+.chathead{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}
+.chathead > svg{width:48px;height:48px;flex:0 0 auto}
+.chathead .grow{flex:1;min-width:0}
+.chathead h2{font-size:var(--t2);margin:0}
+.chathead p{margin:0;font-size:1rem;color:var(--muted)}
+.chatnote{font-size:1rem;color:var(--muted);background:var(--bg);margin:0;padding:var(--s2) var(--s3)}
+.scroller{flex:1;min-height:0;overflow-y:auto;padding:var(--s3);background:#FBF8FC}
+.msgs{display:flex;flex-direction:column;gap:var(--s2)}
+.msg{max-width:85%;padding:var(--s2) var(--s3);border-radius:18px;line-height:1.45}
+.msg p{margin:0}
+.msg.bot{background:#fff;border:2px solid var(--line);border-end-start-radius:4px}
+.msg.me{align-self:flex-end;background:var(--indigo);color:#fff;border-end-end-radius:4px}
+.botrow{display:flex;gap:var(--s2);align-items:flex-end;align-self:flex-start;max-width:100%}
+.botrow > svg{width:32px;height:32px;flex:0 0 auto}
+.msg .btn{margin-top:var(--s2);text-align:start}
+.typing{color:var(--muted);font-size:1rem;font-style:italic;margin:var(--s2) 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.chips:empty{display:none}
+.chip{font:inherit;font-size:1rem;font-weight:700;min-height:2.75rem;padding:var(--s1) var(--s3);border-radius:999px;border:2px solid var(--indigo);background:#fff;color:var(--indigo);cursor:pointer;text-align:start}
+.chip:hover{background:var(--pink-soft)}
+.chatform{display:flex;gap:var(--s2);padding:var(--s2) var(--s3) var(--s3);border-top:1px solid var(--line);background:#fff}
+.chatform input{flex:1;min-width:0;font:inherit;min-height:3rem;padding:var(--s2) var(--s3);border:2px solid #8C87A6;border-radius:999px;color:var(--ink)}
+.chatform input:focus{border-color:var(--indigo);outline:3px solid var(--pink);outline-offset:0}
+
 /* ================= MOBILE APP SHELL =================
    On a phone: full-screen app (no page chrome, safe-area aware).
    On a laptop/desktop: the same app inside a phone frame (iPhone 14 shape, 390 x 844).
@@ -329,6 +377,7 @@ header.top{padding-top:calc(var(--s3) + env(safe-area-inset-top))}
   .tabbar{padding-bottom:18px}
   .navrow,.navcol{padding-bottom:22px}
   .toast{position:absolute;bottom:104px;width:calc(100% - 32px)}
+  .fab{position:absolute}
   dialog{max-width:360px}
   .facpanel{width:340px;flex:0 0 auto;align-self:center}
   .facpanel .foot{border-radius:16px 16px 0 0}
@@ -363,6 +412,7 @@ img,svg,video,table{max-width:100%}
   <div id="live" class="visually-hidden" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><p id="toastMsg"></p><button class="btn small" type="button" id="toastBtn" hidden></button></div>
+<button class="fab" id="chatFab" type="button" aria-haspopup="dialog" hidden></button>
 <div class="homebar" aria-hidden="true"></div>
 </div></div>
 <aside class="facpanel" id="facpanel">
@@ -393,6 +443,7 @@ img,svg,video,table{max-width:100%}
 <dialog id="normalDlg" aria-labelledby="normalTitle"><div class="dlg" id="normalBody"></div></dialog>
 <dialog id="confirmDlg" aria-labelledby="confirmTitle"><div class="dlg" id="confirmBody"></div></dialog>
 <dialog id="manDlg" aria-labelledby="manDlgTitle"><div class="dlg" id="manBody"></div></dialog>
+<dialog id="chatDlg" aria-labelledby="chatTitle"><div class="chatwrap" id="chatBody"></div></dialog>
 <dialog id="whyDlg" aria-labelledby="whyTitle"><div class="dlg" id="whyBody"></div></dialog>
 
 <script>
@@ -419,14 +470,15 @@ const T={
   suTitle:"Create your account", suSub:"Konnect will remember your machine and where you stopped.",
   siTitle:"Welcome back", siSub:"Sign in to continue where you left off.",
   fName:"Your name", fEmail:"Email", fEmailHint:"For example: name@example.com",
-  fPass:"Password", fPassHint:"At least 8 characters.", show:"Show", hide:"Hide",
+  fPass:"Password", fPassHint:"8 to 32 characters, with an uppercase letter, a lowercase letter, a number and a symbol.", show:"Show", hide:"Hide",
   showPw:"Show password", hidePw:"Hide password",
   suBtn:"Create account", siBtn:"Sign in", haveAcc:"Already have an account?", signinLink:"Sign in",
   noAcc:"New to Konnect?", signupLink:"Create an account", back:"Back",
-  errName:"Enter your name.", errEmail:"Enter an email like name@example.com.", errPass:"Use at least 8 characters.",
+  errName:"Enter your name.", errEmail:"Enter an email like name@example.com.", errPass:l=>`Your password still needs: ${l}.`, errPassEmpty:"Enter your password.",
   errExists:"There is already an account with this email on this device. Sign in instead.",
   errLogin:"The email or password is not right. Check both and try again.",
-  pwCount:n=>`${n} of 8 characters`, pwOk:"Long enough ✓",
+  pwLen:"8 to 32 characters", pwUpper:"an uppercase letter (A–Z)", pwLower:"a lowercase letter (a–z)", pwNum:"a number (0–9)", pwSym:"a symbol, such as ! @ # $ %",
+  pwMet:"done", pwNotMet:"not yet", pwSep:", ",
   // Machine
   mTitle:"Which machine do you have?", mSub:"Pick the one that looks like yours. You can change it later in Account.",
   mPan:"Panasonic NA-F135A1", mPanSub:"Top-load · 13.5 kg · lid opens upward",
@@ -528,7 +580,24 @@ const T={
   manContents:"Contents", manOpenFull:"Open full manual", manBackStep:n=>`Back to Step ${n}`, manGotIt:"Back to the step",
   manPage:p=>`p. ${p}`, manPageOf:p=>`Page ${p} of 16`, prevPage:"Previous page", nextPage:"Next page",
   manRefLbl:"Manual", manRefAria:(p,ti)=>`Open manual page ${p}: ${ti}`, helpManual:"Machine manual", helpManualSub:"All pages, with page numbers",
-  manTrouble:"Open Troubleshooting (p. 15)"
+  manTrouble:"Open Troubleshooting (p. 15)",
+  chatOpen:"Ask Bubbles", chatName:"Bubbles", chatSub:"Your washing helper", chatClose:"Close chat", chatYou:"You",
+  chatNote:"Prototype: Bubbles answers from this app's guide and sample manual. It is not a live AI and cannot see your machine.",
+  chatHi:"Hi! I'm Bubbles. Ask me about your washing machine, or tap a question below.",
+  chatPh:"Type your question…", chatSend:"Send", chatTyping:"Bubbles is typing…", chatInput:"Your question", chatSuggest:"Questions you can tap",
+  qStep:"Help with this step", qTray:"Where is the detergent tray?", qSoft:"MAIN WASH or SOFTENER?", qAmount:"How much detergent?",
+  qLoad:"How much can I load?", qNum:"What is the number on the display?", qClick:"I heard a click. Is that OK?", qNoClick:"It won't start",
+  aSoft:"Detergent goes in MAIN WASH, the left compartment (square symbol ▢). SOFTENER, with the flower symbol ✿, is only for fabric softener.",
+  aAmount:"Use the amount printed on your detergent bottle. The manual's table is on p. 6.",
+  aLoad:"Keep the top of the load below the maximum-level mark inside the drum. You don't need to weigh anything. The machine takes up to 13.5 kg of laundry.",
+  aCamera:"If Konnect can't find a part: lift the lid fully, hold the phone about 40 cm away and make sure the area is well lit. You can also tap “Show a drawing instead”.",
+  aError:"Error codes and other problems are in Troubleshooting, manual p. 15.",
+  aThanks:"You're welcome! Happy washing.",
+  aWho:"I'm Bubbles, Konnect's helper. In this prototype I give set answers from the app's guide. I'm not a live AI and I can't see your machine.",
+  aNoTask:"Start “First wash” on Home and I'll help you step by step.",
+  aStep:(n,ti,ins)=>`You're on Step ${n}: ${ti}. ${ins}`,
+  aUnknown:"Sorry, I don't know that one yet. I only know about this machine's first wash. Try a question below, or see Troubleshooting (manual p. 15).",
+  aOpenMan:p=>`Open manual p. ${p}`
  },
  ur:{
   appname:"Konnect", tagline:"آپ کی مشین، قدم بہ قدم", isNormalBtn:"کیا یہ نارمل ہے؟", langName:"اردو",
@@ -547,14 +616,15 @@ const T={
   suTitle:"اپنا اکاؤنٹ بنائیں", suSub:"Konnect آپ کی مشین اور آپ کہاں رکے تھے یاد رکھے گا۔",
   siTitle:"خوش آمدید", siSub:"جہاں چھوڑا تھا وہیں سے جاری رکھنے کے لیے سائن ان کریں۔",
   fName:"آپ کا نام", fEmail:"ای میل", fEmailHint:"مثال: name@example.com",
-  fPass:"پاس ورڈ", fPassHint:"کم از کم 8 حروف۔", show:"دکھائیں", hide:"چھپائیں",
+  fPass:"پاس ورڈ", fPassHint:"8 سے 32 حروف، جن میں ایک بڑا انگریزی حرف، ایک چھوٹا انگریزی حرف، ایک ہندسہ اور ایک علامت ہو۔", show:"دکھائیں", hide:"چھپائیں",
   showPw:"پاس ورڈ دکھائیں", hidePw:"پاس ورڈ چھپائیں",
   suBtn:"اکاؤنٹ بنائیں", siBtn:"سائن ان", haveAcc:"اکاؤنٹ پہلے سے ہے؟", signinLink:"سائن ان کریں",
   noAcc:"Konnect پر نئے ہیں؟", signupLink:"اکاؤنٹ بنائیں", back:"پیچھے",
-  errName:"اپنا نام لکھیں۔", errEmail:"name@example.com جیسی ای میل لکھیں۔", errPass:"کم از کم 8 حروف استعمال کریں۔",
+  errName:"اپنا نام لکھیں۔", errEmail:"name@example.com جیسی ای میل لکھیں۔", errPass:l=>`پاس ورڈ میں ابھی یہ کمی ہے: ${l}۔`, errPassEmpty:"اپنا پاس ورڈ لکھیں۔",
   errExists:"اس ای میل کا اکاؤنٹ اس ڈیوائس پر پہلے سے موجود ہے۔ سائن ان کریں۔",
   errLogin:"ای میل یا پاس ورڈ درست نہیں۔ دونوں چیک کر کے دوبارہ کوشش کریں۔",
-  pwCount:n=>`8 میں سے ${n} حروف`, pwOk:"کافی لمبا ✓",
+  pwLen:"8 سے 32 حروف", pwUpper:"ایک بڑا انگریزی حرف (A–Z)", pwLower:"ایک چھوٹا انگریزی حرف (a–z)", pwNum:"ایک ہندسہ (0–9)", pwSym:"ایک علامت، جیسے ! @ # $ %",
+  pwMet:"مکمل", pwNotMet:"ابھی نہیں", pwSep:"، ",
   mTitle:"آپ کے پاس کون سی مشین ہے؟", mSub:"وہ چنیں جو آپ کی مشین جیسی لگتی ہے۔ بعد میں اکاؤنٹ میں بدل سکتے ہیں۔",
   mPan:"پیناسونک NA-F135A1", mPanSub:"ٹاپ لوڈ · 13.5 کلو · ڈھکن اوپر کھلتا ہے",
   mFront:"فرنٹ لوڈ مشینیں", mOther:"دوسرے ٹاپ لوڈ ماڈل", mSoon:"جلد آ رہا ہے",
@@ -650,9 +720,170 @@ const T={
   manContents:"فہرست", manOpenFull:"پورا مینوئل کھولیں", manBackStep:n=>`قدم ${n} پر واپس`, manGotIt:"قدم پر واپس",
   manPage:p=>`صفحہ ${p}`, manPageOf:p=>`صفحہ ${p} از 16`, prevPage:"پچھلا صفحہ", nextPage:"اگلا صفحہ",
   manRefLbl:"مینوئل", manRefAria:(p,ti)=>`مینوئل کا صفحہ ${p} کھولیں: ${ti}`, helpManual:"مشین کا مینوئل", helpManualSub:"تمام صفحات، صفحہ نمبر کے ساتھ",
-  manTrouble:"ٹربل شوٹنگ کھولیں (صفحہ 15)"
+  manTrouble:"ٹربل شوٹنگ کھولیں (صفحہ 15)",
+  chatOpen:"ببلز سے پوچھیں", chatName:"ببلز", chatSub:"آپ کا دھلائی کا مددگار", chatClose:"چیٹ بند کریں", chatYou:"آپ",
+  chatNote:"پروٹوٹائپ: ببلز اس ایپ کی گائیڈ اور نمونے کے مینوئل سے جواب دیتا ہے۔ یہ لائیو AI نہیں ہے اور آپ کی مشین نہیں دیکھ سکتا۔",
+  chatHi:"السلام علیکم! میں ببلز ہوں۔ اپنی واشنگ مشین کے بارے میں پوچھیں، یا نیچے کوئی سوال ٹیپ کریں۔",
+  chatPh:"اپنا سوال لکھیں…", chatSend:"بھیجیں", chatTyping:"ببلز لکھ رہا ہے…", chatInput:"آپ کا سوال", chatSuggest:"سوال جو آپ ٹیپ کر سکتے ہیں",
+  qStep:"اس قدم میں مدد", qTray:"ڈٹرجنٹ ٹرے کہاں ہے؟", qSoft:"MAIN WASH یا SOFTENER؟", qAmount:"کتنا ڈٹرجنٹ ڈالوں؟",
+  qLoad:"کتنے کپڑے ڈال سکتا ہوں؟", qNum:"ڈسپلے پر نمبر کیا ہے؟", qClick:"کلک کی آواز آئی، کیا یہ ٹھیک ہے؟", qNoClick:"مشین شروع نہیں ہو رہی",
+  aSoft:"ڈٹرجنٹ MAIN WASH میں جاتا ہے، بائیں خانہ (چوکور نشان ▢)۔ SOFTENER، پھول کے نشان ✿ والا، صرف فیبرک سافٹنر کے لیے ہے۔",
+  aAmount:"ڈٹرجنٹ کی بوتل پر لکھی مقدار استعمال کریں۔ مینوئل کی ٹیبل صفحہ 6 پر ہے۔",
+  aLoad:"لوڈ کا اوپری حصہ ڈرم کے اندر زیادہ سے زیادہ لیول کے نشان سے نیچے رکھیں۔ وزن کرنے کی ضرورت نہیں۔ مشین میں 13.5 کلو تک کپڑے آتے ہیں۔",
+  aCamera:"اگر Konnect کو پرزہ نہ ملے: ڈھکن پورا اٹھائیں، فون تقریباً 40 سینٹی میٹر دور رکھیں اور روشنی کا خیال رکھیں۔ آپ “اس کی جگہ تصویر دکھائیں” بھی ٹیپ کر سکتے ہیں۔",
+  aError:"ایرر کوڈ اور دوسرے مسائل مینوئل کے صفحہ 15 (ٹربل شوٹنگ) پر ہیں۔",
+  aThanks:"کوئی بات نہیں! خوش رہیں۔",
+  aWho:"میں ببلز ہوں، Konnect کا مددگار۔ اس پروٹوٹائپ میں میں ایپ کی گائیڈ سے طے شدہ جواب دیتا ہوں۔ میں لائیو AI نہیں ہوں اور آپ کی مشین نہیں دیکھ سکتا۔",
+  aNoTask:"ہوم پر “پہلی دھلائی” شروع کریں، میں قدم بہ قدم مدد کروں گا۔",
+  aStep:(n,ti,ins)=>`آپ قدم ${n} پر ہیں: ${ti}۔ ${ins}`,
+  aUnknown:"معاف کیجیے، یہ مجھے ابھی نہیں آتا۔ میں صرف اس مشین کی پہلی دھلائی کے بارے میں جانتا ہوں۔ نیچے کوئی سوال آزمائیں، یا مینوئل کا صفحہ 15 (ٹربل شوٹنگ) دیکھیں۔",
+  aOpenMan:p=>`مینوئل کا صفحہ ${p} کھولیں`
+ },
+ /* Roman Urdu: Urdu written in English letters, left to right. AI-drafted; needs a native-reader check. */
+ roman:{
+  appname:"Konnect", tagline:"Aap ki machine, qadam ba qadam", isNormalBtn:"Kya yeh normal hai?", langName:"Roman Urdu",
+  skip:"Content par jayein", mainNav:"Main",
+  tabHome:"Home", tabHelp:"Madad", tabAccount:"Account",
+  lTitle:"Aap ki washing machine, aik waqt mein aik qadam",
+  lSub:"Phone ko machine ki taraf karein. Konnect har purze par nishan lagata hai aur batata hai kya dabana hai. Manual ki zaroorat nahin.",
+  lStart:"Shuru karein", lSignin:"Mera account pehle se hai", lGuest:"Account ke baghair azmayein",
+  lHow:"Yeh kaise kaam karta hai",
+  lH1t:"Rukh karein", lH1:"Camera machine ki taraf karein, ya us ki drawing istemal karein.",
+  lH2t:"Pairvi karein", lH2:"Aik waqt mein aik qadam. Jis purze ki zaroorat hai us par screen par nishan hota hai.",
+  lH3t:"Check karein", lH3:"Click suna ya koi number nazar aaya? Kisi bhi waqt “Kya yeh normal hai?” par tap karein.",
+  lWorks:"Is ke saath kaam karta hai: Panasonic NA-F135A1 (top-load).",
+  lPriv:"Prototype: accounts sirf isi device par mehfooz hote hain. Asli password istemal na karein.",
+  heroAlt:"Phone ka camera washing machine ki taraf, detergent tray par nishan ke saath.",
+  suTitle:"Apna account banayein", suSub:"Konnect aap ki machine aur aap kahan ruke thay, yaad rakhega.",
+  siTitle:"Khush aamdeed", siSub:"Jahan chhora tha wahin se jaari rakhne ke liye sign in karein.",
+  fName:"Aap ka naam", fEmail:"Email", fEmailHint:"Misaal: name@example.com",
+  fPass:"Password", fPassHint:"8 se 32 huroof, jin mein aik bara English harf, aik chhota English harf, aik number aur aik nishan (symbol) ho.", show:"Dikhayein", hide:"Chhupayein",
+  showPw:"Password dikhayein", hidePw:"Password chhupayein",
+  suBtn:"Account banayein", siBtn:"Sign in", haveAcc:"Account pehle se hai?", signinLink:"Sign in karein",
+  noAcc:"Konnect par naye hain?", signupLink:"Account banayein", back:"Peechay",
+  errName:"Apna naam likhein.", errEmail:"name@example.com jaisi email likhein.", errPass:l=>`Password mein abhi yeh kami hai: ${l}.`, errPassEmpty:"Apna password likhein.",
+  errExists:"Is email ka account is device par pehle se maujood hai. Sign in karein.",
+  errLogin:"Email ya password durust nahin. Dono check kar ke dobara koshish karein.",
+  pwLen:"8 se 32 huroof", pwUpper:"aik bara English harf (A–Z)", pwLower:"aik chhota English harf (a–z)", pwNum:"aik number (0–9)", pwSym:"aik nishan, jaise ! @ # $ %",
+  pwMet:"mukammal", pwNotMet:"abhi nahin", pwSep:", ",
+  mTitle:"Aap ke paas kaun si machine hai?", mSub:"Woh chunein jo aap ki machine jaisi lagti hai. Baad mein Account mein badal sakte hain.",
+  mPan:"Panasonic NA-F135A1", mPanSub:"Top-load · 13.5 kilo · dhakkan upar khulta hai",
+  mFront:"Front-load machines", mOther:"Doosre top-load models", mSoon:"Jald aa raha hai",
+  mWhere:"Yaqeen nahin? Model ka naam machine ke peechay ya side par lage sticker par hai.",
+  mContinue:"Jaari rakhein", mNeed:"Pehle apni machine chunein.", mSaved:"Machine mehfooz ho gayi.",
+  hello:n=>`Assalam-o-Alaikum, ${n}`, helloGuest:"Khush aamdeed", homeSub:"Aap kya karna chahte hain?",
+  contTitle:"Jahan chhora tha wahin se jaari rakhein", contStep:(n,ti)=>`Qadam ${n} az 6 · ${ti}`, contBtn:"Jaari rakhein",
+  taskFirst:"Pehli dhulai", taskFirstSub:"Bhaari load tayyar karein aur shuru karein · 6 qadam · taqreeban 5 minute",
+  taskRestartSub:"Qadam 1 se dobara shuru karein",
+  taskOther:"Doosre kaam", taskOtherSub:"Is prototype mein shamil nahin",
+  jumpTitle:"Pehle se shuru kar chuke hain? Kisi qadam par jayein", jumpGo:n=>`Qadam ${n}: `,
+  recent:"Haaliya", noRecent:"Abhi kuch nahin. Mukammal ki gayi dhulaiyan yahan nazar aayengi.",
+  finished:d=>`Mukammal: ${d}`, histItem:"Pehli dhulai",
+  guestNote:"Aap mehmaan hain. Yeh page band karne par aap ki progress khatam ho jayegi.", createAcc:"Account banayein",
+  restartT:"Dobara shuru karein?", restartP:"Maujooda dhulai mein aap ki jagah mit jayegi. Aap ki machine aur settings rahengi.",
+  restartYes:"Dobara shuru karein", cancel:"Mansookh karein",
+  helpTitle:"Madad", helpIntro:"Jo aap dekh ya sun rahe hain use chunein. Yeh upar wale gulabi button se bhi khulta hai.",
+  accTitle:"Account", profile:"Profile", edit:"Tabdeel karein", myMachine:"Meri machine", change:"Badlein",
+  prefs:"Tarjeehat", language:"Zabaan", textSize:"Likhai ka size", tsStd:"Aam", tsLarge:"Bara", tsXL:"Bohat bara",
+  startWith:"Har qadam is se shuru karein", swCam:"Camera", swDraw:"Drawing",
+  activity:"Activity", washes:n=>n===1?"1 mukammal dhulai":`${n} mukammal dhulaiyan`, clearHist:"Mitayein",
+  histCleared:"Activity mita di gayi.", undo:"Wapas layein", restored:"Wapas aa gaya.",
+  signOut:"Sign out", leaveGuest:"Mehmaan mode chhorein", delAcc:"Account delete karein",
+  delT:"Apna account delete karein?", delP:"Is se aap ka account, machine, progress aur activity is device se hat jayegi. Yeh wapas nahin ho sakta.",
+  delYes:"Mera account delete karein", deleted:"Aap ka account delete ho gaya.", signedOut:"Aap sign out ho gaye.",
+  guestAccT:"Aap mehmaan ke taur par Konnect istemal kar rahe hain", guestAccP:"Apni machine, progress aur settings mehfooz rakhne ke liye account banayein.",
+  editTitle:"Profile tabdeel karein", save:"Tabdeeliyan mehfooz karein", emailFixed:"Is prototype mein email nahin badli ja sakti.", saved:"Mehfooz ho gaya.",
+  noMachine:"Koi machine nahin chuni",
+  exit:"Mehfooz kar ke niklein", exitToast:"Progress mehfooz ho gayi. Kisi bhi waqt Home se jaari rakhein.",
+  stepsNav:"Qadam", phPrep:"Tayyari", phSet:"Setting", phStart:"Shuru", doneWord:"mukammal", notYet:"abhi nahin pohanche",
+  stepOf:(n,t)=>`Qadam ${n} az ${t}`,
+  next:"Aagay", finish:"Mukammal", tryAgain:"Dobara koshish karein", useDrawing:"Is ki jagah drawing dikhayein", useCamera:"Camera istemal karein",
+  camLoading:"Camera shuru ho raha hai…", camOff:"Camera band ya block hai. Browser settings mein camera ki ijazat dein, ya apni machine ki drawing istemal karein.",
+  camOffShort:"Camera band hai. Aap ki machine ki drawing dikhayi ja rahi hai.",
+  modeCam:"Live camera", modeDraw:"NA-F135A1 ki drawing",
+  looking:p=>`${p} talash kiya ja raha hai… Ise safaid frame ke andar layein.`,
+  found:p=>`${p} mil gaya. Is par nishan laga diya gaya hai.`,
+  placed:p=>`${p} par nishan lag gaya. Dekh lein ke yeh aap ko nazar aane wali cheez se milta hai.`,
+  notFound:p=>`${p} nazar nahin aa raha. Dhakkan poora uthayein, phone taqreeban 40 cm door rakhein, aur roshni ka khayal rakhein.`,
+  place:p=>`Camera tasveer mein ${p} par tap karein taake us par nishan lag jaye.`,
+  placeKb:"Keyboard: arrow keys se nishan hilayein, Enter se lagayein.",
+  tapHere:"Yahan tap karein", placeHere:"Dikhayi gayi jagah par nishan lagayein", checking:p=>`${p} check kiya ja raha hai…`, moveRing:"Nishan ki jagah badlein",
+  needMark:p=>`Pehle camera tasveer mein ${p} par nishan lagayein.`,
+  s1t:"Detergent tray talash karein", s1p:"detergent tray",
+  s1i:"Dhakkan uthayein. Detergent tray dhakkan ke andar baayein taraf hai. Yeh saamne wala daraaz nahin hai.",
+  s1c:"Detergent kapron par na daalein.", s1tag:"Detergent tray (dhakkan ke andar)",
+  s2t:"Detergent MAIN WASH mein daalein", s2p:"detergent tray",
+  s2i:"Tray ke do khaane hain. Jis khaane mein detergent daalenge us par tap karein.",
+  s2c:"Detergent ki bottle par likhi miqdaar istemal karein, ya manual ke safha 6 ka table dekhein.",
+  main:"MAIN WASH", soft:"SOFTENER",
+  s2ok:"Yeh MAIN WASH hai. Ab detergent is mein daalein, phir “Maine daal diya” par tap karein. Dono haath chahiyein to phone neeche rakh dein.",
+  poured:"Maine daal diya", s2done:"Detergent MAIN WASH mein hai.",
+  s2err:"Yeh SOFTENER hai (phool ka nishan). Detergent MAIN WASH mein jata hai, baayein taraf wala khaana. Dobara chunein.",
+  need2:"MAIN WASH chunein, detergent daalein, phir “Maine daal diya” par tap karein.",
+  s3t:"Drum bharein, nishan se upar nahin", s3p:"drum",
+  s3i:"Kapre daalein. Drum ke andar maximum level ka nishan dekhein aur load ka upar wala hissa us se neeche rakhein. Kapre daalte waqt phone neeche rakh dein. Wazan karne ki zaroorat nahin.",
+  s3c:"Zyada se zyada load 13.5 kilo hai. Drum ke andar ka nishan hi had hai; screen par dash wali line sirf yeh batati hai ke kahan dekhna hai.",
+  s3tag:"Max nishan: apne drum par dekhein",
+  s3q:"Kya load ka upar wala hissa drum ke andar wale nishan se neeche hai?", below:"Haan, nishan se neeche", above:"Nahin, nishan se upar",
+  s3ok:"Theek hai. Nishan se neeche bilkul durust hai, ehtiyaat ke liye kam daalne ki zaroorat nahin.",
+  s3err:"Aik dhulai ke liye zyada hai. Kuch kapre nikalein jab tak load ka upar wala hissa drum ke andar wale nishan se neeche na aa jaye, phir dobara check karein.",
+  checkAgain:"Dobara check karein", need3:"Batayein ke load ka upar wala hissa drum ke andar wale nishan se neeche hai ya nahin.",
+  s4t:"Power dabayein aur display parhein", s4p:"Power button",
+  s4i:"Control panel par Power button talash karein aur machine par use dabayein.",
+  s4tag:"Power", pressedPower:"Maine Power daba diya", s4dispTag:"Number = dhulai ke minute. Normal.",
+  s4ok:"Display par ab aik number hai. Yeh lage hue program ka dhulai ka waqt minuton mein hai. Program badalne par yeh badal sakta hai. Yeh normal hai.",
+  need4:"Machine par Power dabayein, phir “Maine Power daba diya” par tap karein.",
+  s5t:"Heavy/Bedding chunein", s5p:"control panel",
+  s5i:"Program button dabayein jab tak Heavy/Bedding roshan na ho jaye. Paani ka level Auto par rehne dein.",
+  s5tagA:"Heavy/Bedding", s5tagB:"Paani ka level: Auto",
+  s5c1:"Heavy/Bedding roshan hai", s5c2:"Paani ka level Auto dikha raha hai",
+  s5hint:"Machine par dekhne ke baad dono par nishan lagayein.",
+  s5ok:"Heavy/Bedding aur Auto lag gaye. Agar display ka number badal gaya hai to woh naya dhulai ka waqt hai. Normal.",
+  s6t:"Dhakkan band karein aur Start dabayein", s6p:"Start button",
+  s6i:"Check karein ke detergent MAIN WASH mein hai aur dhakkan band karein. Phir Start button talash karein aur machine par use dabayein.",
+  s6c:"Lock hone par dhakkan kholne ki koshish na karein.", s6tagStart:"Start",
+  pressed:"Maine Start daba diya", askClick:"Kya aap ne dhakkan se click ki awaaz suni?", heardYes:"Haan, click suna", heardNo:"Abhi nahin",
+  s6tag:"Click = dhakkan lock. Normal.",
+  s6ok:"Click dhakkan ke lock hone ki awaaz thi. Yeh normal hai. Display ab dhulai ka waqt ulta gin raha hai.",
+  s6no:"Abhi click nahin hua. Check karein ke dhakkan poori tarah band hai aur Start dobara dabayein. Agar display khaali hai to pehle Power dabayein, phir Start.",
+  pressedAgain:"Maine Start dobara dabaya", need6:"Machine par Start dabayein, phir batayein ke click suna ya nahin.",
+  doneT:"Aap ki dhulai shuru ho gayi", doneP:"Aap ne chhe qadam mukammal kar liye. Dhulai ke dauran dhakkan lock rehta hai aur display baqi waqt ulta ginta hai. Konnect sirf woh janta hai jo aap ne tap kiya, is liye kuch mukhtalif lage to machine ko dekhein.",
+  goHome:"Home par wapas", again:"Aik aur dhulai shuru karein",
+  nTitle:"Kya yeh normal hai?", nIntro:"Jo aap dekh ya sun rahe hain use chunein.",
+  n32:"Display par aik number hai", n32a:"Normal. Yeh number lage hue program ka dhulai ka waqt minuton mein hai. Program badalne par yeh badal sakta hai, aur Start ke baad kam hota hai.",
+  nClick:"Dhakkan ne click ki awaaz di", nClicka:"Normal. Dhulai shuru hone par dhakkan lock ho jata hai, aur khatam hone par khul jata hai.",
+  nCount:"Number kam ho raha hai", nCounta:"Normal. Yeh baqi waqt hai, minuton mein.",
+  nOther:"Kuch aur", nOthera:"Yeh prototype sirf upar wale teen ishaare janta hai. Kisi aur cheez ke liye manual ka safha 15 (Troubleshooting) dekhein.",
+  close:"Band karein", backList:"List par wapas", caution:"Ehtiyaat: ",
+  manTitle:"Manual", manSub:"Panasonic NA-F135A1 · Istemal ki hidayaat",
+  manSample:"Yeh namoone ka manual is prototype ke liye likha gaya hai. Yeh Panasonic ka asli manual nahin hai.",
+  manContents:"Fehrist", manOpenFull:"Poora manual kholein", manBackStep:n=>`Qadam ${n} par wapas`, manGotIt:"Qadam par wapas",
+  manPage:p=>`Safha ${p}`, manPageOf:p=>`Safha ${p} az 16`, prevPage:"Pichla safha", nextPage:"Agla safha",
+  manRefLbl:"Manual", manRefAria:(p,ti)=>`Manual ka safha ${p} kholein: ${ti}`, helpManual:"Machine ka manual", helpManualSub:"Tamam safhaat, safha number ke saath",
+  manTrouble:"Troubleshooting kholein (safha 15)",
+  chatOpen:"Bubbles se poochein", chatName:"Bubbles", chatSub:"Aap ka dhulai ka madadgar", chatClose:"Chat band karein", chatYou:"Aap",
+  chatNote:"Prototype: Bubbles is app ki guide aur namoone ke manual se jawab deta hai. Yeh live AI nahin hai aur aap ki machine nahin dekh sakta.",
+  chatHi:"Assalam-o-Alaikum! Main Bubbles hoon. Apni washing machine ke baare mein poochein, ya neeche koi sawal tap karein.",
+  chatPh:"Apna sawal likhein…", chatSend:"Bhejein", chatTyping:"Bubbles likh raha hai…", chatInput:"Aap ka sawal", chatSuggest:"Sawal jo aap tap kar sakte hain",
+  qStep:"Is qadam mein madad", qTray:"Detergent tray kahan hai?", qSoft:"MAIN WASH ya SOFTENER?", qAmount:"Kitna detergent daaloon?",
+  qLoad:"Kitne kapre daal sakta hoon?", qNum:"Display par number kya hai?", qClick:"Click ki awaaz aayi, kya yeh theek hai?", qNoClick:"Machine shuru nahin ho rahi",
+  aSoft:"Detergent MAIN WASH mein jata hai, baayein khaana (chokor nishan ▢). SOFTENER, phool ke nishan ✿ wala, sirf fabric softener ke liye hai.",
+  aAmount:"Detergent ki bottle par likhi miqdaar istemal karein. Manual ka table safha 6 par hai.",
+  aLoad:"Load ka upar wala hissa drum ke andar maximum level ke nishan se neeche rakhein. Wazan karne ki zaroorat nahin. Machine mein 13.5 kilo tak kapre aate hain.",
+  aCamera:"Agar Konnect ko purza na mile: dhakkan poora uthayein, phone taqreeban 40 cm door rakhein aur roshni ka khayal rakhein. Aap “Is ki jagah drawing dikhayein” bhi tap kar sakte hain.",
+  aError:"Error codes aur doosre masail manual ke safha 15 (Troubleshooting) par hain.",
+  aThanks:"Koi baat nahin! Khush rahein.",
+  aWho:"Main Bubbles hoon, Konnect ka madadgar. Is prototype mein main app ki guide se tay shuda jawab deta hoon. Main live AI nahin hoon aur aap ki machine nahin dekh sakta.",
+  aNoTask:"Home par “Pehli dhulai” shuru karein, main qadam ba qadam madad karoon ga.",
+  aStep:(n,ti,ins)=>`Aap qadam ${n} par hain: ${ti}. ${ins}`,
+  aUnknown:"Maaf kijiye, yeh mujhe abhi nahin aata. Main sirf is machine ki pehli dhulai ke baare mein janta hoon. Neeche koi sawal azmayein, ya manual ka safha 15 (Troubleshooting) dekhein.",
+  aOpenMan:p=>`Manual ka safha ${p} kholein`
  }
 };
+/* Languages: id, name in its own script, html lang, direction, short label for the header button */
+const LANGS=[["en","English","en","ltr","EN"],["ur","اردو","ur","rtl","اردو"],["roman","Roman Urdu","ur-Latn","ltr","Roman"]];
+const langInfo=l=>LANGS.find(x=>x[0]===l)||LANGS[0];
+const rtl=()=>langInfo(lang)[3]==="rtl";
 let lang="en";
 const t=(k,...a)=>{const v=T[lang][k]??T.en[k];return typeof v==="function"?v(...a):v;};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -663,13 +894,14 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
    ================================================================ */
 const WHY={
  landing:[
+  ["Language","The row under the Konnect name on every screen lists English | اردو | Roman Urdu, each in its own script, with the current one filled and ticked. Users recognise their own language by name instead of decoding an icon or a code like EN; one tap switches. The choice is remembered on this device."],
   ["Hick's law","Only two buttons compete for attention (Get started / I already have an account). Guest mode is a quieter text link."],
   ["Fitts's law","Primary actions are full-width, 56 px tall and pinned to the bottom of the screen, where the thumb rests."],
   ["Visual hierarchy","One headline, one illustration, one sentence of value, then a 3-step 'How it works' list."],
   ["Conceptual model","Point → Follow → Check tells users what the app does before they commit (Norman)."],
   ["Signifiers","Raised filled pill = main action, outlined pill = second action, underlined text = link."]],
  signup:[
-  ["Error prevention","Inline validation on leaving each field; live password counter shows progress to 8 characters before submit."],
+  ["Error prevention","Inline validation on leaving each field; a live password checklist (8–32 characters, upper and lower case, number, symbol) ticks off each rule before submit."],
   ["Recognition over recall","Labels stay above fields (never placeholder-only); the example email format is shown under the label."],
   ["Affordance","Fields have a clear 2 px border and 52 px height; Show/Hide password is a real button with state (aria-pressed)."],
   ["Error recovery","Errors appear next to the field in words, with the field outlined in red, and focus moves to the first problem."],
@@ -688,7 +920,8 @@ const WHY={
   ["Hick's law","One primary task card; the 6-step jump list is hidden behind a disclosure (progressive disclosure)."],
   ["Flexibility & efficiency (Nielsen #7)","Experienced users can jump straight to a step; novices simply press First wash."],
   ["Navigation","A 3-item bottom tab bar (Home, Help, Account) is always in the same place — consistent and thumb-reachable."],
-  ["Error prevention","Starting over when progress exists asks for confirmation first."]],
+  ["Error prevention","Starting over when progress exists asks for confirmation first."],
+  ["Help on demand","The 'Ask Bubbles' button (bottom right, above the tab bar) opens a chat. Tappable questions mean users never have to type; answers reuse the guide's own wording and link to the manual page. The chat states that it is a prototype with set answers, not a live AI."]],
  step:[
   ["Visibility of system status","A 6-button stepper plus the 'Step n of 6 · phase' line always show where you are."],
   ["Chunking (Miller)","The 6 steps are grouped into 3 phases: Prepare (1–3), Set (4–5), Start (6)."],
@@ -749,7 +982,7 @@ function scrollTop(){document.getElementById("app").scrollTo(0,0);window.scrollT
 function focusEl(sel){const e=document.querySelector(sel);if(e){e.focus({preventScroll:false});return true;}return false;}
 
 function newUser(o){return{name:"",email:"",pw:"",guest:false,machine:null,prefs:{lang,size:"std",start:"cam"},progress:null,history:[],...o};}
-function applyPrefs(){if(!S.user)return;lang=S.user.prefs.lang||lang;}
+function applyPrefs(){if(!S.user)return;if(T[S.user.prefs.lang])lang=S.user.prefs.lang;}
 
 /* ================================================================
    ROUTER – hash based, so the browser Back button works  [HCI: user control & freedom]
@@ -795,9 +1028,10 @@ function renderHeader(){
   /* [HCI: consistency – the logo links Home, a convention users already know (Jakob's law)] */
   hdr.classList.toggle("inapp",inApp);
   hdr.innerHTML=`${inApp&&S.user.machine?`<a class="brand" href="#/home" aria-label="${t("appname")} – ${t("tabHome")}">${brandInner}</a>`:`<div class="brand">${brandInner}</div>`}
-    <button class="btn secondary small" id="langBtn" type="button" lang="${lang==="en"?"ur":"en"}">${lang==="en"?"اردو":"English"}</button>
-    ${inApp?`<button class="btn small help" id="normalBtn" type="button">${t("isNormalBtn")}</button>`:""}`;
-  document.getElementById("langBtn").onclick=toggleLang;
+    ${inApp?`<button class="btn small help" id="normalBtn" type="button">${t("isNormalBtn")}</button>`:""}
+    <div class="langbar" role="group" aria-labelledby="langLbl"><span class="langlbl" id="langLbl">${t("language")}</span>
+    <div class="langseg">${LANGS.map(([v,n,h])=>`<button type="button" class="lopt" data-setlang="${v}" lang="${h}" aria-pressed="${v===lang}">${v===lang?'<span aria-hidden="true">✓</span>':""}${n}</button>`).join("")}</div></div>`;
+  hdr.querySelectorAll("[data-setlang]").forEach(b=>b.onclick=()=>setLang(b.dataset.setlang));
   const nb=document.getElementById("normalBtn"); if(nb)nb.onclick=openNormal;
 }
 function renderTabs(){
@@ -809,7 +1043,7 @@ function renderTabs(){
 }
 function render(){
   const vals={};main.querySelectorAll("input[id]").forEach(i=>{if(i.type!=="radio"&&i.type!=="checkbox")vals[i.id]=i.value;});
-  document.documentElement.lang=lang; document.documentElement.dir=lang==="ur"?"rtl":"ltr";
+  document.documentElement.lang=langInfo(lang)[2]; document.documentElement.dir=rtl()?"rtl":"ltr";
   document.documentElement.classList.toggle("large",S.user?.prefs?.size==="large");
   document.documentElement.classList.toggle("xl",S.user?.prefs?.size==="xl");
   document.getElementById("skip").textContent=t("skip");
@@ -817,12 +1051,14 @@ function render(){
   ({landing:renderLanding,signin:renderSignin,signup:renderSignup,machine:renderMachine,home:renderHome,step:renderStep,
     done:renderDone,help:renderHelp,account:renderAccount,edit:renderEdit,manual:renderManual})[S.screen]?.();
   Object.entries(vals).forEach(([id,v])=>{const i=document.getElementById(id);if(i&&!i.readOnly)i.value=v;});
+  placeFab();
 }
-function toggleLang(){
-  lang=lang==="en"?"ur":"en";
+function setLang(l){
+  if(!T[l]||l===lang)return;
+  lang=l; store.set("konnect_lang",lang);
   if(S.user){S.user.prefs.lang=lang;saveUser();}
   render(); if(document.getElementById("normalDlg").open)renderNormalList(dbody);
-  focusEl("#langBtn"); announce(t("langName")); log("lang",{to:lang});
+  focusEl(`[data-setlang="${lang}"]`); announce(t("langName")); log("lang",{to:lang});
 }
 
 /* ---------- toast with optional Undo  [HCI: feedback + user control] ---------- */
@@ -893,15 +1129,24 @@ function field(id,label,type,o={}){
    <div class="inwrap"><input id="${id}" name="${id}" type="${type}" autocomplete="${o.ac||"off"}" ${o.im?`inputmode="${o.im}"`:""} ${o.ro?"readonly":""}
      dir="${o.ltr?"ltr":"auto"}" aria-describedby="${desc}" value="${esc(o.value||"")}" ${o.req!==false?'aria-required="true"':""}>
    ${type==="password"?`<button type="button" class="btn small secondary" data-pw="${id}" aria-pressed="false" aria-label="${t("showPw")}">${t("show")}</button>`:""}</div>
-   ${o.counter?`<p class="hint" id="${id}-count" aria-live="polite" style="margin-top:4px"></p>`:""}
+   ${o.counter?`<ul class="pwrules" id="${id}-count">${PW_RULES.map(([k])=>`<li data-rule="${k}"><span class="mk" aria-hidden="true">•</span><span>${t(k)}</span><span class="visually-hidden"></span></li>`).join("")}</ul>`:""}
    <p class="errtext" id="${id}-err"></p></div>`;
 }
+/* Password policy: 8–32 characters, upper and lower case letter, number, symbol (spaces do not count as a symbol)
+   [HCI: error prevention – every rule is visible before typing and ticks off live; recognition over recall] */
+const PW_RULES=[
+  ["pwLen",v=>v.length>=8&&v.length<=32],
+  ["pwUpper",v=>/[A-Z]/.test(v)],
+  ["pwLower",v=>/[a-z]/.test(v)],
+  ["pwNum",v=>/[0-9]/.test(v)],
+  ["pwSym",v=>/[^A-Za-z0-9\s]/.test(v)]
+];
 function setErr(id,msg){const i=document.getElementById(id),e=document.getElementById(id+"-err");if(!i)return;
   i.setAttribute("aria-invalid",msg?"true":"false");e.textContent=msg||"";}
 const V={
   name:v=>v.trim()?"":t("errName"),
   email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())?"":t("errEmail"),
-  pass:v=>v.length>=8?"":t("errPass")
+  pass:v=>{const miss=PW_RULES.filter(([,ok])=>!ok(v)).map(([k])=>t(k));return miss.length?t("errPass",miss.join(t("pwSep"))):"";}
 };
 function wireForm(rules){
   main.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{const i=document.getElementById(b.dataset.pw);const show=i.type==="password";
@@ -911,7 +1156,9 @@ function wireForm(rules){
     i.addEventListener("input",()=>{if(i.getAttribute("aria-invalid")==="true")setErr(id,fn(i.value));}); /* clear error as soon as it is fixed */
   });
   const pc=document.getElementById("su-pass-count");
-  if(pc){const i=document.getElementById("su-pass");const upd=()=>{pc.textContent=i.value.length>=8?t("pwOk"):t("pwCount",i.value.length);};i.addEventListener("input",upd);upd();}
+  if(pc){const i=document.getElementById("su-pass");const upd=()=>{PW_RULES.forEach(([k,ok])=>{const li=pc.querySelector(`[data-rule="${k}"]`),m=ok(i.value);
+    li.classList.toggle("met",m);li.querySelector(".mk").textContent=m?"✓":"•";li.querySelector(".visually-hidden").textContent=` (${m?t("pwMet"):t("pwNotMet")})`;});};
+    i.addEventListener("input",upd);upd();queueMicrotask(upd);} /* again after render() restores a typed value (e.g. language switch) */
 }
 function validateAll(rules){let first=null;
   for(const [id,fn] of Object.entries(rules)){const m=fn(document.getElementById(id).value);setErr(id,m);if(m&&!first)first=id;}
@@ -919,7 +1166,7 @@ function validateAll(rules){let first=null;
   return !first;}
 
 function renderSignup(){
-  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
+  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
    <h2 id="screenTitle" tabindex="-1" style="margin:var(--s2) 0">${t("suTitle")}</h2><p class="muted">${t("suSub")}</p>
    <form id="suForm" novalidate>
     <div id="formMsg"></div>
@@ -942,7 +1189,7 @@ function renderSignup(){
 }
 function renderSignin(){
   const last=store.get("konnect_lastEmail","");
-  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
+  main.innerHTML=`<a class="linkbtn" href="#/landing" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span>${t("back")}</a>
    <h2 id="screenTitle" tabindex="-1" style="margin:var(--s2) 0">${t("siTitle")}</h2><p class="muted">${t("siSub")}</p>
    <form id="siForm" novalidate>
     <div id="formMsg"></div>
@@ -951,7 +1198,7 @@ function renderSignin(){
     <div class="navcol"><button class="btn big block" type="submit">${t("siBtn")}</button></div>
     <p class="formfoot">${t("noAcc")} <a href="#/signup">${t("signupLink")}</a></p>
    </form>`;
-  const rules={"si-email":V.email,"si-pass":v=>v?"":t("errPass")}; wireForm(rules);
+  const rules={"si-email":V.email,"si-pass":v=>v?"":t("errPassEmpty")}; wireForm(rules);
   document.getElementById("siForm").onsubmit=async e=>{e.preventDefault();
     if(!validateAll(rules))return;
     const email=document.getElementById("si-email").value.trim().toLowerCase(), u=users()[email];
@@ -1089,7 +1336,19 @@ const MAN=[
 ];
 const STEP_MAN={1:"parts",2:"detergent",3:"loading",4:"panel",5:"programs",6:"start"};
 const manById=id=>MAN.find(m=>m.id===id);
-const mt=m=>m[lang]||m.en;
+/* Roman Urdu text of the sample manual, by page id (AI-drafted; needs a native-reader check) */
+const MAN_ROMAN={
+ safety:{t:"Pehle hifazat",b:["Bachon ko machine se khelne ya us mein charhne na dein.","Drum ghoomte waqt ya dhakkan lock hone par dhakkan na kholein.","Safai se pehle machine ka plug nikalein."]},
+ parts:{t:"Purzon ke naam",b:["<b>Dhakkan</b>: upar ki taraf khulta hai. Detergent case dhakkan ke andar baayein taraf hai.","<b>Detergent case</b>: do khaane, <b>MAIN WASH</b> (baayein, chokor nishan ▢) aur <b>SOFTENER</b> (daayein, phool ka nishan ✿).","<b>Drum</b>: jahan kapre daale jaate hain. Andar ki deewar par <b>maximum level ka nishan</b> bana hai.","<b>Control panel</b>: upar ke kinaare par, dhakkan ke peechay (safha 4 dekhein)."],note:"Detergent case saamne wala daraaz nahin hai."},
+ panel:{t:"Operation panel",b:["<b>Power ⏻</b>: bilkul baayein. Machine on karta hai; display roshan ho jata hai.","<b>Display</b>: lage hue program ka dhulai ka waqt <b>minuton</b> mein dikhata hai, Start ke baad ulta ginta hai.","<b>Program</b>: daba kar Normal, Speedy, Heavy/Bedding, Delicate, Soak mein se chunein. Chuna hua roshan hota hai.","<b>Paani ka level</b>: Auto (tajweez karda) ya 1–8.","<b>Start/Pause ▶‖</b>: bilkul daayein."]},
+ programs:{t:"Programs",table:[["Program","Kis ke liye","Zyada se zyada load"],["Normal","Rozmarra ke kapre","13.5 kilo"],["Speedy","Halke istemal shuda kapre","13.5 kilo"],["Heavy/Bedding","Toliye, jeans, chaadarein, kambal","13.5 kilo"],["Delicate","Oon, resham, lace","5.0 kilo"],["Soak","Bohat maile kapre","13.5 kilo"]],b:["Heavy/Bedding chunne ke liye Program dabayein jab tak us ki light na jale.","Program badalne par display ka waqt badal jata hai. Yeh normal hai."]},
+ detergent:{t:"Detergent aur softener",b:["Shuru karne se pehle detergent <b>MAIN WASH</b> (baayein khaane) mein daalein.","Softener sirf <b>SOFTENER</b> ✿ mein daalein. Wahan detergent kabhi na daalein.","Detergent seedha kapron par na daalein."],table:[["Paani ka level","Powder","Liquid"],["Auto / 7–8","Dairh scoop (taqreeban 60 gram)","60 ml"],["4–6","1 scoop (taqreeban 40 gram)","40 ml"],["1–3","Aadha scoop (taqreeban 20 gram)","20 ml"]],note:"Agar detergent ki bottle par mukhtalif miqdaar likhi hai to bottle ki hidayat par amal karein."},
+ loading:{t:"Drum bharna",b:["Zyada se zyada load: <b>13.5 kilo</b> sookhe kapre.","Load ka upar wala hissa drum ke andar <b>maximum level ke nishan se neeche</b> rakhein. Wazan karne ki zaroorat nahin.","Kapre darmiyani hisse ke gird barabar phailayein.","Zip band karein aur jebein khaali karein."]},
+ start:{t:"Dhulai shuru karna",b:["1. <b>Power</b> dabayein. 2. Program chunein. 3. Paani ka level <b>Auto</b> par rehne dein. 4. Dhakkan band karein. 5. <b>Start/Pause</b> dabayein.","Chand second baad <b>dhakkan click ke saath lock</b> ho jata hai. Yeh normal hai.","Display baqi waqt minuton mein ulta ginta hai.","Agar click na ho to check karein ke dhakkan poori tarah band hai aur Start dobara dabayein."],note:"Lock hone par dhakkan kholne ki koshish na karein."},
+ normal:{t:"Normal awaazein aur display",b:["<b>Dhakkan se click</b>: dhakkan lock ya unlock ho raha hai.","<b>Display par number</b>: dhulai ka waqt minuton mein.","<b>Number kam ho raha hai</b>: baqi waqt.","<b>Paani ki awaaz, phir waqfe</b>: machine bhar rahi hai aur bhigo rahi hai."]},
+ trouble:{t:"Troubleshooting",table:[["Masla","Kya karein"],["Display khaali hai","Power dabayein. Plug check karein."],["Start ke baad click nahin","Dhakkan poori tarah band karein, Start dobara dabayein."],["Display par U11","Paani nahin nikal raha. Dekhein ke drain pipe mura hua na ho."],["Display par U12","Dhakkan khula hai. Band karein."],["Machine bohat hilti hai","Kapre barabar phailayein; dekhein machine seedhi khari hai."]]}
+};
+const mt=m=>(lang==="roman"?MAN_ROMAN[m.id]:m[lang])||m.en;
 const BOOK=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v17H5.5A1.5 1.5 0 0 1 4 18.5zM20 4.5A1.5 1.5 0 0 0 18.5 3H13v17h5.5a1.5 1.5 0 0 0 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
 function manRef(id){const m=manById(id),c=mt(m);
   return `<button type="button" class="manref" data-man="${id}" aria-label="${esc(t("manRefAria",m.p,c.t))}">${BOOK}<span class="grow">${t("manRefLbl")} · ${c.t}</span><span class="pg">${t("manPage",m.p)}</span><span class="chev" aria-hidden="true">›</span></button>`;}
@@ -1122,7 +1381,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-man]");if(
   go("manual/"+id); S.manReturn=r; render();});
 function renderManual(){
   const m=S.manId&&manById(S.manId);
-  const back=S.manReturn?`<div class="navcol"><button class="btn big block" type="button" id="manBack"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span> ${t("manBackStep",S.manReturn.split("/")[1])}</button></div>`:"";
+  const back=S.manReturn?`<div class="navcol"><button class="btn big block" type="button" id="manBack"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span> ${t("manBackStep",S.manReturn.split("/")[1])}</button></div>`:"";
   if(!m){
     main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:4px">${t("manTitle")}</h2><p class="muted">${t("manSub")}</p>
      <p class="sample">${t("manSample")}</p>
@@ -1130,7 +1389,7 @@ function renderManual(){
      <ul class="toc">${MAN.map(x=>`<li><a href="#/manual/${x.id}"><span class="pg">${t("manPage",x.p)}</span><span><strong>${mt(x).t}</strong></span><span class="chev" aria-hidden="true">›</span></a></li>`).join("")}</ul>${back}`;
   }else{
     const i=MAN.indexOf(m), prev=MAN[i-1], next=MAN[i+1];
-    main.innerHTML=`<a class="linkbtn" href="#/manual" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span>${t("manContents")}</a>
+    main.innerHTML=`<a class="linkbtn" href="#/manual" style="display:inline-flex;align-items:center;gap:4px"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span>${t("manContents")}</a>
      <h2 id="screenTitle" tabindex="-1" class="visually-hidden">${t("manTitle")}: ${mt(m).t}</h2>
      ${manPageHTML(m)}
      <nav class="pager" aria-label="${t("manTitle")}">
@@ -1161,7 +1420,7 @@ function renderAccount(){
    <div class="rows"><div class="row">${MINI("#3F3D8A")}<span class="grow"><strong>${u.machine?t("mPan"):t("noMachine")}</strong><span>${u.machine?t("mPanSub"):""}</span></span>
      <a class="btn small secondary" href="#/machine" aria-label="${t("change")} ${t("myMachine")}">${t("change")}</a></div></div>
    <h3 class="sectionhead">${t("prefs")}</h3>
-   ${seg("pLang",t("language"),[["en","English","en"],["ur","اردو","ur"]],lang)}
+   ${seg("pLang",t("language"),LANGS.map(([v,n,h])=>[v,n,h]),lang)}
    ${seg("pSize",t("textSize"),[["std",t("tsStd")],["large",t("tsLarge")],["xl",t("tsXL")]],u.prefs.size)}
    ${seg("pStart",t("startWith"),[["cam",t("swCam")],["draw",t("swDraw")]],u.prefs.start)}
    <h3 class="sectionhead">${t("activity")}</h3>
@@ -1170,7 +1429,7 @@ function renderAccount(){
    <button class="btn secondary block" type="button" id="soBtn">${u.guest?t("leaveGuest"):t("signOut")}</button>
    ${u.guest?"":`<div class="dangerzone"><button class="linkbtn danger" type="button" id="delBtn">${t("delAcc")}</button></div>`}`;
   const g=document.getElementById("gCreate"); if(g)g.onclick=()=>{S.user=null;go("signup");};
-  main.querySelectorAll("input[name=pLang]").forEach(r=>r.onchange=()=>{if(r.value!==lang){toggleLang();focusEl(`input[name=pLang][value=${lang}]`);}});
+  main.querySelectorAll("input[name=pLang]").forEach(r=>r.onchange=()=>{if(r.value!==lang){setLang(r.value);focusEl(`input[name=pLang][value=${lang}]`);}});
   main.querySelectorAll("input[name=pSize]").forEach(r=>r.onchange=()=>{u.prefs.size=r.value;saveUser();render();focusEl(`input[name=pSize][value=${r.value}]`);announce(t("saved"));});
   main.querySelectorAll("input[name=pStart]").forEach(r=>r.onchange=()=>{u.prefs.start=r.value;saveUser();announce(t("saved"));toast(t("saved"));});
   const ch=document.getElementById("clearH");
@@ -1181,7 +1440,7 @@ function renderAccount(){
   if(db)db.onclick=()=>confirmBox(t("delT"),t("delP"),t("delYes"),true,()=>{const U=users();delete U[u.email];store.set("konnect_users",U);
     if(store.get("konnect_lastEmail","")===u.email)store.del("konnect_lastEmail");log("delete-account");signOut(t("deleted"));});
 }
-function signOut(msg){stopCam();S.user=null;store.del("konnect_session");Object.assign(S,freshAnswers());S.off={};S.taskReady=false;log("signout");go("landing");toast(msg);}
+function signOut(msg){stopCam();chatLog=[];S.user=null;store.del("konnect_session");Object.assign(S,freshAnswers());S.off={};S.taskReady=false;log("signout");go("landing");toast(msg);}
 function renderEdit(){
   const u=S.user;
   if(u.guest)return go("account",true);
@@ -1440,7 +1699,7 @@ function renderStep(){
     ${tools?`<div class="toolrow">${tools}</div>`:""}
     <div id="needMsg"></div>
     <div class="navrow">
-      <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${lang==="ur"?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
+      <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
       <button class="btn primary" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true"'}>${n===STEPS?t("finish"):t("next")} <span class="chev" aria-hidden="true">›</span></button></div>`;
   attachVideo(); wireStep(canNext); saveProgress();
 }
@@ -1492,6 +1751,115 @@ function renderDone(){
 }
 
 /* ================================================================
+   BUBBLES – chat helper (bottom-right button on every screen except the forms)
+   Prototype: answers come from this app's own guide (step text, "Is this normal?" answers, sample manual)
+   by keyword matching in English, Urdu and Roman Urdu. It is NOT a live AI and says so in the chat.
+   [HCI: help & documentation on demand (Nielsen #10); recognition over recall – tappable questions, typing optional;
+    Fitts – large labelled button in the thumb zone; honesty/transparency – limits stated in the chat;
+    privacy – the facilitator log stores only the matched topic, never the typed text]
+   ================================================================ */
+const BUBBLE=`<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="21" r="16" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2.5"/><circle cx="32.5" cy="7.5" r="4" fill="#fff" stroke="#2E2C6B" stroke-width="1.5"/><ellipse cx="12.5" cy="13" rx="3.5" ry="2" fill="#fff" opacity=".85" transform="rotate(-35 12.5 13)"/><circle cx="15" cy="20" r="2.2" fill="#2E2C6B"/><circle cx="25" cy="20" r="2.2" fill="#2E2C6B"/><path d="M14.5 26c3 3 8 3 11 0" fill="none" stroke="#2E2C6B" stroke-width="2.2" stroke-linecap="round"/><circle cx="11" cy="25" r="1.9" fill="#AD7099" opacity=".55"/><circle cx="29" cy="25" r="1.9" fill="#AD7099" opacity=".55"/></svg>`;
+/* tappable questions -> topic */
+const CHAT_Q={step:"qStep",tray:"qTray",soft:"qSoft",amount:"qAmount",load:"qLoad",num:"qNum",click:"qClick",noclick:"qNoClick"};
+/* topic keywords, checked in this order (more specific first). Short Latin words (1–3 letters) must match a whole word; " gram" has a leading space so "program" does not match. */
+const BOT_KW=[
+ ["noclick",["no click","not start","won't start","wont start","doesn't start","does not start","not starting","not working","کلک نہیں","شروع نہیں","نہیں چل","click nahin","click nahi","shuru nahin","shuru nahi","nahin chal","nahi chal","chal nahi","chal nahin"]],
+ ["count",["going down","counting","count down","countdown","time left","کم ہو","باقی وقت","kam ho","baqi waqt"]],
+ ["num",["display","number","minute","32","ڈسپلے","نمبر","منٹ"]],
+ ["click",["click","lock","sound","noise","کلک","آواز","لاک","awaaz","awaz"]],
+ ["soft",["softener","main wash","compartment","flower","سافٹنر","مین واش","خانہ","خانے","khaana","khana","phool"]],
+ ["camera",["camera","can't see","cannot see","not found","scan","کیمرا","نظر نہیں","nazar nahin","nazar nahi"]],
+ ["amount",["how much detergent","amount","scoop","quantity","ml"," gram","grams","کتنا ڈٹرجنٹ","مقدار","miqdaar","miqdar","kitna detergent"]],
+ ["tray",["tray","drawer","detergent","ٹرے","ڈٹرجنٹ"]],
+ ["load",["load","kilo","kg","full","clothes","laundry","mark","line","weight","لوڈ","کلو","کپڑ","نشان","وزن","kapre","kapray","kapde","nishan","wazan","bhar"]],
+ ["program",["program","heavy","bedding","towel","blanket","پروگرام","کمبل","تولی","kambal","toliy"]],
+ ["power",["power","switch on","turn on","پاور"]],
+ ["start",["start","اسٹارٹ","سٹارٹ","شروع","shuru"]],
+ ["error",["error","code","u11","u12","problem","خرابی","مسئلہ","masla","kharabi"]],
+ ["who",["who are you","are you ai","are you human","are you a robot","your name","کون ہو","آپ کون","kaun ho","kon ho","kaun hain"]],
+ ["thanks",["thank","shukriya","شکریہ","jazak"]],
+ ["hi",["hello","hi","hey","salam","assalam","aoa","سلام"]],
+ ["step",["help","stuck","what now","next","this step","what do i do","کیا کروں","مدد","اب کیا","kya karun","kya karoon","madad","ab kya"]]
+];
+/* topic -> [answer text key, manual page id] (answers reuse the app's own wording where it exists) */
+const BOT_A={tray:["s1i","parts"],soft:["aSoft","detergent"],amount:["aAmount","detergent"],load:["aLoad","loading"],num:["n32a","panel"],
+  click:["nClicka","normal"],noclick:["s6no","trouble"],count:["nCounta",null],program:["s5i","programs"],power:["s4i","panel"],start:["s6i","start"],
+  camera:["aCamera",null],error:["aError","trouble"],who:["aWho",null],thanks:["aThanks",null],hi:["chatHi",null],unknown:["aUnknown","trouble"]};
+function botIntent(q){
+  const s=" "+q.toLowerCase().replace(/[?!.,؟،۔]/g," ")+" ";
+  for(const [id,kws] of BOT_KW)for(const k of kws){
+    const whole=/^[a-z0-9]{1,3}$/.test(k);
+    if(whole?new RegExp("[^a-z0-9]"+k+"[^a-z0-9]").test(s):s.includes(k))return id;}
+  return "unknown";
+}
+function botAnswer(m){
+  if(m.intent==="step"){
+    if(m.step)return{text:t("aStep",m.step,t("s"+m.step+"t"),t("s"+m.step+"i")),man:STEP_MAN[m.step]};
+    return{text:t("aNoTask"),man:null};}
+  const [k,man]=BOT_A[m.intent]||BOT_A.unknown; return{text:t(k),man};
+}
+let chatLog=[], chatBusy=false;
+const chatDlg=document.getElementById("chatDlg"), chatBody=document.getElementById("chatBody"), chatFab=document.getElementById("chatFab");
+function msgHTML(m){
+  if(m.who==="me")return `<div class="msg me"><span class="visually-hidden">${t("chatYou")}: </span><p>${m.q?t(CHAT_Q[m.q]):esc(m.text)}</p></div>`;
+  const a=botAnswer(m);
+  return `<div class="botrow">${BUBBLE}<div class="msg bot"><span class="visually-hidden">${t("chatName")}: </span><p>${a.text}</p>
+    ${a.man?`<button class="btn small secondary" type="button" data-chatman="${a.man}">${BOOK}<span>${t("aOpenMan",manById(a.man).p)}</span></button>`:""}</div></div>`;
+}
+function nextChips(){
+  const asked=new Set(chatLog.filter(m=>m.who==="me"&&m.q).map(m=>m.q)), last=[...chatLog].reverse().find(m=>m.who==="bot")?.intent;
+  const base=Object.keys(CHAT_Q).filter(i=>i!=="step"||S.screen==="step");
+  return [...base.filter(i=>!asked.has(i)),...base.filter(i=>asked.has(i))].filter(i=>i!==last||i==="step").slice(0,chatLog.length<=1?6:4);
+}
+function setChips(list){
+  const c=document.getElementById("chips");
+  c.innerHTML=list.map(i=>`<button type="button" class="chip" data-q="${i}">${t(CHAT_Q[i])}</button>`).join("");
+  c.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>ask(b.dataset.q,true));
+}
+function chatScroll(){const s=document.getElementById("chatScroll");if(s)s.scrollTop=s.scrollHeight;}
+function addMsg(m){chatLog.push(m);const d=document.createElement("div");d.innerHTML=msgHTML(m);document.getElementById("msgs").append(d.firstElementChild);chatScroll();}
+function ask(q,fromChip){
+  if(chatBusy)return;
+  const step=S.screen==="step"?S.step:null, intent=fromChip?q:botIntent(q);
+  addMsg(fromChip?{who:"me",q}:{who:"me",text:q}); log("chat",{intent}); /* topic only, never the typed text */
+  chatBusy=true; setChips([]); document.getElementById("typing").hidden=false; chatScroll();
+  setTimeout(()=>{chatBusy=false;if(!chatDlg.open)return;document.getElementById("typing").hidden=true;addMsg({who:"bot",intent,step});setChips(nextChips());chatScroll();},700);
+}
+function openChat(){
+  if(!chatLog.length)chatLog.push({who:"bot",intent:"hi"});
+  chatBusy=false;
+  chatBody.innerHTML=`<div class="chathead">${BUBBLE}<div class="grow"><h2 id="chatTitle" tabindex="-1">${t("chatName")}</h2><p>${t("chatSub")}</p></div>
+     <button class="btn small secondary" type="button" id="chatX" aria-label="${t("chatClose")}"><span aria-hidden="true">✕</span></button></div>
+   <p class="chatnote">${t("chatNote")}</p>
+   <div class="scroller" id="chatScroll">
+     <div class="msgs" id="msgs" role="log" aria-live="polite" aria-relevant="additions" aria-label="${t("chatName")}">${chatLog.map(msgHTML).join("")}</div>
+     <p class="typing" id="typing" hidden aria-hidden="true">${t("chatTyping")}</p>
+     <div class="chips" id="chips" role="group" aria-label="${t("chatSuggest")}"></div></div>
+   <form class="chatform" id="chatForm" novalidate><label class="visually-hidden" for="chatIn">${t("chatInput")}</label>
+     <input id="chatIn" type="text" autocomplete="off" dir="auto" maxlength="200" placeholder="${t("chatPh")}">
+     <button class="btn" type="submit">${t("chatSend")}</button></form>`;
+  chatBody.querySelector("#chatX").onclick=()=>chatDlg.close();
+  chatBody.querySelector("#chatForm").onsubmit=e=>{e.preventDefault();const i=document.getElementById("chatIn"),v=i.value.trim();if(!v||chatBusy)return;i.value="";ask(v,false);};
+  setChips(nextChips());
+  showDlg(chatDlg); document.getElementById("chatTitle").focus(); chatScroll(); log("chat-open");
+}
+chatBody.addEventListener("click",e=>{const b=e.target.closest("[data-chatman]");if(!b)return;const id=b.dataset.chatman;chatDlg.close();
+  if(S.screen==="step")openManSheet(id); else {const r=S.screen==="manual"?S.manReturn:null;go("manual/"+id);S.manReturn=r;render();}});
+chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();});
+chatFab.onclick=openChat;
+/* keep the button above the tab bar or the sticky Back/Next bar, and leave room so it never hides the last item */
+function placeFab(){
+  chatFab.hidden=!["landing","machine","home","task","step","done","help","account","manual"].includes(S.screen);
+  chatFab.innerHTML=`${BUBBLE}<span>${t("chatOpen")}</span>`;
+  let h=0;
+  if(!tabbar.hidden)h=tabbar.offsetHeight;
+  else{const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];if(bar&&getComputedStyle(bar).position==="sticky")h=bar.offsetHeight;}
+  chatFab.style.bottom=(h+12)+"px";
+  main.style.paddingBottom=!tabbar.hidden&&!chatFab.hidden?"5rem":"";
+}
+addEventListener("resize",()=>placeFab());
+
+/* ================================================================
    FACILITATOR (Wizard-of-Oz) + DESIGN RATIONALE
    ================================================================ */
 const wiz=document.getElementById("wizard"),wt=document.getElementById("wizToggle");
@@ -1526,6 +1894,7 @@ document.getElementById("whyBtn").onclick=()=>{
 })();
 (function boot(){
   const em=store.get("konnect_session",null), U=users();
+  const sl=store.get("konnect_lang","en"); if(T[sl])lang=sl;
   if(em&&U[em]){S.user=U[em];applyPrefs();}
   if(!location.hash)history.replaceState(null,"",S.user?"#/home":"#/landing");
   route();
