@@ -2,6 +2,22 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-03 (D7): Change machine with two typable dropdowns
+
+- Account → My machine → **Change** opens a panel in place (instead of going back to the picture cards) with two dropdowns you can **type in or pick from**: **Machine type** (Washing machine, Air fryer, Fridge) and **Model**. Typing filters the list; ▾ shows every option; ↑ ↓ Enter Esc work; a typed name that exactly matches an option is accepted. Built as an ARIA combobox + listbox; results count is announced to screen readers. Search also matches the English and Roman Urdu names, so typing "fridge" finds فریج in Urdu.
+- The model list follows the type: Washing machine → Panasonic NA-F135A1, and "Other washing machines (coming soon)" (shown but can't be picked); Air fryer and Fridge → "Models coming soon". No real air fryer or fridge models are listed. [TEAM: add real models if the app should support them.]
+- **Save changes** stores the machine and shows "Machine saved."; otherwise it explains what is missing (pick a type / pick a model / air fryers and fridges are coming soon). **Cancel** closes the panel; it also closes when leaving the Account tab. The first-time machine picker (picture cards) is unchanged.
+- New strings in EN/UR/Roman Urdu (**Urdu and Roman Urdu need a native-reader check**); design-rationale note added under Account.
+- Checked in headless Edge at 390 px: filtering ("fr" → Air fryer, Fridge), arrow + Enter, no-match message, exact typed match, disabled option can't be picked, each Save message, a successful save; Urdu layout with a typed English word. No script errors. Not checked on a phone or with a screen reader.
+
+## 2026-12-03 (D7): "Is this normal?" moved into Bubbles
+
+- Removed the pink **"Is this normal?"** button from the header, and its pop-up. Bubbles now answers those questions: the chat's first tappable questions are "What is the number on the display?", "I heard a click. Is that OK?" and the new "The number is going down", using the same answers as before, each with an "Open manual p. 14" button.
+- Help tab: the list of signals is replaced by a large **Ask Bubbles** row ("Is this normal? A click, a number, the time going down…") that opens the chat; the Manual links stay.
+- The **Ask Bubbles** button no longer shows on the landing (registration) page. It now appears only after sign-in or guest start.
+- Updated wording that pointed to the old button: landing step 3, Help intro, Bubbles' greeting, design-rationale notes (EN/UR/Roman Urdu; **new Urdu and Roman Urdu need a native-reader check**). Removed the unused strings.
+- Checked in headless Edge at 390 px: no button on landing, header without the old button, Help tab, an English chat (tapped question) and an Urdu chat (typed Roman Urdu question) opened from Help; no script errors. Not checked on a phone.
+
 ## 2026-12-03 (D7): "Bubbles" chat helper
 
 - New **"Ask Bubbles"** button (bubble-face icon + label, bottom right, mirrored to bottom left in Urdu) on every screen except the sign-in, sign-up and edit-profile forms. It sits above the tab bar or the sticky Back/Next bar, and Home/Help/Account get extra bottom space so it never hides the last item.
