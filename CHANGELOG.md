@@ -2,6 +2,86 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-04 (D7): Less text across the whole app
+
+- Why: people read this app while washing, with wet or busy hands. Each message now says one thing in one short sentence, so the key words are easy to spot (Nielsen #8 aesthetic and minimalist design; cognitive load).
+- 62 messages shortened in English, Urdu and Roman Urdu. Covers: the landing page and How it works, sign-up/sign-in, the machine picker, Home, Help, Account, the camera messages, step feedback and errors, Is this normal?, the manual note and Bubbles.
+- Examples:
+  - "Use the amount on your detergent bottle, or the table on manual p. 6." becomes "Use the amount on your detergent bottle (manual p. 6)."
+  - "The display now shows a number. It is the wash time in minutes…" becomes "The number is the wash time in minutes. It may change with the program. Normal."
+- Home no longer shows "What do you want to do?" under the greeting.
+- Kept on purpose, only shorter:
+  - safety cautions (13.5 kg / the mark is the limit; do not pour onto clothes; do not open a locked lid)
+  - "put the phone down" (C16 / RD-16)
+  - the camera tips (40 cm, light)
+  - the prototype notes (accounts on this device only; Bubbles is not a live AI; sample manual)
+  - "Konnect only knows what you tapped"
+- Manual page contents are unchanged (reference text).
+- The Urdu and Roman Urdu are AI-drafted and need a native check.
+- Checked in headless Edge: guest/account test (19 checks) and steps 1–2 in drawing mode pass, with no JavaScript errors; screenshots of Landing, Home and Account. Not checked on a phone.
+
+## 2026-12-04 (D7): Step screens: no step count, smaller titles, shorter instructions
+
+- The top bar no longer shows "Step n of 6"; the stepper (1-6 with Prepare / Set / Start) is the only progress indicator. Screen readers still hear "Step n of 6 · phase" (hidden text).
+- Step titles ("Find the detergent tray" etc.) use one smaller size (`--t2`, was `--t1`) on all 6 steps (new class `.steptitle`).
+- Instructions under the titles are shortened to one or two short sentences in English, Urdu and Roman Urdu. The facts are unchanged; Step 3 still says to put the phone down (C16 / RD-16). Step 6 no longer repeats "check the detergent is in MAIN WASH" (Step 2 checks it). The Urdu and Roman Urdu are AI-drafted and need a native check.
+- Design-rationale note updated.
+- Checked in headless Edge (screenshots of steps 1, 3, 6). Not checked on a phone.
+
+## 2026-12-04 (D7): Step screens show the phase once
+
+- The top bar now says only **Step 1 of 6**. The phase (Prepare / Set / Start) appears once, under the step buttons, instead of twice. Screen readers still hear "Step 1 of 6 · Prepare" from the top bar (hidden text). Design-rationale note updated.
+- Checked in headless Edge at 390x760 (screenshot of step 1). Not checked on a phone or with a screen reader.
+
+## 2026-12-04 (D7): Help: simpler manual section
+
+- The manual card on Help now shows only the machine name (**Panasonic NA-F135A1**) with **Manual** under it. The two extra page links ("Is this normal?", "Troubleshooting") were removed from Help; they are still in the manual contents.
+- Below it, a plain dashed line says **More manuals coming soon** (not a button). New string `moreMan` in EN, UR and Roman Urdu; the Urdu is AI-drafted and needs a native check.
+- Checked in headless Edge at 390x760 (screenshot). Not checked on a phone.
+
+## 2026-12-04 (D7): Changes from the HCI and usability evaluation (HCI-001 to HCI-015)
+
+Each change is tagged `[HCI-0xx]` in the code comments. Accounts are kept.
+
+- **HCI-001** On a step, the main button is the step's own confirmation ("I pressed Power", "I've poured it") until it is done, then it becomes Next. A line above the bar says what is missing; pressing Next scrolls to it and highlights it.
+- **HCI-002** On steps, Ask (Bubbles) is in the bottom bar (Back · Ask · main button), and the round chat button is hidden. Tab screens have extra bottom space so nothing ends up under the chat button.
+- **HCI-003** Before the browser asks for the camera, a card explains why ("Nothing is recorded or sent") with **Turn on camera** and **Show a drawing instead**. If the camera is blocked: Chrome steps plus **Try again**.
+- **HCI-004** (interim fix) When a part is marked, the marker is drawn on a still photo ("Photo of your machine", **Retake photo**), so it can't drift. A dark or covered camera picture hides the markers and says "Camera picture is too dark" instead of "Live camera".
+- **HCI-005** Step screens use a compact header: Save & exit, "Step n of 6 · phase", and a 🌐 button that opens the language choice. There is no brand row and no language switch at the top.
+- **HCI-006 / 007** Order on a step: title, instruction, caution, camera, answers, manual link. **Mark it for me** (was "Mark the spot shown") sits on the picture.
+- **HCI-008** (accounts kept) Get started still leads to sign-up. **Try it without an account** is now a full button. A guest who creates an account later (from Account, or the new card on the "Your wash has started" screen) keeps their machine, progress, history and settings. Back from sign-up returns to the guest session.
+- **HCI-009** Unsupported machines are shown in a plain "Coming soon" list with no radio buttons. The machine can't be saved without a model. The "Other tasks" card was removed from Home.
+- **HCI-010** A 3-way switch whose labels don't fit is shown one option per row.
+- **HCI-011** No "Progress saved" toast. The Continue card on Home shows "Saved at …".
+- **HCI-012** Roman Urdu tabs are "Ghar / Madad / Mera account", and the badge is "Camera (live)". **Needs a native check.**
+- **HCI-013** Not adopted (team decision): Konnect stays a normal web page, not an installable app. Rated cosmetic in the report.
+- **HCI-014** The idle-alert setting is now "Buzz and flash if I stop for 1 minute during a wash", with a helper line explaining what happens.
+- **HCI-015** Step 5 has the instruction above the boxes as their group label.
+- Design-rationale panel updated to match (landing, step screen).
+- New strings (EN, UR, Roman Urdu): `accKept`, `doneGuestT`, `doneGuestP` and the HCI strings above. The Urdu and Roman Urdu are AI-drafted and need a native-reader check.
+- **Checked in headless Edge (390×760):**
+  - Landing button order.
+  - Guest → step 3 → Save & exit → Account → Create account keeps the machine and step 3 (also saved in storage).
+  - Back from sign-up returns to the guest session.
+  - The Done-screen card appears for guests only.
+  - The new strings show in all three languages.
+  - Drawing mode, steps 1–2: Next explains why and highlights the missing part; the caution comes before the picture.
+  - No layout overflow at Extra large.
+  - No JavaScript errors.
+- **Not checked:** the live camera path (the headless camera stayed on "loading"), the dark-picture and photo marker on a real camera, and a real phone over HTTPS.
+
+## 2026-12-03 (D7): Layout works at every text size (Standard, Large, Extra large)
+
+- Rows with a button (Account: name + **Edit**, My machine + **Change**) now move the button below the text when there isn't room, instead of squeezing the text into a thin column (at Extra large the machine name used to break as "Panas / onic / NA- / F135").
+- At Large and Extra large the pictures beside text (task, avatar and machine icons) are smaller, so the words get the room.
+- Yes/No answer buttons on a step sit one above the other when side by side would break them into one word per line.
+- The header's language switch and the Preferences switches (e.g. Text size: Standard / Large / Extra large) fit on narrow phones; "Roman Urdu" wraps onto two lines if needed.
+- Manual contents: a long title such as "Troubleshooting" moves below its page number instead of running off the screen.
+- Bubbles chat: the "Prototype…" note now scrolls with the messages, so the conversation gets more room; **Send** drops below the question box when the text is too big for one line. On opening, the chat scrolls only as far as needed to show the whole greeting.
+- Step screens: extra space above the Back/Next bar, so the round chat button no longer covers the last answer button when you scroll to the bottom.
+- Account: the e-mail address lines up correctly in Urdu (right-to-left).
+- Checked in headless Edge: all 13 signed-in screens at 320 px wide (Standard, Large and Extra large in English; Extra large in Urdu and Roman Urdu) have no sideways overflow; screenshots at 390 px. The landing and sign-in pages are not affected because text size is a signed-in preference. Not checked on a phone.
+
 ## 2026-12-03 (D7): Idle alert after 1 minute
 
 - The first-wash idle alert now starts after **1 minute** with no tap or key press (was 15 seconds), so it doesn't go off while someone is pouring detergent or loading clothes. It still lasts 5 seconds, repeats after another minute, at most 3 times. Design-rationale note updated.
