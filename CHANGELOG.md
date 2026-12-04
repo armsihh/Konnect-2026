@@ -2,6 +2,36 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-04 (D7): One language button everywhere; the same chat button everywhere
+
+- Language: the language row in the header is gone on every screen. Every screen now has the same button at the top right of the purple header: the globe sign and the current language's name (for example "🌐 English ▾"). It opens the language sheet. On step screens it sits next to "Save & exit", and on Account it is shown too (same control, same place everywhere).
+- Bubbles: the round chat button now shows on every screen (landing, sign-in, sign-up, edit details and the steps), always in the same bottom-right place (consistency). On step screens it replaces the "Ask" button in the bottom bar, and it sits above that bar, never on it.
+- When a short page leaves the button bar above the bottom of the screen (for example Sign in), the chat button follows the bar instead of covering "Create an account" below it. Screens with no pinned bar get room at the bottom so the button never covers the last item.
+- Tested: landing, sign-in and sign-up screenshots in headless Edge (phone frame). Not tested: the signed-in screens (Home, steps, Account) with these changes; a real phone.
+
+## 2026-12-04 (D7): Less scrolling, most important information first, no hidden buttons
+
+- Why: on a phone the step screens were about two screens tall (the picture alone ~620 px), so the result message, the answer buttons and the manual link sat below the fold. Hands are busy while washing, so scrolling is costly.
+- Step screens:
+  - "Save & exit" and the 🌐 language button moved into the purple header (the brand is not shown on steps).
+  - The full-width manual link became a small "Manual p. n" button next to "Use camera".
+  - The picture now takes the height that is left (at least 15rem), keeping its 3:4 shape, so markers stay on the right parts. When it gets narrow, the two small buttons move beside it.
+  - A new answer or message that would land under the bottom bar scrolls into view (for example after choosing MAIN WASH).
+  - Tighter spacing between the title, instruction, caution, picture and status.
+- Hidden buttons fixed:
+  - Done: "Start another wash" sat behind the tab bar. Pinned button bars now sit above the tab bar.
+  - The round chat button no longer covers a pinned button bar.
+  - Bottom bars stopped being pinned in any window under 600 px tall (for example a laptop browser showing the phone frame), so Next could fall off-screen. That now only happens below 480 px (landscape phones).
+- Landing: smaller picture; the three buttons come right after the title, then the privacy note, then How it works.
+- Home: the main action (Continue / First wash) comes first, and the guest "Create account" note moves under it.
+- Done: Back to Home and Start another wash come first; the guest card is below them.
+- Tested (headless Edge, laptop phone frame 390 × 796):
+  - Steps 1, 2, 4 and 6 fit with no scrolling. Steps 3 and 5 scroll 19–34 px once their answers appear (the bottom bar stays pinned).
+  - Landing buttons all visible on the first screen.
+  - Guest/account flow (19 checks) and the drawing-mode step test pass; no JavaScript errors.
+  - Urdu (right-to-left) and Extra large text checked by screenshot. With Extra large text the steps still scroll, by design (the text gets the room).
+- Not tested: a real phone.
+
 ## 2026-12-04 (D7): Less text across the whole app
 
 - Why: people read this app while washing, with wet or busy hands. Each message now says one thing in one short sentence, so the key words are easy to spot (Nielsen #8 aesthetic and minimalist design; cognitive load).

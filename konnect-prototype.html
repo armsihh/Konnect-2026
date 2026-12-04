@@ -59,18 +59,7 @@ a.brand:hover .brandtext{text-decoration:underline}
 header.top .btn.secondary{background:transparent;color:#fff;border-color:#fff}
 header.top .btn.secondary:hover{background:rgba(255,255,255,.18)}
 header.top :focus-visible{outline-color:#fff}
-/* Language row [HCI: recognition over recall – every language is shown by its own name in its own script, so a reader
-   recognises "اردو" or "English" without knowing an icon; one tap, no hidden menu; selected = filled + ✓ (not colour alone);
-   44 px targets (Fitts)] */
 header.top{flex-wrap:wrap}
-.langbar{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--s1) var(--s2);margin-top:var(--s2)}
-.langlbl{font-size:1rem;font-weight:700;color:#E9E4F5}
-.langseg{display:flex;max-width:100%;border:2px solid #fff;border-radius:999px;overflow:hidden}
-.lopt{font:inherit;font-size:1rem;font-weight:700;min-height:2.75rem;padding:0 .625rem;background:transparent;color:#fff;border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:1 1 auto;min-width:0;line-height:1.2;text-align:center}
-.lopt + .lopt{border-inline-start:2px solid #fff}
-.lopt:hover{background:rgba(255,255,255,.18)}
-.lopt[aria-pressed="true"]{background:#fff;color:var(--indigo-dark);cursor:default}
-header.top .lopt:focus-visible{outline:3px solid var(--pink);outline-offset:-5px}
 .stripe{display:flex;height:8px;background:var(--indigo)}
 .stripe i{flex:1}.stripe i:nth-child(1){background:var(--pink)}.stripe i:nth-child(2){background:var(--mauve)}
 .stripe i:nth-child(3){background:var(--violet)}.stripe i:nth-child(4){background:var(--indigo-dark)}
@@ -282,8 +271,6 @@ details.jumpbox[open] summary::after{content:"−"}
 /* step bar [HCI-001/002: the step's confirmation is the primary button; Ask is docked in the bar; a disabled button always says why] */
 .navrow{flex-wrap:wrap}
 .navrow .barwhy{flex:1 0 100%;margin:0;font-size:1rem;color:var(--muted)}
-.navrow .askbtn{flex:0 0 auto;padding-inline:var(--s3);gap:6px}
-.navrow .askbtn svg{width:22px;height:22px;flex:0 0 auto}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(249,177,182,.95)}100%{box-shadow:0 0 0 16px rgba(249,177,182,0)}}
 .pulse{animation:pulse .9s ease-out 2}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none;outline:4px solid var(--pink);outline-offset:2px}}
@@ -299,7 +286,34 @@ details.jumpbox[open] summary::after{content:"−"}
 .seg .opts.stacked{grid-auto-flow:row;grid-auto-columns:auto;border-radius:var(--r)}
 .seg .opts.stacked label + label{border-inline-start:none;border-top:2px solid var(--indigo)}
 .fab.kb{display:none}
-header.top.compact{padding-bottom:var(--s4)}
+header.top.compact{padding-top:calc(var(--s2) + env(safe-area-inset-top));padding-bottom:calc(var(--s2) + 16px)}
+/* step header: Save & exit and the language button sit in the purple bar, so the step itself starts at the top of the screen [HCI: most important first; less scrolling] */
+.hdrstep{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);width:100%}
+/* landing: one language button that shows the current language by name (globe = the known "language" sign) [HCI: recognition + signifier; the first screen starts with the app, not a settings row] */
+.langpill{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap}
+.langpill svg{width:22px;height:22px;flex:0 0 auto}
+main.stepmain{padding-top:var(--s3)}
+main.stepmain .steptitle + p{margin:0 0 var(--s2)}
+main.stepmain .phases{margin-bottom:var(--s2)}
+main.stepmain .caution{margin-bottom:var(--s2);padding:6px var(--s3)}
+main.stepmain .toolrow{margin-bottom:var(--s2)}
+main.stepmain .stage{margin-bottom:var(--s2)}
+main.stepmain .stage.fit{margin-inline:auto}
+/* narrow picture: the camera switch and manual sit beside it, using the empty side space instead of a row above it */
+.stagerow.side{display:flex;gap:var(--s2);align-items:flex-start}
+.stagerow.side .stage{flex:0 0 auto;margin-inline:0}
+.stagerow.side .toolrow{order:2;flex:1;min-width:0;flex-direction:column;align-items:stretch}
+.stagerow.side .toolrow .btn{width:100%;white-space:normal}
+.stage.fit .tag{font-size:.875rem;padding:1px 6px}
+.stage.fit .mode{font-size:.8125rem}
+main.stepmain .status{padding:var(--s2) var(--s3);margin-bottom:var(--s2)}
+main.stepmain .navrow{margin-top:var(--s2);padding-top:var(--s2)}
+.manchip{display:inline-flex;align-items:center;gap:6px}
+.manchip svg{width:1.25rem;height:1.25rem;flex:0 0 auto}
+/* landing: buttons right under the picture, details below them */
+.navcol.inline{position:static;border-top:none;padding-top:0;margin:0 0 var(--s3)}
+.hero.compact{padding:var(--s3) var(--s3) var(--s3);margin-bottom:var(--s3)}
+.hero.compact svg{max-width:11rem;margin-bottom:var(--s2)}
 header.top.compact .brand .model{display:none}
 .navcol{display:grid;gap:var(--s2);margin-top:var(--s3);position:sticky;bottom:0;background:var(--surface);padding:var(--s3) 0 var(--s2);z-index:5;border-top:1px solid var(--line)}
 
@@ -445,14 +459,13 @@ dialog{max-height:calc(100dvh - 48px);overflow:auto}
 h1,h2,h3,p,li,td,th,label,legend,.btn,.tab,strong{overflow-wrap:break-word}
 img,svg,video,table{max-width:100%}
 /* short frames / heavy zoom: sticky bars become normal so they never cover the content */
-@media (max-height:600px){.navrow,.navcol{position:static}}
+@media (max-height:479px){.navrow,.navcol{position:static}} /* landscape phones only: in the laptop phone frame and on portrait phones the buttons stay pinned, so none is cut off */
 /* Large / Extra large text [HCI: WCAG 1.4.4 resize text and 1.4.10 reflow – the words get the room, not the pictures;
    rows, buttons and the chat box wrap instead of squeezing or cutting text] */
 html.large .taskico,html.xl .taskico,html.large .avatar,html.xl .avatar{width:48px;height:48px}
 html.xl .pick > svg,html.xl .row > svg{width:42px;height:48px}
 html.xl .taskbtn,html.xl .pick{gap:var(--s2)}
 html.xl .chathead > svg{width:40px;height:40px}
-html.xl .lopt{padding:0 .375rem}
 html.xl .seg label{padding-inline:var(--s1)}
 .toc a{flex-wrap:wrap}
 .toc a > span:not(.pg):not(.chev){flex:1 1 7rem;min-width:0}
@@ -496,7 +509,6 @@ html.dark dialog{background:var(--surface);color:var(--ink)}
 html.dark .homebar{background:#ECEAF6}
 @media (min-width:700px) and (min-height:480px){html.dark body{background:radial-gradient(circle at 30% 20%,#2A2540 0,#1A1830 45%,#0F0E1E 100%)}}
 /* Account: the language row is hidden in the header there, because Preferences → Language is on the same screen */
-header.top.noLang .langbar{display:none}
 </style>
 </head>
 <body>
@@ -1016,7 +1028,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
    ================================================================ */
 const WHY={
  landing:[
-  ["Language","The row under the Konnect name on every screen lists English | اردو | Roman Urdu, each in its own script, with the current one filled and ticked. Users recognise their own language by name instead of decoding an icon or a code like EN; one tap switches. The choice is remembered on this device."],
+  ["Language","On every screen the top-right of the purple header has one language button: a globe (the sign people know for language) and the current language by name, in its own script (English, اردو or Roman Urdu). It opens a sheet listing all three, the current one ticked. Same control, same place everywhere; the choice is remembered on this device."],
   ["Hick's law","One primary button (Get started) and two secondary ones (I already have an account / Try it without an account)."],
   ["User control & freedom","Accounts are kept, but no one is forced to make one first: 'Try it without an account' is a full button. A guest can create an account later (Account, or after the first wash) and keeps their machine, progress and settings. [HCI-008]"],
   ["Fitts's law","Primary actions are full-width, 56 px tall and pinned to the bottom of the screen, where the thumb rests."],
@@ -1047,19 +1059,19 @@ const WHY={
   ["Help on demand","A round chat button (speech-bubble icon, the sign people know from messaging apps; 60 px, bottom right above the tab bar; its spoken name is 'Ask Bubbles') opens a chat, and Bubbles says hi every time it opens. Tappable questions mean users never have to type; answers reuse the guide's own wording and link to the manual page. The chat states that it is a prototype with set answers, not a live AI."]],
  step:[
   ["Multimodal alert (accessibility)","If nobody taps for 1 minute during the first wash, the phone vibrates, buzzes, turns on the flashlight (live camera, where allowed) and slowly flashes the screen for 5 s with 'Still there?'. Deaf users get light and vibration, low-vision users get sound and vibration. Slow 1 s flash (WCAG 2.3.1), stops on any tap, at most 3 times, can be turned off in Account."],
-  ["Visibility of system status","The 6-button stepper with its phase names (Prepare, Set, Start) always shows where you are; the current step is filled. Screen readers hear 'Step n of 6 · phase' from hidden text in the top bar. Step titles use one size and instructions are one short sentence, so the picture starts higher. Brand and language switch are left off step screens so the task starts at the top; language is behind the 🌐 button. [HCI-005]"],
+  ["Visibility of system status","The 6-button stepper with its phase names (Prepare, Set, Start) always shows where you are; the current step is filled. Screen readers hear 'Step n of 6 · phase' from hidden text in the top bar. Step titles use one size and instructions are one short sentence, so the picture starts higher. The brand is left off step screens so the task starts at the top. On every screen the language is one 🌐 button that names the current language. [HCI-005]"],
   ["Chunking (Miller)","The 6 steps are grouped into 3 phases: Prepare (1–3), Set (4–5), Start (6)."],
+  ["One screen per step (most important first)","Save & exit and the language button sit in the purple header, the manual is a small 'Manual p. n' button next to the camera switch, and the picture takes the height that is left. So the instruction, caution, picture, answer and bottom buttons fit on one phone screen. When the picture gets narrow, the two small buttons move beside it. A new answer or message that would land under the bottom bar is scrolled into view."],
   ["Constraints","Until the step is done, the main button is the step's own confirmation (e.g. 'I pressed Power'), so the way forward is always in the bottom bar. If something is still missing, a line above the bar says what, and pressing Next scrolls to it and highlights it. Future steps in the stepper are disabled. [HCI-001]"],
-  ["User control & freedom","'Save & exit' (top-left, where close usually is) keeps progress and Home shows when it was saved; finished steps can be revisited from the stepper; browser Back works. Ask (Bubbles) is in the bottom bar, so nothing floats over the answers. [HCI-002, HCI-011]"],
+  ["User control & freedom","'Save & exit' (top-left, where close usually is) keeps progress and Home shows when it was saved; finished steps can be revisited from the stepper; browser Back works. The round chat button (Bubbles) is on every screen in the same place and sits above any pinned button bar, never on it. [HCI-002, HCI-011]"],
   ["Signifiers & mapping","Dashed marker + 'Tap here' label show where to tap; each label sits under the part it names."],
   ["Feedback","Every action produces a coloured status box and a screen-reader announcement."],
   ["Fitts's law","Back / Next are large and pinned to the bottom; Next is wider because it is used most."],
   ["Help in context","Each step shows a Manual + page reference that opens that page as a sheet without leaving the step."]],
  done:[["Closure","Clear success screen with a large tick ends the task."],["Honesty","Reminds users the app only knows what they tapped."]],
  manual:[["Help & documentation (Nielsen #10)","The manual is one tap away from every step and from the Help tab; each step names the exact page."],["Recognition over recall","Contents list shows page numbers and titles; each page has a running head (Page n of 16) like the printed book, so it maps to the physical manual."],["User control","From a step the manual opens as a sheet, so the camera view and answers stay; the full manual has a large Back to Step n button."],["Consistency","Previous / Next page buttons mirror turning pages."]],
- help:[["Help & documentation (Nielsen #10)","Help is a top-level tab, and the Ask Bubbles button is on every in-app screen. The old header button 'Is this normal?' was removed: one place to ask (Bubbles) instead of two buttons that did similar things (Hick's law)."],["Recognition","Common signals (a click, a number, the time going down) are tappable questions in the chat, so users never have to describe the problem."]],
+ help:[["Help & documentation (Nielsen #10)","Help is a top-level tab, and the round Ask Bubbles button is on every screen, including landing, sign-in and the steps (consistency). The old header button 'Is this normal?' was removed: one place to ask (Bubbles) instead of two buttons that did similar things (Hick's law)."],["Recognition","Common signals (a click, a number, the time going down) are tappable questions in the chat, so users never have to describe the problem."]],
  account:[
-  ["No duplicates","The header language row is hidden on Account, because Preferences → Language is on the same screen (one control per setting)."],
   ["Personalisation","Screen colour: Light or Dark, shown with ☀ / ☾ and words. The first visit follows the phone's own setting; the choice is remembered. Dark colours keep 4.5:1 text contrast."],
   ["Flexible dropdowns","Changing the machine uses two dropdowns you can type in (machine type: washing machine, air fryer, fridge; then model). Typing filters the list, ▾ shows everything, arrow keys and Enter work. The model list follows the type; things Konnect cannot guide yet are listed but cannot be picked, and Save explains why."],
   ["Immediate feedback","Preferences apply instantly and announce 'Saved'."],
@@ -1157,17 +1169,19 @@ const LOGO=`<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true" f
 const TASK_ICON=`<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="5" y="3" width="22" height="26" rx="4" fill="#fff" stroke="#2E2C6B" stroke-width="2"/><circle cx="16" cy="18" r="6.5" fill="#F9B1B6" stroke="#2E2C6B" stroke-width="2"/><rect x="8" y="6" width="6" height="3" rx="1" fill="#2E2C6B"/></svg>`;
 
 function renderHeader(){
-  const authed=!!S.user, inApp=authed&&!PUBLIC.includes(S.screen);
+  const authed=!!S.user, inApp=authed&&!PUBLIC.includes(S.screen), L=langInfo(lang);
   const sub=inApp&&S.user.machine?t("mPan"):t("tagline");
   const brandInner=`${LOGO}<span><span class="brandtext">${t("appname")}</span><span class="model">${esc(sub)}</span></span>`;
+  /* one language button on every screen: globe (the known "language" sign) + the current language by name, opens the language sheet
+     [HCI: consistency – same control, same place everywhere; recognition – the language is named in its own script] */
+  const langBtn=`<button class="btn small secondary langpill" type="button" id="langBtn" aria-label="${t("langChange")} (${L[1]})" title="${t("langChange")}">${GLOBE}<span lang="${L[2]}">${L[1]}</span><span aria-hidden="true">▾</span></button>`;
   /* [HCI: consistency – the logo links Home, a convention users already know (Jakob's law)] */
   hdr.classList.toggle("inapp",inApp);
-  hdr.classList.toggle("noLang",S.screen==="account"||S.screen==="step");
-  hdr.classList.toggle("compact",S.screen==="step"); /* [HCI-005: on a step the task, not the brand, gets the top of the screen; language is behind the 🌐 button] */
-  hdr.innerHTML=`${inApp&&S.user.machine?`<a class="brand" href="#/home" aria-label="${t("appname")} – ${t("tabHome")}">${brandInner}</a>`:`<div class="brand">${brandInner}</div>`}
-    <div class="langbar" role="group" aria-labelledby="langLbl"><span class="langlbl" id="langLbl">${t("language")}</span>
-    <div class="langseg">${LANGS.map(([v,n,h])=>`<button type="button" class="lopt" data-setlang="${v}" lang="${h}" aria-pressed="${v===lang}">${v===lang?'<span aria-hidden="true">✓</span>':""}${n}</button>`).join("")}</div></div>`;
-  hdr.querySelectorAll("[data-setlang]").forEach(b=>b.onclick=()=>setLang(b.dataset.setlang));
+  hdr.classList.toggle("compact",S.screen==="step"); /* [HCI-005: on a step the task, not the brand, gets the top of the screen] */
+  const left=S.screen==="step"?`<button class="btn small secondary" type="button" id="exitBtn"><span aria-hidden="true">✕</span> ${t("exit")}</button>`
+    :inApp&&S.user.machine?`<a class="brand" href="#/home" aria-label="${t("appname")} – ${t("tabHome")}">${brandInner}</a>`:`<div class="brand">${brandInner}</div>`;
+  hdr.innerHTML=`<div class="hdrstep">${left}${langBtn}</div>`;
+  document.getElementById("langBtn").onclick=openLangDlg;
 }
 function renderTabs(){
   const show=!!S.user&&["home","help","account","edit","done","manual"].includes(S.screen);
@@ -1187,14 +1201,36 @@ function render(){
   ({landing:renderLanding,signin:renderSignin,signup:renderSignup,machine:renderMachine,home:renderHome,step:renderStep,
     done:renderDone,help:renderHelp,account:renderAccount,edit:renderEdit,manual:renderManual})[S.screen]?.();
   Object.entries(vals).forEach(([id,v])=>{const i=document.getElementById(id);if(i&&!i.readOnly)i.value=v;});
-  placeFab(); idleSync(); stackSegs();
+  main.classList.toggle("stepmain",S.screen==="step");
+  placeFab(); idleSync(); stackSegs(); fitStage(); fabRide();
+}
+/* the whole step fits on one screen: instruction, caution, picture, answer and the bottom buttons; the picture takes the room that is left
+   (never smaller than 15rem, then the page scrolls and the bottom bar stays pinned) [HCI: most important information first, no scrolling while hands are busy] */
+function fitStage(){
+  const st=main.querySelector(".stage"),row=main.querySelector(".stagerow"); if(S.screen!=="step"||!st||!row)return;
+  st.style.height=st.style.width=""; st.classList.remove("fit"); row.classList.remove("side");
+  const app=document.getElementById("app"), sc=getComputedStyle(app).overflowY==="auto"?app:document.scrollingElement;
+  const over=()=>sc.scrollHeight-sc.clientHeight, size=h=>{st.style.height=Math.round(h)+"px";st.style.width=Math.round(h*3/4)+"px";};
+  let o=over(); if(o<=1)return;
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize), nat=st.offsetHeight, min=Math.min(nat,rem*15);
+  let h=Math.max(min,nat-o); st.classList.add("fit");
+  const sideMax=(row.clientWidth-rem*8.5)*4/3;   /* room for a ~8.5rem column of buttons beside the picture */
+  if(h<=sideMax){row.classList.add("side");size(h);
+    /* the buttons moved beside the picture: give the freed height back to the picture */
+    const nav=main.querySelector(".navrow"), vb=sc===app?app.getBoundingClientRect().bottom:innerHeight;
+    o=over(); const slack=o>1?-o:vb-nav.getBoundingClientRect().bottom-parseFloat(getComputedStyle(main).paddingBottom);
+    h=Math.min(sideMax,nat,Math.max(min,h+slack));}
+  size(h);
+  /* if the newest answer or message is still under the bottom bar, bring it up into view */
+  const nav=main.querySelector(".navrow"), ans=document.getElementById("stepAns"), tg=ans?.lastElementChild||document.getElementById("statusMsg");
+  if(nav&&tg){const d=tg.getBoundingClientRect().bottom-nav.getBoundingClientRect().top+8;if(d>0)sc.scrollBy(0,d);}
 }
 function setLang(l){
   if(!T[l]||l===lang)return;
   lang=l; store.set("konnect_lang",lang);
   if(S.user){S.user.prefs.lang=lang;saveUser();}
   render(); if(chatDlg.open)openChat(true);
-  focusEl(`[data-setlang="${lang}"]`); announce(t("langName")); log("lang",{to:lang});
+  announce(t("langName")); log("lang",{to:lang});
 }
 
 /* ---------- toast with optional Undo  [HCI: feedback + user control] ---------- */
@@ -1238,21 +1274,22 @@ const HERO_SVG=()=>`<svg viewBox="0 0 300 200" role="img" aria-label="${esc(t("h
   <circle cx="61" cy="90" r="20" fill="none" stroke="#F9B1B6" stroke-width="4" stroke-dasharray="6 5"/>
 </svg>`;
 function renderLanding(){
-  main.innerHTML=`<section class="hero">${HERO_SVG()}
+  /* buttons right under the picture and title; "How it works" is below for those who want it [HCI: most important first] */
+  main.innerHTML=`<section class="hero compact">${HERO_SVG()}
      <h2 id="screenTitle" tabindex="-1">${t("lTitle")}</h2><p>${t("lSub")}</p></section>
+   <div class="navcol inline">
+     <a class="btn big block" href="#/signup">${t("lStart")} <span class="chev" aria-hidden="true">›</span></a>
+     <a class="btn secondary block" href="#/signin">${t("lSignin")}</a>
+     <button class="btn secondary block" type="button" id="guestBtn">${t("lGuest")}</button>
+   </div>
+   <p class="note">${t("lPriv")}</p>
    <h3 class="sectionhead">${t("lHow")}</h3>
    <ol class="how">
      <li><span class="num" aria-hidden="true">1</span><div><strong>${t("lH1t")}</strong><p>${t("lH1")}</p></div></li>
      <li><span class="num" aria-hidden="true">2</span><div><strong>${t("lH2t")}</strong><p>${t("lH2")}</p></div></li>
      <li><span class="num" aria-hidden="true">3</span><div><strong>${t("lH3t")}</strong><p>${t("lH3")}</p></div></li>
    </ol>
-   <p class="note">${t("lWorks")}</p>
-   <p class="note">${t("lPriv")}</p>
-   <div class="navcol">
-     <a class="btn big block" href="#/signup">${t("lStart")} <span class="chev" aria-hidden="true">›</span></a>
-     <a class="btn secondary block" href="#/signin">${t("lSignin")}</a>
-     <button class="btn secondary block" type="button" id="guestBtn">${t("lGuest")}</button>
-   </div>`;
+   <p class="note">${t("lWorks")}</p>`;
   /* [HCI-008, accounts kept: trying it without an account is a full button, not a small link; a guest can create an account later and keep their work] */
   document.getElementById("guestBtn").onclick=()=>{S.pendingGuest=null;S.user=newUser({guest:true});log("guest");go("machine");};
 }
@@ -1386,7 +1423,6 @@ function renderHome(){
   const jump=[1,2,3,4,5,6].map(n=>`<li><button class="btn secondary" type="button" data-jump="${n}">${t("jumpGo",n)}${t("s"+n+"t")}</button></li>`).join("");
   const hist=(u.history||[]).slice(-3).reverse();
   main.innerHTML=`<h2 id="screenTitle" tabindex="-1" style="margin-bottom:var(--s3)">${greet}</h2>
-   ${u.guest?`<div class="banner"><p>${t("guestNote")}</p><a class="btn small" href="#/account">${t("createAcc")}</a></div>`:""}
    ${p?`<section class="continue" aria-labelledby="contH"><h3 id="contH">${t("contTitle")}</h3>
       <p>${t("contStep",p.step,t("s"+p.step+"t"))}</p>${p.savedAt?`<p class="small muted">${t("savedAt",fmtTime(p.savedAt))}</p>`:""}
       <div class="bar" role="progressbar" aria-label="${t("taskFirst")}" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${p.step-1}"><i style="width:${((p.step-1)/6)*100}%"></i></div>
@@ -1394,6 +1430,7 @@ function renderHome(){
    <button class="taskbtn" type="button" id="goFirst"><span class="taskico" aria-hidden="true">${TASK_ICON}</span>
      <span><strong>${t("taskFirst")}</strong>${p?t("taskRestartSub"):t("taskFirstSub")}</span><span class="chev" aria-hidden="true">›</span></button>
    <details class="jumpbox"><summary>${t("jumpTitle")}</summary><ul class="jump">${jump}</ul></details>
+   ${u.guest?`<div class="banner"><p>${t("guestNote")}</p><a class="btn small" href="#/account">${t("createAcc")}</a></div>`:""}
    <h3 class="sectionhead">${t("recent")}</h3>
    ${hist.length?`<ul class="hist">${hist.map(h=>`<li><span class="dot" aria-hidden="true">✓</span><span><strong>${t("histItem")}</strong><br><span class="small muted">${t("finished",fmtDate(h.at))}</span></span></li>`).join("")}</ul>`
      :`<p class="empty">${t("noRecent")}</p>`}`;
@@ -1913,33 +1950,28 @@ function renderStep(){
   /* camera / drawing switch sits above the picture, so it is seen before the picture and the step's answers [HCI: visibility; user control] */
   const tool=prime?"":isLive&&S.recog!=="miss"?`<button class="btn small secondary" type="button" data-act="draw">${t("useDrawing")}</button>`
     :S.forceDraw?`<button class="btn small secondary" type="button" data-act="cam">${t("useCamera")}</button>`:"";
-  const L=langInfo(lang);
+  const mm=manById(STEP_MAN[n]);
+  const manBtn=`<button type="button" class="btn small secondary manchip" data-man="${STEP_MAN[n]}" aria-label="${esc(t("manRefAria",mm.p,mt(mm).t))}">${BOOK}<span aria-hidden="true">${t("manRefLbl")} <span style="white-space:nowrap">${t("manPage",mm.p)}</span></span></button>`;
   /* Order [HCI-005/006/007]: compact top bar → title + instruction → caution (before the action) → camera → answers → manual link.
      Bottom bar [HCI-001/002]: Back · Ask · primary, where primary is the step's own confirmation until it is done. */
-  main.innerHTML=`<div class="tasktop">
-      <button class="btn small secondary" type="button" id="exitBtn"><span aria-hidden="true">✕</span> ${t("exit")}</button>
-      <span class="stepcount"><span class="visually-hidden">${t("stepOf",n,STEPS)} · ${t(PHASE[n])}</span></span>
-      <button class="btn small secondary iconbtn" type="button" id="langBtn" aria-label="${t("langChange")} (${L[1]})" title="${t("langChange")}">${GLOBE}</button></div>
+  main.innerHTML=`<span class="visually-hidden">${t("stepOf",n,STEPS)} · ${t(PHASE[n])}</span>
     ${stepper()}
     <h2 id="screenTitle" class="steptitle" tabindex="-1">${t("s"+n+"t")}</h2>
     <p>${t("s"+n+"i")}</p>
     ${caution?`<div class="caution"><strong><span aria-hidden="true">⚠ </span>${t("caution")}</strong>${caution}</div>`:""}
-    ${tool?`<div class="toolrow">${tool}</div>`:""}
     ${cam}
-    ${S.camera==="loading"||prime?"":stageHTML(overlay)}
+    <div class="stagerow"><div class="toolrow">${tool}${manBtn}</div>
+    ${S.camera==="loading"||prime?"":stageHTML(overlay)}</div>
     ${rs}
     <div id="stepAns" tabindex="-1">${body}</div>
-    ${manRef(STEP_MAN[n])}
     <div class="navrow">
       ${why?`<p class="barwhy" id="barWhy">${why}</p>`:""}
       <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
-      <button class="btn secondary askbtn" type="button" id="askBtn" aria-label="${t("chatOpen")}">${ASK_ICON}<span aria-hidden="true">${t("chatAsk")}</span></button>
       ${conf?`<button class="btn primary" type="button" id="nextBtn" data-act="${conf.act}">${conf.label}</button>`
         :`<button class="btn primary" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true" aria-describedby="barWhy"'}>${n===STEPS?t("finish"):t("next")} <span class="chev" aria-hidden="true">›</span></button>`}</div>`;
   attachVideo(); wireStep(canNext); saveProgress();
 }
 const GLOBE=`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-const ASK_ICON=`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="11" r="1.3" fill="currentColor"/><circle cx="15.5" cy="11" r="1.3" fill="currentColor"/></svg>`;
 /* language sheet for step screens [HCI-005: language is changed rarely, so it sits behind one button instead of taking the top of every step] */
 const langDlg=document.getElementById("langDlg");
 function openLangDlg(){
@@ -1955,8 +1987,6 @@ langDlg.addEventListener("close",()=>{const lb=document.getElementById("langBtn"
 function wireStep(canNext){
   /* no toast after Save & exit: the Continue card on Home is the confirmation and shows the save time [HCI-011] */
   document.getElementById("exitBtn").onclick=()=>{saveProgress();log("exit");go("home");announce(t("exitToast"));};
-  document.getElementById("askBtn").onclick=()=>openChat();
-  document.getElementById("langBtn").onclick=openLangDlg;
   document.getElementById("backBtn").onclick=()=>S.step===1?go("home"):go("task/"+(S.step-1));
   document.getElementById("nextBtn").onclick=()=>{
     if(!canNext){ /* the bar already says why; take the user to the place that needs them and point it out */
@@ -2007,15 +2037,15 @@ function renderDone(){
   main.innerHTML=`<div class="bigcheck" aria-hidden="true">✓</div>
    <h2 id="screenTitle" tabindex="-1" class="center" style="margin-bottom:var(--s3)">${t("doneT")}</h2>
    <p>${t("doneP")}</p>
-   ${gu?`<div class="softcard"><h3 style="margin-bottom:var(--s1)">${t("doneGuestT")}</h3><p>${t("doneGuestP")}</p><button class="btn block" type="button" id="dCreate">${t("createAcc")}</button></div>`:""}
-   <div class="navcol"><a class="btn big block" href="#/home">${t("goHome")}</a>
-   <button class="btn secondary block" type="button" id="againBtn">${t("again")}</button></div>`;
+   <div class="navcol inline"><a class="btn big block" href="#/home">${t("goHome")}</a>
+   <button class="btn secondary block" type="button" id="againBtn">${t("again")}</button></div>
+   ${gu?`<div class="softcard"><h3 style="margin-bottom:var(--s1)">${t("doneGuestT")}</h3><p>${t("doneGuestP")}</p><button class="btn secondary block" type="button" id="dCreate">${t("createAcc")}</button></div>`:""}`;
   document.getElementById("againBtn").onclick=()=>startTask(1);
   if(gu)document.getElementById("dCreate").onclick=guestToSignup;
 }
 
 /* ================================================================
-   BUBBLES – chat helper (bottom-right button on every screen except the forms)
+   BUBBLES – chat helper (the same round bottom-right button on every screen)
    Prototype: answers come from this app's own guide (step text, "Is this normal?" answers, sample manual)
    by keyword matching in English, Urdu and Roman Urdu. It is NOT a live AI and says so in the chat.
    [HCI: help & documentation on demand (Nielsen #10); recognition over recall – tappable questions, typing optional;
@@ -2121,23 +2151,36 @@ function openChat(again){
 }
 chatBody.addEventListener("click",e=>{const b=e.target.closest("[data-chatman]");if(!b)return;const id=b.dataset.chatman;chatDlg.close();
   if(S.screen==="step")openManSheet(id); else {const r=S.screen==="manual"?S.manReturn:null;go("manual/"+id);S.manReturn=r;render();}});
-chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();else document.getElementById("askBtn")?.focus();});
+chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();});
 chatFab.onclick=()=>openChat();
 /* keep the button above the tab bar or the sticky Back/Next bar, and leave room so it never hides the last item */
 function placeFab(){
-  chatFab.hidden=!["machine","home","done","help","account","manual"].includes(S.screen);   /* on a step, Ask is in the bottom bar [HCI-002] */
+  chatFab.hidden=false;   /* the same round chat button on every screen, in the same place [HCI: consistency] */
   chatFab.innerHTML=CHAT_ICON; chatFab.setAttribute("aria-label",t("chatOpen")); chatFab.title=t("chatOpen");
   let h=0;
   if(!tabbar.hidden)h=tabbar.offsetHeight;
-  else{const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];if(bar&&getComputedStyle(bar).position==="sticky")h=bar.offsetHeight;}
-  chatFab.style.bottom=(h+12)+"px";
-  main.style.paddingBottom=!tabbar.hidden&&!chatFab.hidden?"5rem":"";
+  {const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];if(bar&&getComputedStyle(bar).position==="sticky")h+=bar.offsetHeight;}   /* the chat button never sits on a button bar */
+  chatFab.style.bottom=(h+12)+"px"; fabRide();
+  {const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1],pinned=bar&&getComputedStyle(bar).position==="sticky";
+   /* room under the last item so the chat button never covers it (a pinned bar already keeps the button above it) */
+   main.style.paddingBottom=!chatFab.hidden&&(!tabbar.hidden||!pinned)?"5rem":"";}
+  /* a pinned button bar sits above the tab bar, never behind it [no button cut off] */
+  main.querySelectorAll(".navrow,.navcol").forEach(b=>b.style.bottom=tabbar.hidden?"":tabbar.offsetHeight+"px");
   const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];
   if(bar)bar.style.marginTop=h&&tabbar.hidden&&!chatFab.hidden?"5.5rem":"";
   /* toasts appear above the tab bar / bottom bar and the chat button, never over them [HCI-011] */
   document.getElementById("toast").style.bottom=(h+12+(chatFab.hidden?0:chatFab.offsetHeight+8))+"px";
 }
-addEventListener("resize",()=>{placeFab();stackSegs();});
+/* the chat button rides just above the last button bar where the bar really is: when a short page leaves the bar
+   above the bottom of the screen, the button follows it instead of covering what comes after it (e.g. "Create an account") */
+function fabRide(){
+  const bars=main.querySelectorAll(".navrow,.navcol"),bar=bars[bars.length-1];
+  if(chatFab.hidden||!bar||getComputedStyle(bar).position!=="sticky")return;
+  const ref=chatFab.offsetParent?chatFab.offsetParent.getBoundingClientRect().bottom:innerHeight;
+  chatFab.style.bottom=Math.max(12,ref-bar.getBoundingClientRect().top+12)+"px";
+}
+document.addEventListener("scroll",fabRide,true);
+addEventListener("resize",()=>{placeFab();stackSegs();fitStage();});
 /* hide the chat button while the phone keyboard is open, so it never sits on the field being typed in */
 const kbField=e=>e.target.matches?.("input:not([type=radio]):not([type=checkbox]),textarea,select")&&matchMedia("(max-width:699px)").matches;
 document.addEventListener("focusin",e=>chatFab.classList.toggle("kb",!!kbField(e)));
