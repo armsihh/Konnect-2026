@@ -375,6 +375,8 @@ footer.foot{padding:var(--s2) var(--s3);font-size:1rem;color:var(--muted);backgr
 .fab:hover{background:var(--indigo-dark);transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){.fab:hover{transform:none}}
 .fab:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.fab.inbar{position:static;flex:0 0 auto;width:3rem;height:3rem;align-self:center;border:none;box-shadow:none}
+.fab.inbar svg{width:26px;height:26px}
 /* the chat box itself never scrolls: only the messages do; the header and the type-and-send bar stay put */
 #chatDlg{height:calc(100dvh - 48px);max-height:720px;overflow:hidden}
 .chatwrap{display:flex;flex-direction:column;height:100%;border-top:8px solid var(--pink)}
@@ -1061,7 +1063,7 @@ const WHY={
   ["Multimodal alert (accessibility)","If nobody taps for 1 minute during the first wash, the phone vibrates, buzzes, turns on the flashlight (live camera, where allowed) and slowly flashes the screen for 5 s with 'Still there?'. Deaf users get light and vibration, low-vision users get sound and vibration. Slow 1 s flash (WCAG 2.3.1), stops on any tap, at most 3 times, can be turned off in Account."],
   ["Visibility of system status","The 6-button stepper with its phase names (Prepare, Set, Start) always shows where you are; the current step is filled. Screen readers hear 'Step n of 6 · phase' from hidden text in the top bar. Step titles use one size and instructions are one short sentence, so the picture starts higher. The brand is left off step screens so the task starts at the top. On every screen the language is one 🌐 button that names the current language. [HCI-005]"],
   ["Chunking (Miller)","The 6 steps are grouped into 3 phases: Prepare (1–3), Set (4–5), Start (6)."],
-  ["One screen per step (most important first)","Save & exit and the language button sit in the purple header, the manual is a small 'Manual p. n' button next to the camera switch, and the picture takes the height that is left. So the instruction, caution, picture, answer and bottom buttons fit on one phone screen. When the picture gets narrow, the two small buttons move beside it. A new answer or message that would land under the bottom bar is scrolled into view."],
+  ["Camera first (most important first)","Save & exit and the language button sit in the purple header, and the manual is a small 'Manual p. n' button next to the camera switch. The camera picture is always full width and full size, because pointing the phone at the machine is the main feature; the answer is below it and the Back / Ask / Next bar stays pinned at the bottom."],
   ["Constraints","Until the step is done, the main button is the step's own confirmation (e.g. 'I pressed Power'), so the way forward is always in the bottom bar. If something is still missing, a line above the bar says what, and pressing Next scrolls to it and highlights it. Future steps in the stepper are disabled. [HCI-001]"],
   ["User control & freedom","'Save & exit' (top-left, where close usually is) keeps progress and Home shows when it was saved; finished steps can be revisited from the stepper; browser Back works. The round chat button (Bubbles) is on every screen in the same place and sits above any pinned button bar, never on it. [HCI-002, HCI-011]"],
   ["Signifiers & mapping","Dashed marker + 'Tap here' label show where to tap; each label sits under the part it names."],
@@ -1204,26 +1206,10 @@ function render(){
   main.classList.toggle("stepmain",S.screen==="step");
   placeFab(); idleSync(); stackSegs(); fitStage(); fabRide();
 }
-/* the whole step fits on one screen: instruction, caution, picture, answer and the bottom buttons; the picture takes the room that is left
-   (never smaller than 15rem, then the page scrolls and the bottom bar stays pinned) [HCI: most important information first, no scrolling while hands are busy] */
+/* the camera picture keeps its full width and size on every step (the main feature); the page scrolls, the bottom bar stays pinned */
 function fitStage(){
   const st=main.querySelector(".stage"),row=main.querySelector(".stagerow"); if(S.screen!=="step"||!st||!row)return;
   st.style.height=st.style.width=""; st.classList.remove("fit"); row.classList.remove("side");
-  const app=document.getElementById("app"), sc=getComputedStyle(app).overflowY==="auto"?app:document.scrollingElement;
-  const over=()=>sc.scrollHeight-sc.clientHeight, size=h=>{st.style.height=Math.round(h)+"px";st.style.width=Math.round(h*3/4)+"px";};
-  let o=over(); if(o<=1)return;
-  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize), nat=st.offsetHeight, min=Math.min(nat,rem*15);
-  let h=Math.max(min,nat-o); st.classList.add("fit");
-  const sideMax=(row.clientWidth-rem*8.5)*4/3;   /* room for a ~8.5rem column of buttons beside the picture */
-  if(h<=sideMax){row.classList.add("side");size(h);
-    /* the buttons moved beside the picture: give the freed height back to the picture */
-    const nav=main.querySelector(".navrow"), vb=sc===app?app.getBoundingClientRect().bottom:innerHeight;
-    o=over(); const slack=o>1?-o:vb-nav.getBoundingClientRect().bottom-parseFloat(getComputedStyle(main).paddingBottom);
-    h=Math.min(sideMax,nat,Math.max(min,h+slack));}
-  size(h);
-  /* if the newest answer or message is still under the bottom bar, bring it up into view */
-  const nav=main.querySelector(".navrow"), ans=document.getElementById("stepAns"), tg=ans?.lastElementChild||document.getElementById("statusMsg");
-  if(nav&&tg){const d=tg.getBoundingClientRect().bottom-nav.getBoundingClientRect().top+8;if(d>0)sc.scrollBy(0,d);}
 }
 function setLang(l){
   if(!T[l]||l===lang)return;
@@ -1967,6 +1953,7 @@ function renderStep(){
     <div class="navrow">
       ${why?`<p class="barwhy" id="barWhy">${why}</p>`:""}
       <button class="btn secondary" type="button" id="backBtn"><span class="chev" aria-hidden="true" style="transform:${rtl()?"none":"scaleX(-1)"}">›</span> ${t("back")}</button>
+      <button class="fab inbar" type="button" id="askBtn" aria-haspopup="dialog" aria-label="${t("chatOpen")}" title="${t("chatOpen")}">${CHAT_ICON}</button>
       ${conf?`<button class="btn primary" type="button" id="nextBtn" data-act="${conf.act}">${conf.label}</button>`
         :`<button class="btn primary" type="button" id="nextBtn" ${canNext?"":'aria-disabled="true" aria-describedby="barWhy"'}>${n===STEPS?t("finish"):t("next")} <span class="chev" aria-hidden="true">›</span></button>`}</div>`;
   attachVideo(); wireStep(canNext); saveProgress();
@@ -1987,6 +1974,7 @@ langDlg.addEventListener("close",()=>{const lb=document.getElementById("langBtn"
 function wireStep(canNext){
   /* no toast after Save & exit: the Continue card on Home is the confirmation and shows the save time [HCI-011] */
   document.getElementById("exitBtn").onclick=()=>{saveProgress();log("exit");go("home");announce(t("exitToast"));};
+  document.getElementById("askBtn").onclick=()=>openChat();
   document.getElementById("backBtn").onclick=()=>S.step===1?go("home"):go("task/"+(S.step-1));
   document.getElementById("nextBtn").onclick=()=>{
     if(!canNext){ /* the bar already says why; take the user to the place that needs them and point it out */
@@ -2151,11 +2139,13 @@ function openChat(again){
 }
 chatBody.addEventListener("click",e=>{const b=e.target.closest("[data-chatman]");if(!b)return;const id=b.dataset.chatman;chatDlg.close();
   if(S.screen==="step")openManSheet(id); else {const r=S.screen==="manual"?S.manReturn:null;go("manual/"+id);S.manReturn=r;render();}});
-chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();});
+chatDlg.addEventListener("close",()=>{if(!chatFab.hidden)chatFab.focus();else document.getElementById("askBtn")?.focus();});
 chatFab.onclick=()=>openChat();
 /* keep the button above the tab bar or the sticky Back/Next bar, and leave room so it never hides the last item */
 function placeFab(){
-  chatFab.hidden=false;   /* the same round chat button on every screen, in the same place [HCI: consistency] */
+  /* the same round chat button on every screen [HCI: consistency]; on a step it sits inside the bottom bar instead of floating,
+     so the camera picture keeps its full height [HCI-002] */
+  chatFab.hidden=S.screen==="step";
   chatFab.innerHTML=CHAT_ICON; chatFab.setAttribute("aria-label",t("chatOpen")); chatFab.title=t("chatOpen");
   let h=0;
   if(!tabbar.hidden)h=tabbar.offsetHeight;

@@ -2,6 +2,19 @@
 
 Newest first. Add a line here for every change you make.
 
+## 2026-12-04 (D7): Camera picture back to full size
+
+- Why: the camera is the main feature. The "fit the step on one screen" change made the picture smaller (down to about 264 px tall) and sometimes moved it to the side of the buttons.
+- Step screens: the picture is full width and full size again, as before (320 × 426 px in the laptop phone frame). It is never shrunk or moved beside the buttons, and the page no longer scrolls by itself after an answer. The page scrolls and the Back / Ask / Next bar stays pinned at the bottom.
+- Kept: Save & exit and the 🌐 language button in the header, the small "Manual p. n" button, and the round chat button in the bottom bar.
+- Tested: step 1 (drawing mode, guest flow) in headless Edge: picture 320 × 426 px, no JavaScript errors. Not tested: camera mode, a real phone.
+
+## 2026-12-04 (D7): Step screens keep their full camera space
+
+- Why: with the floating chat button on step screens, the bottom bar was pushed down to leave room for it, so the camera picture shrank (about 264 px → 214 px tall in the laptop phone frame).
+- On step screens the same round chat button now sits inside the bottom bar, between Back and Next, instead of floating. The picture is back to its earlier height (264 px, measured). Other screens keep the floating round button.
+- Tested: step 1 (drawing mode, guest flow) measured in headless Edge. Not tested: a real phone, the camera mode.
+
 ## 2026-12-04 (D7): One language button everywhere; the same chat button everywhere
 
 - Language: the language row in the header is gone on every screen. Every screen now has the same button at the top right of the purple header: the globe sign and the current language's name (for example "🌐 English ▾"). It opens the language sheet. On step screens it sits next to "Save & exit", and on Account it is shown too (same control, same place everywhere).
